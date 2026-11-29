@@ -1,0 +1,1 @@
+spend rate limit: Usage tier | Spend rate limit (per 10 minutes) || Tier 1 | $10

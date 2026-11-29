@@ -1,0 +1,61 @@
+{
+  "provider": "Google",
+  "account_tier": "Tier 1 (individual account)",
+  "client_host": "OVHcloud US US-EAST-VA-1 c3-8 4 vCPU / 8 GB, image Ubuntu 24.04, Ubuntu 24.04.5 LTS, kernel 6.8.0-106-generic, pct-r1-client (vendor none of the measured providers)",
+  "records": [
+    {
+      "kind": "limits",
+      "path": "gemini/limits.txt",
+      "url": "https://aistudio.google.com/docs/rate-limits.md",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "eligibility",
+      "path": "gemini/eligibility.txt",
+      "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash.md",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "prices",
+      "path": "gemini/prices.txt",
+      "url": "https://aistudio.google.com/docs/pricing.md",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "quota",
+      "path": "gemini/quota.png",
+      "retrieved": "2026-11-28",
+      "note": "the account console screenshot"
+    },
+    {
+      "kind": "terms",
+      "path": "gemini/terms.txt",
+      "url": "https://developers.google.com/terms",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "terms",
+      "path": "gemini/additional-terms.txt",
+      "url": "https://aistudio.google.com/docs/terms.md",
+      "retrieved": "2026-11-29",
+      "note": "the Gemini API Additional Terms"
+    },
+    {
+      "kind": "status_mapping",
+      "path": "gemini/status-mapping.txt",
+      "url": "https://aistudio.google.com/status",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "dedicated_account",
+      "path": "gemini/dedicated-account.txt",
+      "retrieved": "2026-11-29",
+      "note": "Google shows no creation date for this account. account_created holds 2006-04-15, the date of the first email Google sent to it; the account was created on or before it."
+    },
+    {
+      "kind": "affiliation",
+      "path": "gemini/affiliation.txt",
+      "retrieved": "2026-11-29"
+    }
+  ]
+}

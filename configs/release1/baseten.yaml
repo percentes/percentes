@@ -1,0 +1,110 @@
+# Percentes release 1, route baseten: openai/gpt-oss-120b on Baseten Model APIs.
+schema_version: 1
+profile: release
+
+run:
+  name: percentes-release1-baseten
+
+load:
+  arrival_process: deterministic
+  ignore_eos: false
+  unique_prefixes: true
+  connections: 32
+
+client:
+  http_timeout_s: 90
+  retries: 0
+
+histogram:
+  unit: us
+  lowest_discernible_value: 1
+  highest_trackable_value: 600000000
+  significant_figures: 3
+
+client_validity:
+  send_skew_p99_ms: 5
+  send_skew_max_ms: 50
+  max_cpu_pct: 70
+  cpu_window_s: 5
+  go_gc_pause_p99_ms: 1
+
+release:
+  ladder:
+    step_fractions: [0.25, 0.5, 0.75, 0.9, 1]   # of the route's binding rate
+    warmup_s: 60
+    step_s: 240
+    drain_s: 90
+  shape:
+    name: S
+    input_bound_tokens: 1200
+    ceiling_tokens: 512     # 512, or 1024 if the route's check fails at 512
+    deadline_s: 30
+  caps:
+    route_usd: "25"
+    global_usd: "1400"
+  account_group: baseten
+
+target:
+  name: baseten
+  hosted: true
+  adapter: chat_completions
+  endpoint_url: https://inference.baseten.co/v1/chat/completions
+  model_name: openai/gpt-oss-120b
+  api_key_env: BASETEN_API_KEY
+  auth_header: authorization_bearer
+  body: |
+    {"model": "openai/gpt-oss-120b",
+     "messages": [
+      {"role": "system", "content": "You read support tickets sent to a software company. The user message is a request reference, a space, and one ticket. Summarise the ticket in two sentences: what the customer reports, and what they ask for. Reply in plain text."},
+      {"role": "user", "content": "{{case}}"}
+     ],
+     "stream": true, "stream_options": {"include_usage": true},
+     "max_tokens": 512,
+     "reasoning_effort": "low"}
+  response_headers: [Retry-After, x-ratelimit-*]
+  limits:
+    # The Basic (unverified) row of the pricing-and-limits page.
+    - dimension: requests_per_minute
+      value: 15
+      marking: public
+      source: baseten-pricing-and-limits.txt
+      retrieved: 2026-11-29
+      sha256: "e07c0842ad5fa5ac15cdec03e41d19b1a9ea6ea01994bd26a3c6ea3414e17ce1"
+    - dimension: tokens_per_minute
+      output_at_generation: true
+      value: 100000
+      marking: public
+      counting: input_and_output
+      source: baseten-pricing-and-limits.txt
+      retrieved: 2026-11-29
+      sha256: "e07c0842ad5fa5ac15cdec03e41d19b1a9ea6ea01994bd26a3c6ea3414e17ce1"
+    - dimension: spend_per_month_usd
+      value: 25          # the enforced Baseten budget
+      marking: public
+      operator_set: true
+      source: baseten-budget.png
+      retrieved: 2026-11-28
+      sha256: "e286190b859109d1d031d1273acafaf9b2e2c3de60e78c8e37cf33da55bb6a9c"
+  billing_refusals:
+    - status: 402
+      meaning: "Billing or payment issue on the account"
+      source: https://docs.baseten.co/inference/errors
+      retrieved: 2026-11-29
+  balance_unavailable:
+    kind: postpaid
+    reason: postpaid; credit balance shown only in the Baseten billing dashboard
+    ruled: 2026-11-29
+    ruling: the operator's ruling of 29 November 2026, made at the freeze
+  naming:
+    provider: Baseten
+    lines:
+      - Percentes is not affiliated with or endorsed by Baseten.
+  retention:
+    model_output: protocol_period
+    provision: >-
+      Baseten Terms and Conditions: Customer Content includes all Model Outputs; 6.1: Customer reserves all rights, title and interest in Customer Content; the gpt-oss-120b licence is the Apache License 2.0 with no term on outputs.
+    deletion: >-
+      Section 11 sets no return or destruction duty; 7.4 puts deletion on Baseten, on the customer's written request after the Term.
+    source: https://www.baseten.co/terms-and-conditions/
+    retrieved: 2026-10-12
+    sha256: "8ff1da1b421c132c13a6cc05e3fcf0bcc012d8800754dabbd66df84db5a249df"

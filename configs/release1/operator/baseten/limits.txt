@@ -1,0 +1,1 @@
+default limits: Account tier | RPM | TPM || Basic (unverified) | 15 | 100,000

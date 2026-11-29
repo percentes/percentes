@@ -1,0 +1,2066 @@
+{
+  "schema_version": 1,
+  "route": "anthropic",
+  "adapter": "messages",
+  "endpoint_url": "https://api.anthropic.com/v1/messages",
+  "requested_model": "claude-sonnet-5-5",
+  "expected_model": "claude-sonnet-5-5",
+  "start_utc": "2026-11-29T12:34:51.953217586Z",
+  "end_utc": "2026-11-29T12:35:01.247705237Z",
+  "body_sha256": "8016e54a55aaee8c4ea3743a575cb38730a298d3a667ca7d1a654f04cce73fc1",
+  "byte_cap": 0,
+  "shape": "R",
+  "requests": [
+    {
+      "index": 0,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:51.953235766Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 4035428
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 3639071
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 17060671
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 24961518,
+        "wrote_request_ns": 25017067,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:52Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:52Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:52Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:52Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEApdsdEyYdPu3eXYKC"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1306237884,
+        "done_ns": 1310764096
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1307296412,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 1,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:53.264131271Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 617684
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2275586
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 4910479
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 7948096,
+        "wrote_request_ns": 7990986,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:53Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:53Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:53Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:53Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEAv3p7ABgZhSSwv13w"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1131151929,
+        "done_ns": 1135631811
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1132186268,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 2,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:54.399886111Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 549244
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2638222
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 7847546
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 11172811,
+        "wrote_request_ns": 11240480,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:54Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:54Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:54Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:54Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEAzw1GutmNy6oJRjAJ"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1196429016,
+        "done_ns": 1200074807
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1197475535,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 3,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:55.600100547Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 521715
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2756251
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 5477443
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 8917196,
+        "wrote_request_ns": 8975646,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:55Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:55Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:55Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:55Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEB65ZVbETRuLorNjYb"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 496473543,
+        "done_ns": 499490371
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 497488682,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 4,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:56.099726687Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 502945
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2249156
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 5940498
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 8804977,
+        "wrote_request_ns": 8864137,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:56Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:56Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:56Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:56Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEB8Ba4FvCciSooGF2s"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1304322002,
+        "done_ns": 1331497576
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1305003654,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 5,
+      "output_tokens": 5,
+      "pass": true
+    },
+    {
+      "index": 5,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:57.431355412Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 559955
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2037219
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 4713510
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 7421652,
+        "wrote_request_ns": 7455242,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:57Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:57Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:57Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:57Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEBDssWetB8bvGzJekk"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1182988074,
+        "done_ns": 1186931532
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1183681477,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 6,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:58.618388953Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 501744
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2572513
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 6209895
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 9390621,
+        "wrote_request_ns": 9427341,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:58Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:58Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:58Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:58Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEBJwyBuEN4GZwi5hTV"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 481814081,
+        "done_ns": 485039897
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 482498533,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 7,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:59.103545359Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 522445
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2247887
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 4765090
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 7636179,
+        "wrote_request_ns": 7675109,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEBM2F75Gz4XTmJfqog"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 481189182,
+        "done_ns": 508798302
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 481847385,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 5,
+      "output_tokens": 5,
+      "pass": true
+    },
+    {
+      "index": 8,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:34:59.61247642Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 653373
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2716131
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 5658921
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 9146284,
+        "wrote_request_ns": 9203303,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:34:59Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEBPDhPLaRpvoaB15hc"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 474562191,
+        "done_ns": 477534350
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 475236074,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 9,
+      "exchange": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-sonnet-5-5",
+        "dispatch_utc": "2026-11-29T12:35:00.090130379Z",
+        "dns": {
+          "host": "api.anthropic.com",
+          "addrs": [
+            "2607:6bc0::10",
+            "160.79.104.10"
+          ],
+          "duration_ns": 768122
+        },
+        "connects": [
+          {
+            "addr": "[2607:6bc0::10]:443",
+            "duration_ns": 2800120
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "api.anthropic.com",
+          "certificate": {
+            "subject": "CN=api.anthropic.com",
+            "issuer": "CN=WE1,O=Google Trust Services,C=US",
+            "not_after": "2027-02-17T19:49:15Z"
+          },
+          "duration_ns": 6083286
+        },
+        "peer_addr": "[2607:6bc0::10]:443",
+        "conn_acquired_ns": 9809897,
+        "wrote_request_ns": 9844787,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "Anthropic-Ratelimit-Input-Tokens-Limit": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+            "5000000"
+          ],
+          "Anthropic-Ratelimit-Input-Tokens-Reset": [
+            "2026-11-29T12:35:00Z"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Limit": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+            "1000000"
+          ],
+          "Anthropic-Ratelimit-Output-Tokens-Reset": [
+            "2026-11-29T12:35:00Z"
+          ],
+          "Anthropic-Ratelimit-Requests-Limit": [
+            "10000"
+          ],
+          "Anthropic-Ratelimit-Requests-Remaining": [
+            "9999"
+          ],
+          "Anthropic-Ratelimit-Requests-Reset": [
+            "2026-11-29T12:35:00Z"
+          ],
+          "Anthropic-Ratelimit-Tokens-Limit": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Remaining": [
+            "6000000"
+          ],
+          "Anthropic-Ratelimit-Tokens-Reset": [
+            "2026-11-29T12:35:00Z"
+          ],
+          "Request-Id": [
+            "req_011ChXEBRHDzDCXEdGA1rN21"
+          ]
+        },
+        "header_names": [
+          "Accept-Encoding",
+          "Anthropic-Organization-Id",
+          "Anthropic-Ratelimit-Input-Tokens-Limit",
+          "Anthropic-Ratelimit-Input-Tokens-Remaining",
+          "Anthropic-Ratelimit-Input-Tokens-Reset",
+          "Anthropic-Ratelimit-Output-Tokens-Limit",
+          "Anthropic-Ratelimit-Output-Tokens-Remaining",
+          "Anthropic-Ratelimit-Output-Tokens-Reset",
+          "Anthropic-Ratelimit-Requests-Limit",
+          "Anthropic-Ratelimit-Requests-Remaining",
+          "Anthropic-Ratelimit-Requests-Reset",
+          "Anthropic-Ratelimit-Tokens-Limit",
+          "Anthropic-Ratelimit-Tokens-Remaining",
+          "Anthropic-Ratelimit-Tokens-Reset",
+          "Anthropic-Workspace-Id",
+          "Cache-Control",
+          "Cf-Cache-Status",
+          "Cf-Ray",
+          "Connection",
+          "Content-Security-Policy",
+          "Content-Type",
+          "Date",
+          "Request-Id",
+          "Server",
+          "Server-Timing",
+          "Strict-Transport-Security",
+          "Traceresponse",
+          "Vary",
+          "X-Robots-Tag"
+        ],
+        "first_byte_ns": 1152660469,
+        "done_ns": 1157376260
+      },
+      "shape": {
+        "events": 6,
+        "done": true,
+        "top_level_keys": {
+          "content_block": 1,
+          "delta": 2,
+          "index": 3,
+          "message": 1,
+          "type": 6,
+          "usage": 1
+        },
+        "delta_keys": {
+          "stop_reason": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 8
+          },
+          "text": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "type": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 10
+          }
+        },
+        "event_types": {
+          "content_block_delta": 1,
+          "content_block_start": 1,
+          "content_block_stop": 1,
+          "message_delta": 1,
+          "message_start": 1,
+          "ping": 1
+        },
+        "delta_types": {
+          "block:text": 1,
+          "text_delta": 1
+        },
+        "finish_reasons": [
+          "end_turn"
+        ],
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "usage": [
+          {
+            "path": "message.usage",
+            "events": 1,
+            "first_event": 0,
+            "last_event": 0,
+            "empty_choices": 0
+          },
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 5,
+            "last_event": 5,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"input_tokens\":72,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":4,\"output_tokens_details\":{\"thinking_tokens\":0}}",
+        "content_events": 1,
+        "first_content_ns": 1153713448,
+        "reasoning_events": 0
+      },
+      "finish_reason": "end_turn",
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    }
+  ],
+  "ceiling_check": {
+    "ceiling": 16,
+    "length_value": "max_tokens",
+    "sent": 10,
+    "passed": 10,
+    "pass": true
+  },
+  "input_bound_check": {
+    "bound_tokens": 128,
+    "reported": 10,
+    "max_prompt_tokens": 72,
+    "exceeded": 0,
+    "pass": true
+  },
+  "output_bound_check": {
+    "ceiling_tokens": 16,
+    "reported": 10,
+    "max_output_tokens": 5,
+    "exceeded": 0,
+    "pass": true
+  },
+  "ledger_sha256": "aecb8c3efbf8ed171704f19fa8eb026b7b2da1e80bbd4da4b50d6f7193c234e7",
+  "ledger_seq": 19,
+  "rtt_ns": [
+    3639071,
+    2275586,
+    2638222,
+    2756251,
+    2249156,
+    2037219,
+    2572513,
+    2247887,
+    2716131,
+    2800120
+  ],
+  "rate_limit_headers": {
+    "Anthropic-Ratelimit-Input-Tokens-Limit": [
+      "5000000"
+    ],
+    "Anthropic-Ratelimit-Input-Tokens-Remaining": [
+      "5000000"
+    ],
+    "Anthropic-Ratelimit-Input-Tokens-Reset": [
+      "2026-11-29T12:35:00Z"
+    ],
+    "Anthropic-Ratelimit-Output-Tokens-Limit": [
+      "1000000"
+    ],
+    "Anthropic-Ratelimit-Output-Tokens-Remaining": [
+      "1000000"
+    ],
+    "Anthropic-Ratelimit-Output-Tokens-Reset": [
+      "2026-11-29T12:35:00Z"
+    ],
+    "Anthropic-Ratelimit-Requests-Limit": [
+      "10000"
+    ],
+    "Anthropic-Ratelimit-Requests-Remaining": [
+      "9999"
+    ],
+    "Anthropic-Ratelimit-Requests-Reset": [
+      "2026-11-29T12:35:00Z"
+    ],
+    "Anthropic-Ratelimit-Tokens-Limit": [
+      "6000000"
+    ],
+    "Anthropic-Ratelimit-Tokens-Remaining": [
+      "6000000"
+    ],
+    "Anthropic-Ratelimit-Tokens-Reset": [
+      "2026-11-29T12:35:00Z"
+    ]
+  },
+  "limits_from": "response_headers",
+  "snapshots": [
+    {
+      "dimension": "requests_per_minute",
+      "value": 10000,
+      "marking": "public",
+      "evaluation_windows_s": [
+        1,
+        60
+      ],
+      "source": "anthropic-rate-limits.txt",
+      "retrieved": "2026-11-29",
+      "sha256": "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "input_tokens_per_minute",
+      "value": 5000000,
+      "marking": "public",
+      "source": "anthropic-rate-limits.txt",
+      "retrieved": "2026-11-29",
+      "sha256": "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "output_tokens_per_minute",
+      "value": 1000000,
+      "marking": "public",
+      "output_at_generation": true,
+      "source": "anthropic-rate-limits.txt",
+      "retrieved": "2026-11-29",
+      "sha256": "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "spend_per_month_usd",
+      "value": 860,
+      "marking": "public",
+      "operator_set": true,
+      "source": "anthropic-spend-limit.png",
+      "retrieved": "2026-11-28",
+      "sha256": "d0a84b41103043eae5924dce98926ffdd7f51df8f64be8d9be2fba228031311d",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "auto_reload_threshold_usd",
+      "value": 60,
+      "marking": "public",
+      "operator_set": true,
+      "source": "anthropic-auto-reload.png",
+      "retrieved": "2026-11-28",
+      "sha256": "0ac255de380059b01a345453216ca17f8c25a497c3b0c9148ad7cb50934b10a1",
+      "retained_sha256_match": true
+    }
+  ],
+  "start": {
+    "blocked": false
+  }
+}

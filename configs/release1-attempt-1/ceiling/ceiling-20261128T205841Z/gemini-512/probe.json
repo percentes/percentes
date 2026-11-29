@@ -1,0 +1,1385 @@
+{
+  "schema_version": 1,
+  "route": "gemini",
+  "adapter": "chat_completions",
+  "endpoint_url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  "requested_model": "gemini-3.8-flash",
+  "expected_model": "gemini-3.8-flash",
+  "start_utc": "2026-11-28T20:57:58.63527312Z",
+  "end_utc": "2026-11-28T20:58:41.130212805Z",
+  "body_sha256": "153dd467575ebbcbb0130591037b20a52209c2701ad5ae99d00f3f4c70783c29",
+  "byte_cap": 2400,
+  "shape": "S",
+  "requests": [
+    {
+      "index": 0,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:57:58.635286719Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4840:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4843:400::",
+            "172.217.113.4",
+            "172.217.117.4",
+            "172.217.116.4",
+            "172.217.118.4",
+            "172.217.115.4",
+            "172.217.119.4",
+            "172.217.114.4",
+            "172.217.112.4"
+          ],
+          "duration_ns": 4115067
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4840:400::]:443",
+            "duration_ns": 3525773
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 16169950
+        },
+        "peer_addr": "[2001:4860:4840:400::]:443",
+        "conn_acquired_ns": 24009488,
+        "wrote_request_ns": 24087157,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1408711931,
+        "done_ns": 1705238412
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 291
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":53,\"prompt_tokens\":1078,\"total_tokens\":1131}",
+        "content_events": 3,
+        "first_content_ns": 1408900739,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1078,
+      "completion_tokens": 53,
+      "output_tokens": 53,
+      "pass": true
+    },
+    {
+      "index": 1,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:00.34061773Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4847:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4843:400::",
+            "172.217.115.4",
+            "172.217.113.4",
+            "172.217.117.4",
+            "172.217.118.4",
+            "172.217.119.4",
+            "172.217.112.4",
+            "172.217.116.4",
+            "172.217.114.4"
+          ],
+          "duration_ns": 859371
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4847:400::]:443",
+            "duration_ns": 2909330
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 4882548
+        },
+        "peer_addr": "[2001:4860:4847:400::]:443",
+        "conn_acquired_ns": 8826317,
+        "wrote_request_ns": 8896416,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1486405850,
+        "done_ns": 1932736759
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 249
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":53,\"prompt_tokens\":1035,\"total_tokens\":1088}",
+        "content_events": 3,
+        "first_content_ns": 1486559778,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1035,
+      "completion_tokens": 53,
+      "output_tokens": 53,
+      "pass": true
+    },
+    {
+      "index": 2,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:02.273488718Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4844:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4846:400::",
+            "172.217.113.4",
+            "172.217.112.4",
+            "172.217.119.4",
+            "172.217.115.4",
+            "172.217.117.4",
+            "172.217.116.4",
+            "172.217.114.4",
+            "172.217.118.4"
+          ],
+          "duration_ns": 910580
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4844:400::]:443",
+            "duration_ns": 2786671
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 6413702
+        },
+        "peer_addr": "[2001:4860:4844:400::]:443",
+        "conn_acquired_ns": 10319150,
+        "wrote_request_ns": 10367570,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1640073432,
+        "done_ns": 1838792074
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 253
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":52,\"prompt_tokens\":1037,\"total_tokens\":1089}",
+        "content_events": 3,
+        "first_content_ns": 1640882294,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1037,
+      "completion_tokens": 52,
+      "output_tokens": 52,
+      "pass": true
+    },
+    {
+      "index": 3,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:04.112445011Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4842:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4846:400::",
+            "172.217.116.4",
+            "172.217.117.4",
+            "172.217.118.4",
+            "172.217.119.4",
+            "172.217.113.4",
+            "172.217.114.4",
+            "172.217.115.4",
+            "172.217.112.4"
+          ],
+          "duration_ns": 867981
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4842:400::]:443",
+            "duration_ns": 2996669
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 7322713
+        },
+        "peer_addr": "[2001:4860:4842:400::]:443",
+        "conn_acquired_ns": 11357410,
+        "wrote_request_ns": 11433680,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1532468399,
+        "done_ns": 1621470596
+      },
+      "shape": {
+        "events": 3,
+        "done": true,
+        "top_level_keys": {
+          "choices": 3,
+          "created": 3,
+          "id": 3,
+          "model": 3,
+          "object": 3,
+          "usage": 3
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 165
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 27
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 3,
+            "first_event": 0,
+            "last_event": 2,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":36,\"prompt_tokens\":1105,\"total_tokens\":1141}",
+        "content_events": 2,
+        "first_content_ns": 1532619238,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1105,
+      "completion_tokens": 36,
+      "output_tokens": 36,
+      "pass": true
+    },
+    {
+      "index": 4,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:05.734067085Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4844:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4842:400::",
+            "172.217.112.4",
+            "172.217.116.4",
+            "172.217.114.4",
+            "172.217.115.4",
+            "172.217.119.4",
+            "172.217.118.4",
+            "172.217.113.4",
+            "172.217.117.4"
+          ],
+          "duration_ns": 1029009
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4844:400::]:443",
+            "duration_ns": 2383335
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 4779940
+        },
+        "peer_addr": "[2001:4860:4844:400::]:443",
+        "conn_acquired_ns": 8355712,
+        "wrote_request_ns": 8426782,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 25584936383,
+        "done_ns": 25589208338
+      },
+      "shape": {
+        "events": 3,
+        "done": true,
+        "top_level_keys": {
+          "choices": 3,
+          "created": 3,
+          "id": 3,
+          "model": 3,
+          "object": 3,
+          "usage": 3
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 205
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 27
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 3,
+            "first_event": 0,
+            "last_event": 2,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":36,\"prompt_tokens\":1059,\"total_tokens\":1095}",
+        "content_events": 2,
+        "first_content_ns": 25585182001,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1059,
+      "completion_tokens": 36,
+      "output_tokens": 36,
+      "pass": true
+    },
+    {
+      "index": 5,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:31.323369402Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4844:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4847:400::",
+            "172.217.117.4",
+            "172.217.116.4",
+            "172.217.113.4",
+            "172.217.115.4",
+            "172.217.114.4",
+            "172.217.119.4",
+            "172.217.112.4",
+            "172.217.118.4"
+          ],
+          "duration_ns": 971829
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4844:400::]:443",
+            "duration_ns": 2361905
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 8219754
+        },
+        "peer_addr": "[2001:4860:4844:400::]:443",
+        "conn_acquired_ns": 11699878,
+        "wrote_request_ns": 11771557,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1737678182,
+        "done_ns": 2074632227
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 150
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":36,\"prompt_tokens\":1086,\"total_tokens\":1122}",
+        "content_events": 3,
+        "first_content_ns": 1737840890,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1086,
+      "completion_tokens": 36,
+      "output_tokens": 36,
+      "pass": true
+    },
+    {
+      "index": 6,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:33.398104448Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4845:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4840:400::",
+            "172.217.114.4",
+            "172.217.112.4",
+            "172.217.119.4",
+            "172.217.113.4",
+            "172.217.116.4",
+            "172.217.115.4",
+            "172.217.117.4",
+            "172.217.118.4"
+          ],
+          "duration_ns": 908610
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4845:400::]:443",
+            "duration_ns": 2842380
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 5838908
+        },
+        "peer_addr": "[2001:4860:4845:400::]:443",
+        "conn_acquired_ns": 9715488,
+        "wrote_request_ns": 9806467,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1111173961,
+        "done_ns": 1367838088
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 206
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":33,\"prompt_tokens\":1097,\"total_tokens\":1130}",
+        "content_events": 3,
+        "first_content_ns": 1111326679,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1097,
+      "completion_tokens": 33,
+      "output_tokens": 33,
+      "pass": true
+    },
+    {
+      "index": 7,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:34.766046855Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4847:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4840:400::",
+            "2001:4860:4843:400::",
+            "172.217.117.4",
+            "172.217.119.4",
+            "172.217.114.4",
+            "172.217.113.4",
+            "172.217.112.4",
+            "172.217.116.4",
+            "172.217.118.4",
+            "172.217.115.4"
+          ],
+          "duration_ns": 830462
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4847:400::]:443",
+            "duration_ns": 2504274
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 5491012
+        },
+        "peer_addr": "[2001:4860:4847:400::]:443",
+        "conn_acquired_ns": 8987956,
+        "wrote_request_ns": 9039575,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1410860459,
+        "done_ns": 1612884019
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 166
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":27,\"prompt_tokens\":1014,\"total_tokens\":1041}",
+        "content_events": 3,
+        "first_content_ns": 1411081147,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1014,
+      "completion_tokens": 27,
+      "output_tokens": 27,
+      "pass": true
+    },
+    {
+      "index": 8,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:36.379166641Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4843:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4847:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4840:400::",
+            "172.217.119.4",
+            "172.217.116.4",
+            "172.217.115.4",
+            "172.217.113.4",
+            "172.217.117.4",
+            "172.217.112.4",
+            "172.217.114.4",
+            "172.217.118.4"
+          ],
+          "duration_ns": 1067328
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4843:400::]:443",
+            "duration_ns": 3021578
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 6611771
+        },
+        "peer_addr": "[2001:4860:4843:400::]:443",
+        "conn_acquired_ns": 10849386,
+        "wrote_request_ns": 10918106,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 1796546138,
+        "done_ns": 2175852889
+      },
+      "shape": {
+        "events": 4,
+        "done": true,
+        "top_level_keys": {
+          "choices": 4,
+          "created": 4,
+          "id": 4,
+          "model": 4,
+          "object": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 229
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 36
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 4,
+            "first_event": 0,
+            "last_event": 3,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":46,\"prompt_tokens\":1048,\"total_tokens\":1094}",
+        "content_events": 3,
+        "first_content_ns": 1796726036,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1048,
+      "completion_tokens": 46,
+      "output_tokens": 46,
+      "pass": true
+    },
+    {
+      "index": 9,
+      "exchange": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.8-flash",
+        "dispatch_utc": "2026-11-28T20:58:38.555129739Z",
+        "dns": {
+          "host": "generativelanguage.googleapis.com",
+          "addrs": [
+            "2001:4860:4847:400::",
+            "2001:4860:4843:400::",
+            "2001:4860:4846:400::",
+            "2001:4860:4844:400::",
+            "2001:4860:4845:400::",
+            "2001:4860:4842:400::",
+            "2001:4860:4841:400::",
+            "2001:4860:4840:400::",
+            "172.217.114.4",
+            "172.217.119.4",
+            "172.217.112.4",
+            "172.217.116.4",
+            "172.217.117.4",
+            "172.217.113.4",
+            "172.217.115.4",
+            "172.217.118.4"
+          ],
+          "duration_ns": 939471
+        },
+        "connects": [
+          {
+            "addr": "[2001:4860:4847:400::]:443",
+            "duration_ns": 2727972
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "generativelanguage.googleapis.com",
+          "certificate": {
+            "subject": "CN=upload.video.google.com",
+            "issuer": "CN=WE2,O=Google Trust Services,C=US",
+            "not_after": "2027-01-26T08:28:39Z"
+          },
+          "duration_ns": 5920858
+        },
+        "peer_addr": "[2001:4860:4847:400::]:443",
+        "conn_acquired_ns": 9759148,
+        "wrote_request_ns": 9810397,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "header_names": [
+          "Accept-Ranges",
+          "Alt-Svc",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Server-Timing",
+          "Vary",
+          "X-Content-Type-Options",
+          "X-Frame-Options",
+          "X-Xss-Protection"
+        ],
+        "first_byte_ns": 2370751100,
+        "done_ns": 2574900538
+      },
+      "shape": {
+        "events": 3,
+        "done": true,
+        "top_level_keys": {
+          "choices": 3,
+          "created": 3,
+          "id": 3,
+          "model": 3,
+          "object": 3,
+          "usage": 3
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 194
+          },
+          "extra_content": {
+            "events": 1,
+            "types": [
+              "object"
+            ],
+            "string_bytes": 0
+          },
+          "role": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 27
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gemini-3.8-flash"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 3,
+            "first_event": 0,
+            "last_event": 2,
+            "empty_choices": 0
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":37,\"prompt_tokens\":1043,\"total_tokens\":1080}",
+        "content_events": 2,
+        "first_content_ns": 2370981298,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 1043,
+      "completion_tokens": 37,
+      "output_tokens": 37,
+      "pass": true
+    }
+  ],
+  "ceiling_check": {
+    "ceiling": 512,
+    "length_value": "length",
+    "sent": 10,
+    "passed": 10,
+    "pass": true
+  },
+  "input_bound_check": {
+    "bound_tokens": 1200,
+    "reported": 10,
+    "max_prompt_tokens": 1105,
+    "exceeded": 0,
+    "pass": true
+  },
+  "output_bound_check": {
+    "ceiling_tokens": 512,
+    "reported": 10,
+    "max_output_tokens": 53,
+    "exceeded": 0,
+    "pass": true
+  },
+  "ledger_sha256": "7d187306d849d5718b26287fb3579c3fa8e69e6511726dd45d269b6da06fe2cf",
+  "ledger_seq": 15,
+  "rtt_ns": [
+    3525773,
+    2909330,
+    2786671,
+    2996669,
+    2383335,
+    2361905,
+    2842380,
+    2504274,
+    3021578,
+    2727972
+  ],
+  "limits_from": "",
+  "snapshots": [
+    {
+      "dimension": "spend_per_window_usd",
+      "value": 10,
+      "marking": "public",
+      "window_s": 600,
+      "output_at_generation": true,
+      "source": "google-rate-limits.txt",
+      "retrieved": "2026-11-28",
+      "sha256": "642d8a6bbead56bd5682ae51336c17a59715877ad3ce1b9ceb2e8ff0017fcae9",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "requests_per_minute",
+      "value": 1000,
+      "marking": "public",
+      "source": "google-limits.png",
+      "retrieved": "2026-11-28",
+      "sha256": "6c986623745a07cd9d69bde037a5bccde566745b80e42b67ab0c523f5f0fdd49",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "input_tokens_per_minute",
+      "value": 2000000,
+      "marking": "public",
+      "source": "google-limits.png",
+      "retrieved": "2026-11-28",
+      "sha256": "6c986623745a07cd9d69bde037a5bccde566745b80e42b67ab0c523f5f0fdd49",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "requests_per_day",
+      "value": 10000,
+      "marking": "public",
+      "reset_zone": "America/Los_Angeles",
+      "source": "google-limits.png",
+      "retrieved": "2026-11-28",
+      "sha256": "6c986623745a07cd9d69bde037a5bccde566745b80e42b67ab0c523f5f0fdd49",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "spend_per_month_usd",
+      "value": 196.82,
+      "marking": "public",
+      "operator_set": true,
+      "source": "google-spend-cap.png",
+      "retrieved": "2026-11-28",
+      "sha256": "3418b7970c4c4ed7cd0dcbb3f113654c16e0938bb564a4258c06fa206ca3c582",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "auto_reload_threshold_usd",
+      "value": 10.49,
+      "marking": "public",
+      "operator_set": true,
+      "source": "google-prepay-payment.png",
+      "retrieved": "2026-11-28",
+      "sha256": "577cf318b12b6b982e4089783fce07159b0680a13524e4ae1d698f8794f495b1",
+      "retained_sha256_match": true
+    }
+  ],
+  "start": {
+    "blocked": false
+  }
+}

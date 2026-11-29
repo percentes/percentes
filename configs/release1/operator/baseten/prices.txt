@@ -1,0 +1,311 @@
+Please rotate your device
+To continue exploring this website, please rotate your device to a vertical orientation
+Products
+Dedicated Inference
+Inference for your specialized models
+Model APIs
+Serve frontier model APIs on day zero
+Training
+Outperform closed models with your own
+Sandboxes
+Give your agents a secure place to run
+Grid
+Control model access and cut AI spend
+Security
+Research
+Resources
+Resources
+Blog
+Guides
+Webinars
+Security
+Events
+Changelog
+Contact Us
+Careers
+Featured
+The building blocks of the open frontier
+Blog / News
+Customers
+Pricing
+Models
+Docs
+Log in
+Get started
+Products
+Dedicated Inference
+Inference for your specialized models
+Model APIs
+Serve frontier model APIs on day zero
+Training
+Outperform closed models with your own
+Sandboxes
+Give your agents a secure place to run
+Grid
+Control model access and cut AI spend
+Security
+Research
+Resources
+Resources
+Blog
+Guides
+Webinars
+Security
+Events
+Changelog
+Contact Us
+Careers
+Featured
+The building blocks of the open frontier
+Blog / News
+Customers
+Pricing
+Models
+Log in
+Get started
+Docs
+GPT OSS 120B
+openai/gpt-oss-120b
+120B MoE open model by OpenAI
+Model API
+large language
+Model API
+Start using GPT OSS 120B instantly with per-token pricing
+Dedicated deployment
+Run GPT OSS 120B on dedicated hardware
+Talk to an engineer
+For custom options, training, or help getting started
+Model details
+Developed by
+OpenAI
+Model family
+GPT OSS
+Size
+117B-A5.1B
+License
+Apache 2.0
+Pricing per 1M tokens
+Input
+$0.10
+Output
+$0.50
+See all pricing
+gpt-oss-120b
+uses Harmony, OpenAI's new open-source schema, and is compatible with the OpenAI SDK.
+Input
+python
+# You can use this model with any of the OpenAI clients in any language!
+# Simply change the API Key to get started
+from
+openai
+import
+OpenAI
+client = OpenAI(
+api_key=
+"YOUR_API_KEY"
+,
+base_url=
+"https://inference.baseten.co/v1"
+)
+response = client.chat.completions.create(
+model=
+"openai/gpt-oss-120b"
+,
+messages=[
+{
+"role"
+:
+"user"
+,
+"content"
+:
+"Implement Hello World in Python"
+}
+],
+stream=
+True
+,
+stream_options={
+"include_usage"
+:
+True
+,
+"continuous_usage_stats"
+:
+True
+},
+top_p=
+1
+,
+max_tokens=
+1000
+,
+temperature=
+1
+,
+presence_penalty=
+0
+,
+frequency_penalty=
+0
+)
+for
+chunk
+in
+response:
+if
+chunk.choices
+and
+chunk.choices[
+0
+].delta.content
+is
+not
+None
+:
+print
+(chunk.choices[
+0
+].delta.content, end=
+""
+, flush=
+True
+)
+Output
+json
+{
+"id"
+:
+"143"
+,
+"choices"
+: [
+{
+"finish_reason"
+:
+"stop"
+,
+"index"
+:
+0
+,
+"logprobs"
+:
+null
+,
+"message"
+: {
+"content"
+:
+"[Model output here]"
+,
+"role"
+:
+"assistant"
+,
+"audio"
+:
+null
+,
+"function_call"
+:
+null
+,
+"tool_calls"
+:
+null
+}
+}
+],
+"created"
+:
+1741224586
+,
+"model"
+:
+""
+,
+"object"
+:
+"chat.completion"
+,
+"service_tier"
+:
+null
+,
+"system_fingerprint"
+:
+null
+,
+"usage"
+: {
+"completion_tokens"
+:
+145
+,
+"prompt_tokens"
+:
+38
+,
+"total_tokens"
+:
+183
+,
+"completion_tokens_details"
+:
+null
+,
+"prompt_tokens_details"
+:
+null
+}
+}
+Related models
+large language
+GPT OSS 20B
+OpenAI/GPT OSS 20B
+View model
+transcription
+Whisper Large V3
+OpenAI/Whisper Large V3
+View model
+transcription
+Whisper Large V3 Turbo
+OpenAI/Whisper Large V3 Turbo
+View model
+large language
+Cogito v2 671B
+Deep Cogito/Cogito v2 671B
+View model
+See all models
+Products
+Dedicated Inference
+Model APIs
+Training
+Sandboxes
+Grid
+Resources
+Blog
+Articles
+Careers
+Contact us
+Customers
+Events
+Guides
+Partner
+Security
+Webinars
+Legal
+Privacy Policy
+Terms and Conditions
+Service Level Agreement
+Developer
+Model Library
+Documentation
+Changelog
+All systems normal
+GitHub
+LinkedIn
+X
+The open frontier is built on Baseten
+© 2026 Baseten

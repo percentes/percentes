@@ -1,0 +1,3 @@
+#!/bin/sh
+# Release 1 refresh command, route gemini.
+exec /usr/bin/python3 -I /opt/percentes/bin/pct-refresh.py gemini

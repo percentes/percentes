@@ -1,0 +1,1 @@
+The status command reads https://status.baseten.co/api/v2/summary.json. The component covering this route is "Model APIs" (read 29 November 2026).

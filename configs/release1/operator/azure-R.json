@@ -1,0 +1,53 @@
+{
+  "provider": "Microsoft",
+  "account_tier": "Tier 1 (individual account)",
+  "client_host": "OVHcloud US US-EAST-VA-1 c3-8 4 vCPU / 8 GB, image Ubuntu 24.04, Ubuntu 24.04.5 LTS, kernel 6.8.0-106-generic, pct-r1-client (vendor none of the measured providers)",
+  "records": [
+    {
+      "kind": "limits",
+      "path": "azure/limits.txt",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "eligibility",
+      "path": "azure/eligibility.txt",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "prices",
+      "path": "azure/prices.txt",
+      "url": "https://prices.azure.com/api/retail/prices?$filter=armRegionName%20eq%20'eastus2'%20and%20contains(meterName,'6.1-sol')%20and%20contains(meterName,'%20Std%20Gl%20')",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "quota",
+      "path": "azure/quota.png",
+      "retrieved": "2026-11-29",
+      "note": "the account console screenshot"
+    },
+    {
+      "kind": "terms",
+      "path": "azure/terms.txt",
+      "url": "https://www.microsoft.com/licensing/terms/product/ForOnlineServices/all",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "status_mapping",
+      "path": "azure/status-mapping.txt",
+      "url": "https://azure.status.microsoft/en-us/status/feed/",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "dedicated_account",
+      "path": "azure/dedicated-account.txt",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "affiliation",
+      "path": "azure/affiliation.txt",
+      "retrieved": "2026-11-29"
+    }
+  ]
+}

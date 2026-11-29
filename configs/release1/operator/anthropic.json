@@ -1,0 +1,61 @@
+{
+  "provider": "Anthropic",
+  "account_tier": "Build (individual account)",
+  "client_host": "OVHcloud US US-EAST-VA-1 c3-8 4 vCPU / 8 GB, image Ubuntu 24.04, Ubuntu 24.04.5 LTS, kernel 6.8.0-106-generic, pct-r1-client (vendor none of the measured providers)",
+  "records": [
+    {
+      "kind": "limits",
+      "path": "anthropic/limits.txt",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "eligibility",
+      "path": "anthropic/eligibility.txt",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "prices",
+      "path": "anthropic/prices.txt",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "quota",
+      "path": "anthropic/quota.png",
+      "retrieved": "2026-11-28",
+      "note": "the account console screenshot"
+    },
+    {
+      "kind": "terms",
+      "path": "anthropic/terms.txt",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "terms",
+      "path": "anthropic/usage-policy.txt",
+      "url": "https://www.anthropic.com/legal/aup",
+      "retrieved": "2026-11-29",
+      "note": "the Usage Policy the Commercial Terms incorporate"
+    },
+    {
+      "kind": "status_mapping",
+      "path": "anthropic/status-mapping.txt",
+      "url": "https://status.claude.com/api/v2/summary.json",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "kind": "dedicated_account",
+      "path": "anthropic/dedicated-account.txt",
+      "retrieved": "2026-11-29",
+      "note": "Anthropic shows no creation date for this account. account_created holds 2026-03-09, the date of the first email Anthropic sent to it; the account was created on or before it."
+    },
+    {
+      "kind": "affiliation",
+      "path": "anthropic/affiliation.txt",
+      "retrieved": "2026-11-29"
+    }
+  ]
+}

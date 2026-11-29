@@ -1,0 +1,3 @@
+#!/bin/sh
+# Release 1 refresh command, route anthropic.
+exec /usr/bin/python3 -I /opt/percentes/bin/pct-refresh.py anthropic

@@ -1,0 +1,3 @@
+model code: Model code | gemini-3.8-flash
+stable version: Stable | gemini-3.8-flash
+latest update: Latest update | September 2026

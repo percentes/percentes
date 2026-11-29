@@ -1,0 +1,1453 @@
+{
+  "schema_version": 1,
+  "route": "baseten",
+  "adapter": "chat_completions",
+  "endpoint_url": "https://inference.baseten.co/v1/chat/completions",
+  "requested_model": "openai/gpt-oss-120b",
+  "expected_model": "openai/gpt-oss-120b",
+  "start_utc": "2026-11-29T12:04:31.211903942Z",
+  "end_utc": "2026-11-29T12:06:56.872626671Z",
+  "body_sha256": "dfe649d9b85e5b252926cda29bcfb0cda9347c0a86b65027c3ed2fd21506c502",
+  "byte_cap": 2400,
+  "shape": "S",
+  "requests": [
+    {
+      "index": 0,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:04:31.211923392Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 6944197
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2225727
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 17052131
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 26408063,
+        "wrote_request_ns": 26566621,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99330"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 744298972,
+        "done_ns": 967609289
+      },
+      "shape": {
+        "events": 55,
+        "done": true,
+        "top_level_keys": {
+          "choices": 55,
+          "created": 55,
+          "id": 55,
+          "model": 55,
+          "object": 55,
+          "usage": 55
+        },
+        "delta_keys": {
+          "content": {
+            "events": 49,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 253
+          },
+          "reasoning_content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 15
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 55,
+            "first_event": 0,
+            "last_event": 54,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":905,\"completion_tokens\":59,\"total_tokens\":964,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 49,
+        "first_content_ns": 793874571,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 905,
+      "completion_tokens": 59,
+      "output_tokens": 59,
+      "pass": true
+    },
+    {
+      "index": 1,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:04:47.354994036Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 3366905
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2527863
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 7531421
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 13555718,
+        "wrote_request_ns": 13629257,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99336"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 150393387,
+        "done_ns": 482380875
+      },
+      "shape": {
+        "events": 73,
+        "done": true,
+        "top_level_keys": {
+          "choices": 73,
+          "created": 73,
+          "id": 73,
+          "model": 73,
+          "object": 73,
+          "usage": 73
+        },
+        "delta_keys": {
+          "content": {
+            "events": 67,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 344
+          },
+          "reasoning_content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 73,
+            "first_event": 0,
+            "last_event": 72,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":876,\"completion_tokens\":77,\"total_tokens\":953,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 67,
+        "first_content_ns": 192743003,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 876,
+      "completion_tokens": 77,
+      "output_tokens": 77,
+      "pass": true
+    },
+    {
+      "index": 2,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:05:03.494338635Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 4260665
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2435515
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 5927538
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 12742236,
+        "wrote_request_ns": 12793306,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99330"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 127856509,
+        "done_ns": 434614371
+      },
+      "shape": {
+        "events": 69,
+        "done": true,
+        "top_level_keys": {
+          "choices": 69,
+          "created": 69,
+          "id": 69,
+          "model": 69,
+          "object": 69,
+          "usage": 69
+        },
+        "delta_keys": {
+          "content": {
+            "events": 61,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 327
+          },
+          "reasoning_content": {
+            "events": 5,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 28
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 69,
+            "first_event": 0,
+            "last_event": 68,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":882,\"completion_tokens\":73,\"total_tokens\":955,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 61,
+        "first_content_ns": 181654244,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 882,
+      "completion_tokens": 73,
+      "output_tokens": 73,
+      "pass": true
+    },
+    {
+      "index": 3,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:05:19.638958434Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 4146037
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2809010
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 7245874
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 14346669,
+        "wrote_request_ns": 14433928,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99335"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 117247450,
+        "done_ns": 352190883
+      },
+      "shape": {
+        "events": 56,
+        "done": true,
+        "top_level_keys": {
+          "choices": 56,
+          "created": 56,
+          "id": 56,
+          "model": 56,
+          "object": 56,
+          "usage": 56
+        },
+        "delta_keys": {
+          "content": {
+            "events": 50,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 265
+          },
+          "reasoning_content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 56,
+            "first_event": 0,
+            "last_event": 55,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":918,\"completion_tokens\":60,\"total_tokens\":978,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":96},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 50,
+        "first_content_ns": 167026068,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 918,
+      "completion_tokens": 60,
+      "output_tokens": 60,
+      "pass": true
+    },
+    {
+      "index": 4,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:05:35.782244504Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 3570493
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2790041
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 6423913
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 12897385,
+        "wrote_request_ns": 12974844,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99337"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 145503263,
+        "done_ns": 433432977
+      },
+      "shape": {
+        "events": 68,
+        "done": true,
+        "top_level_keys": {
+          "choices": 68,
+          "created": 68,
+          "id": 68,
+          "model": 68,
+          "object": 68,
+          "usage": 68
+        },
+        "delta_keys": {
+          "content": {
+            "events": 62,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 316
+          },
+          "reasoning_content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 68,
+            "first_event": 0,
+            "last_event": 67,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":885,\"completion_tokens\":72,\"total_tokens\":957,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 62,
+        "first_content_ns": 197639832,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 885,
+      "completion_tokens": 72,
+      "output_tokens": 72,
+      "pass": true
+    },
+    {
+      "index": 5,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:05:51.921716762Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 3778940
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2527134
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 6447372
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 12879035,
+        "wrote_request_ns": 12979004,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99328"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 118093448,
+        "done_ns": 591875261
+      },
+      "shape": {
+        "events": 91,
+        "done": true,
+        "top_level_keys": {
+          "choices": 91,
+          "created": 91,
+          "id": 91,
+          "model": 91,
+          "object": 91,
+          "usage": 91
+        },
+        "delta_keys": {
+          "content": {
+            "events": 83,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 403
+          },
+          "reasoning_content": {
+            "events": 5,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 28
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 91,
+            "first_event": 0,
+            "last_event": 90,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":913,\"completion_tokens\":95,\"total_tokens\":1008,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 83,
+        "first_content_ns": 199087999,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 913,
+      "completion_tokens": 95,
+      "output_tokens": 95,
+      "pass": true
+    },
+    {
+      "index": 6,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:06:08.051095391Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 4241326
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2797750
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 8494961
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 16268799,
+        "wrote_request_ns": 16406078,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99328"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 124656182,
+        "done_ns": 530147949
+      },
+      "shape": {
+        "events": 75,
+        "done": true,
+        "top_level_keys": {
+          "choices": 75,
+          "created": 75,
+          "id": 75,
+          "model": 75,
+          "object": 75,
+          "usage": 75
+        },
+        "delta_keys": {
+          "content": {
+            "events": 68,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 347
+          },
+          "reasoning_content": {
+            "events": 4,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 23
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 75,
+            "first_event": 0,
+            "last_event": 74,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":916,\"completion_tokens\":79,\"total_tokens\":995,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":96},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 68,
+        "first_content_ns": 173159244,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 916,
+      "completion_tokens": 79,
+      "output_tokens": 79,
+      "pass": true
+    },
+    {
+      "index": 7,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:06:24.195143645Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 5755320
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2497764
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 6662870
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 15048372,
+        "wrote_request_ns": 15116412,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99337"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 133005545,
+        "done_ns": 349830720
+      },
+      "shape": {
+        "events": 62,
+        "done": true,
+        "top_level_keys": {
+          "choices": 62,
+          "created": 62,
+          "id": 62,
+          "model": 62,
+          "object": 62,
+          "usage": 62
+        },
+        "delta_keys": {
+          "content": {
+            "events": 56,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 312
+          },
+          "reasoning_content": {
+            "events": 3,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 6
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 62,
+            "first_event": 0,
+            "last_event": 61,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":866,\"completion_tokens\":66,\"total_tokens\":932,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 56,
+        "first_content_ns": 155362170,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 866,
+      "completion_tokens": 66,
+      "output_tokens": 66,
+      "pass": true
+    },
+    {
+      "index": 8,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:06:40.340026098Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 5761210
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2366995
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 6146185
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 14389289,
+        "wrote_request_ns": 14438969,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99336"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 130577120,
+        "done_ns": 405366598
+      },
+      "shape": {
+        "events": 62,
+        "done": true,
+        "top_level_keys": {
+          "choices": 62,
+          "created": 62,
+          "id": 62,
+          "model": 62,
+          "object": 62,
+          "usage": 62
+        },
+        "delta_keys": {
+          "content": {
+            "events": 54,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 301
+          },
+          "reasoning_content": {
+            "events": 5,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 28
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 62,
+            "first_event": 0,
+            "last_event": 61,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":892,\"completion_tokens\":66,\"total_tokens\":958,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":96},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 54,
+        "first_content_ns": 175505299,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 892,
+      "completion_tokens": 66,
+      "output_tokens": 66,
+      "pass": true
+    },
+    {
+      "index": 9,
+      "exchange": {
+        "method": "POST",
+        "url": "https://inference.baseten.co/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "dispatch_utc": "2026-11-29T12:06:56.484492163Z",
+        "dns": {
+          "host": "inference.baseten.co",
+          "addrs": [
+            "35.244.129.243"
+          ],
+          "duration_ns": 3791580
+        },
+        "connects": [
+          {
+            "addr": "35.244.129.243:443",
+            "duration_ns": 2685182
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "alpn": "",
+          "server_name": "inference.baseten.co",
+          "certificate": {
+            "subject": "CN=inference.baseten.co",
+            "issuer": "CN=WR3,O=Google Trust Services,C=US",
+            "not_after": "2027-02-10T03:50:54Z"
+          },
+          "duration_ns": 6827878
+        },
+        "peer_addr": "35.244.129.243:443",
+        "conn_acquired_ns": 13412489,
+        "wrote_request_ns": 13458938,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Limit-Requests": [
+            "15"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "100000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "7"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "99337"
+          ]
+        },
+        "header_names": [
+          "Alt-Svc",
+          "Cache-Control",
+          "Content-Type",
+          "Date",
+          "Strict-Transport-Security",
+          "Vary",
+          "Via",
+          "X-Baseten-Accepted-At",
+          "X-Baseten-Dyn-Decode-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Dp-Rank",
+          "X-Baseten-Dyn-Prefill-Worker-Id",
+          "X-Baseten-Dyn-Worker-Id",
+          "X-Baseten-Received-At",
+          "X-Baseten-Request-Id",
+          "X-Baseten-Sent-At",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens"
+        ],
+        "first_byte_ns": 112047584,
+        "done_ns": 387921290
+      },
+      "shape": {
+        "events": 73,
+        "done": true,
+        "top_level_keys": {
+          "choices": 73,
+          "created": 73,
+          "id": 73,
+          "model": 73,
+          "object": 73,
+          "usage": 73
+        },
+        "delta_keys": {
+          "content": {
+            "events": 68,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 338
+          },
+          "reasoning_content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 73,
+            "first_event": 0,
+            "last_event": 72,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"prompt_tokens\":884,\"completion_tokens\":77,\"total_tokens\":961,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cached_tokens\":64},\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0}}",
+        "content_events": 68,
+        "first_content_ns": 148513582,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 884,
+      "completion_tokens": 77,
+      "output_tokens": 77,
+      "pass": true
+    }
+  ],
+  "ceiling_check": {
+    "ceiling": 512,
+    "length_value": "length",
+    "sent": 10,
+    "passed": 10,
+    "pass": true
+  },
+  "input_bound_check": {
+    "bound_tokens": 1200,
+    "reported": 10,
+    "max_prompt_tokens": 918,
+    "exceeded": 0,
+    "pass": true
+  },
+  "output_bound_check": {
+    "ceiling_tokens": 512,
+    "reported": 10,
+    "max_output_tokens": 95,
+    "exceeded": 0,
+    "pass": true
+  },
+  "ledger_sha256": "aecb8c3efbf8ed171704f19fa8eb026b7b2da1e80bbd4da4b50d6f7193c234e7",
+  "ledger_seq": 11,
+  "rtt_ns": [
+    2225727,
+    2527863,
+    2435515,
+    2809010,
+    2790041,
+    2527134,
+    2797750,
+    2497764,
+    2366995,
+    2685182
+  ],
+  "rate_limit_headers": {
+    "X-Ratelimit-Limit-Requests": [
+      "15"
+    ],
+    "X-Ratelimit-Limit-Tokens": [
+      "100000"
+    ],
+    "X-Ratelimit-Remaining-Requests": [
+      "7"
+    ],
+    "X-Ratelimit-Remaining-Tokens": [
+      "99337"
+    ]
+  },
+  "limits_from": "response_headers",
+  "snapshots": [
+    {
+      "dimension": "requests_per_minute",
+      "value": 15,
+      "marking": "public",
+      "source": "baseten-pricing-and-limits.txt",
+      "retrieved": "2026-11-29",
+      "sha256": "e07c0842ad5fa5ac15cdec03e41d19b1a9ea6ea01994bd26a3c6ea3414e17ce1",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "tokens_per_minute",
+      "value": 100000,
+      "marking": "public",
+      "counting": "input_and_output",
+      "output_at_generation": true,
+      "source": "baseten-pricing-and-limits.txt",
+      "retrieved": "2026-11-29",
+      "sha256": "e07c0842ad5fa5ac15cdec03e41d19b1a9ea6ea01994bd26a3c6ea3414e17ce1",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "spend_per_month_usd",
+      "value": 25,
+      "marking": "public",
+      "operator_set": true,
+      "source": "baseten-budget.png",
+      "retrieved": "2026-11-28",
+      "sha256": "e286190b859109d1d031d1273acafaf9b2e2c3de60e78c8e37cf33da55bb6a9c",
+      "retained_sha256_match": true
+    }
+  ],
+  "findings": [
+    "delta key \"reasoning_content\" carries text and is neither the content key nor a configured reasoning key"
+  ],
+  "start": {
+    "blocked": false
+  }
+}

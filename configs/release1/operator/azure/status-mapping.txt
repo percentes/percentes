@@ -1,0 +1,1 @@
+The status command reads https://azure.status.microsoft/en-us/status/feed/, the global Azure status feed; no feed scoped to Azure OpenAI was found (read 29 November 2026).

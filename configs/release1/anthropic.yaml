@@ -1,0 +1,187 @@
+# Percentes release 1, route anthropic: claude-sonnet-5-5 on the Claude API, Shape R.
+schema_version: 1
+profile: release
+
+run:
+  name: percentes-release1-anthropic
+
+load:
+  arrival_process: deterministic
+  ignore_eos: false
+  unique_prefixes: true
+  connections: 32
+
+client:
+  http_timeout_s: 90
+  retries: 0
+
+histogram:
+  unit: us
+  lowest_discernible_value: 1
+  highest_trackable_value: 600000000
+  significant_figures: 3
+
+client_validity:
+  send_skew_p99_ms: 5
+  send_skew_max_ms: 50
+  max_cpu_pct: 70
+  cpu_window_s: 5
+  go_gc_pause_p99_ms: 1
+
+release:
+  ladder:
+    step_fractions: [0.25, 0.5, 0.75, 0.9, 1]   # of the route's binding rate
+    warmup_s: 60
+    step_s: 240
+    drain_s: 90
+  shape:
+    name: R
+    input_bound_tokens: 128
+    ceiling_tokens: 16
+    deadline_s: 30
+    fallback: false         # no 256 run: a failed check at 16 excludes the route
+  caps:
+    route_usd: "860"
+    global_usd: "1400"
+  account_group: anthropic
+
+target:
+  name: anthropic
+  hosted: true
+  adapter: messages
+  endpoint_url: https://api.anthropic.com/v1/messages
+  model_name: claude-sonnet-5-5
+  api_key_env: ANTHROPIC_API_KEY
+  auth_header: x-api-key
+  body: |
+    {"model": "claude-sonnet-5-5",
+     "system": "You answer requests sent to a software service. The user message is a request reference, a space, and one instruction. Follow the instruction and reply in plain text.",
+     "messages": [{"role": "user", "content": "{{case}}"}],
+     "stream": true, "max_tokens": 16,
+     "thinking": {"type": "between_tools"}, "output_config": {"effort": "low"}}
+  response_headers: [Retry-After, anthropic-ratelimit-*, request-id]
+  limits:
+    # Build tier, Claude Sonnet 5.5: the rate-limits page and the console's Rate limits page.
+    - dimension: requests_per_minute
+      value: 10000
+      marking: public
+      evaluation_windows_s: [1, 60]   # the rate-limits page: a per-minute limit might be enforced per second
+      source: anthropic-rate-limits.txt
+      retrieved: 2026-11-29
+      sha256: "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3"
+    - dimension: input_tokens_per_minute
+      value: 5000000
+      marking: public
+      source: anthropic-rate-limits.txt
+      retrieved: 2026-11-29
+      sha256: "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3"
+    - dimension: output_tokens_per_minute
+      output_at_generation: true
+      value: 1000000
+      marking: public
+      source: anthropic-rate-limits.txt
+      retrieved: 2026-11-29
+      sha256: "6c34c91c9ea52a90804b6fa62ff734ef922d76d3dcca3d3186aae809e00885a3"
+    - dimension: spend_per_month_usd
+      value: 860          # the workspace spend limit
+      marking: public
+      operator_set: true
+      source: anthropic-spend-limit.png
+      retrieved: 2026-11-28
+      sha256: "d0a84b41103043eae5924dce98926ffdd7f51df8f64be8d9be2fba228031311d"
+    - dimension: auto_reload_threshold_usd
+      value: 60          # below US$60, reload to US$120
+      marking: public
+      operator_set: true
+      source: anthropic-auto-reload.png
+      retrieved: 2026-11-28
+      sha256: "0ac255de380059b01a345453216ca17f8c25a497c3b0c9148ad7cb50934b10a1"
+  billing_refusals:
+    - status: 429
+      body_contains: enforced_spend_limit_reached
+      meaning: "the usage tier's monthly spend cap is reached: error type rate_limit_error, error.details.error_code enforced_spend_limit_reached, no retry-after header"
+      source: https://platform.claude.com/docs/en/api/rate-limits
+      retrieved: 2026-11-29
+    - status: 400
+      body_contains: You have reached your specified
+      meaning: "a spend limit the operator set is reached: error type invalid_request_error, the message starting \"You have reached your specified API usage limits\" or, for a workspace limit, \"You have reached your specified workspace API usage limits\""
+      source: https://platform.claude.com/docs/en/api/rate-limits
+      retrieved: 2026-11-29
+    - status: 402
+      meaning: "billing_error: an issue with the billing or payment information"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+  error_docs:
+    - type: invalid_request_error
+      status: 400
+      meaning: "an issue with the format or content of the request; also returned when an organization or workspace spend limit the operator set is reached"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: authentication_error
+      status: 401
+      meaning: "an issue with the API key: malformed, revoked or expired"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: billing_error
+      status: 402
+      meaning: "an issue with the billing or payment information"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: permission_error
+      status: 403
+      meaning: "the API key does not have permission to use the specified resource"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: not_found_error
+      status: 404
+      meaning: "the requested resource was not found"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: conflict_error
+      status: 409
+      meaning: "the request conflicts with the current state of a resource"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: request_too_large
+      status: 413
+      meaning: "the request exceeds the maximum allowed number of bytes"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: rate_limit_error
+      status: 429
+      meaning: "the organization hit a rate limit, reached its usage tier's monthly spend cap, or reached a Claude Code workspace spend limit"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: api_error
+      status: 500
+      meaning: "an unexpected error internal to Anthropic's systems"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: timeout_error
+      status: 504
+      meaning: "the request timed out while processing"
+      source: https://platform.claude.com/docs/en/api/errors
+      retrieved: 2026-11-29
+    - type: overloaded_error
+      status: 529
+      meaning: "the API is temporarily overloaded; sent in the event stream during periods of high usage, where it would be HTTP 529 in a non-streaming response"
+      source: https://platform.claude.com/docs/en/build-with-claude/streaming
+      retrieved: 2026-11-29
+  balance_unavailable:
+    kind: prepaid
+    reason: prepaid credit balance shown only in the Claude Console
+    ruled: 2026-11-29
+    ruling: the operator's ruling of 29 November 2026, made at the freeze
+  naming:
+    provider: Anthropic
+    lines:
+      - Percentes is not affiliated with or endorsed by Anthropic, PBC.
+  retention:
+    model_output: protocol_period
+    provision: >-
+      Anthropic Commercial Terms B: Customer owns its Outputs, and Inputs and Outputs together are Customer Content; E.1: Customer Content is Customer's Confidential Information.
+    deletion: >-
+      E.4 binds the customer only for Anthropic Confidential Information the release keeps, such as documentation marked confidential; model output is not.
+    source: https://www.anthropic.com/legal/commercial-terms
+    retrieved: 2026-10-12
+    sha256: "1b12100f9700363975aaa69ccf7a7684492b8994574c3d26985c9fea0a98a3fa"
