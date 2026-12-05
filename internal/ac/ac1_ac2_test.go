@@ -81,6 +81,8 @@ func TestAC2CoordinatedOmissionPlumbing(t *testing.T) {
 	}
 	sr := getStallRun(t)
 	res := sr.res
+	t.Logf("stall run: skew p99=%dus max=%dus, %d of %d scheduled requests undispatched",
+		res.Gates.SendSkewP99Us, res.Gates.SendSkewMaxUs, res.Gates.Undispatched, len(res.Requests))
 
 	// Nominal e2e measured from the pre-fault baseline (robust to
 	// constant client/network overhead).
