@@ -70,8 +70,9 @@ test-unit-rest:
 # The AC suite runs real load with timing-precise gates, so it runs
 # without the race detector (which distorts scheduling). The full
 # pipeline's concurrency still runs under -race in the unit suite via
-# internal/run's in-process end-to-end test. Each target fails on any
-# skipped test unless PERCENTES_AC_ALLOW_SKIPS=1.
+# internal/run's in-process end-to-end test. Each target lists the
+# skipped tests with their reasons and fails on any skip unless
+# PERCENTES_AC_ALLOW_SKIPS=1.
 test-ac:      AC_SELECT :=
 test-ac-rest: AC_SELECT := -skip '^TestAC2cZeroUndispatched$$'
 test-ac2c:    AC_SELECT := -run '^TestAC2cZeroUndispatched$$'
@@ -79,6 +80,7 @@ test-ac2c:    AC_SELECT := -run '^TestAC2cZeroUndispatched$$'
 test-ac test-ac-rest test-ac2c:
 	@log=$$(mktemp -t percentes-ac.XXXXXX); \
 	$(GO) test -v ./internal/ac/ $(AC_SELECT) -count=1 -timeout 45m 2>&1 | tee "$$log"; status=$${PIPESTATUS[0]}; \
+	awk '/^=== (RUN|CONT|NAME) / { cur = $$3 }; /^ +[^ ]+\.go:[0-9]+: / { w = $$0; sub(/^ *[^ ]+: /, "", w); why[cur] = w }; /^ *--- SKIP: / { print "$@: skipped " $$3 ": " why[$$3] }' "$$log"; \
 	if [ $$status -ne 0 ]; then rm -f "$$log"; exit $$status; fi; \
 	if [ "$${PERCENTES_AC_ALLOW_SKIPS:-0}" != 1 ] && grep -q -- '--- SKIP' "$$log"; then \
 		echo "$@: acceptance criteria skipped; PERCENTES_AC_ALLOW_SKIPS=1 accepts skips" >&2; rm -f "$$log"; exit 1; fi; \
