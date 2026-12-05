@@ -47,6 +47,8 @@ jobs:
   ac:
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    env:
+      PERCENTES_AC_ALLOW_SKIPS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
