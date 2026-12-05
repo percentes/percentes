@@ -1,7 +1,7 @@
 #!/bin/sh
-# The race unit suite, which is what the CI unit job runs. The AC suite,
-# kind smoke and campaign e2e stay in CI; `make test` runs the full gate
-# locally when you want it.
+# The race unit suite, which CI runs in its unit and unit-release jobs.
+# The AC suite and the kind job's stages stay in CI; `make test` runs
+# the full gate locally when you want it.
 # Bypass once with `git push --no-verify`.
 set -u
 
