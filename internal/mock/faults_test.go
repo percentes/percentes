@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"os"
@@ -454,6 +455,9 @@ func TestConfigFileDrivesFaults(t *testing.T) {
 	recs := faultSnapshot(t, base)
 	if len(recs) != 1 || recs[0].Source != "schedule" || recs[0].State != "expired" {
 		t.Fatalf("config-scripted fault must be recorded and expired: %+v", recs)
+	}
+	if r := recs[0]; math.Abs(r.PlannedStartOffsetS-0.4) > 1e-9 || math.Abs(r.PlannedEndOffsetS-1.1) > 1e-9 {
+		t.Fatalf("config-scripted window: [%g, %g) s, want [0.4, 1.1) s", r.PlannedStartOffsetS, r.PlannedEndOffsetS)
 	}
 }
 
