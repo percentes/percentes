@@ -77,12 +77,12 @@ func TestFaultErrorWindow(t *testing.T) {
 		t.Fatalf("pre-window request must succeed: status=%d err=%v", res.status, res.err)
 	}
 
-	time.Sleep(700 * time.Millisecond) // mid-window (t≈0.7s of [0.5,1.3))
+	waitFault(t, s, 1, "active")
 	if res := doStream(t, base, 2); res.status != 500 {
 		t.Fatalf("mid-window request must 500, got status=%d err=%v", res.status, res.err)
 	}
 
-	time.Sleep(800 * time.Millisecond) // past expiry (t≈1.5s)
+	waitFault(t, s, 1, "expired")
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("post-window request must succeed: status=%d err=%v", res.status, res.err)
 	}
@@ -119,12 +119,17 @@ func TestFaultStreamAbort(t *testing.T) {
 		endedAt time.Time
 	}
 	inflight := make(chan outcome, 1)
+	first := make(chan struct{})
 	go func() {
-		r := doStream(t, base, 100) // nominal ~3s; will be cut down
+		r := doStreamSignal(t, base, 100, first) // nominal ~3s; will be cut down
 		inflight <- outcome{r, time.Now()}
 	}()
 
-	time.Sleep(400 * time.Millisecond) // stream is mid-flight
+	select {
+	case <-first: // stream is mid-flight
+	case <-time.After(10 * time.Second):
+		t.Fatal("in-flight stream sent no content in 10s")
+	}
 	rec, status := armFault(t, base, adminArmRequest{Mode: config.MockFaultStreamAbort, DelayS: 0, DurationS: 1.0})
 	if status != 201 || rec == nil {
 		t.Fatalf("arming stream_abort: status=%d", status)
@@ -154,7 +159,7 @@ func TestFaultStreamAbort(t *testing.T) {
 		t.Error("abort-at-admit must send zero bytes")
 	}
 
-	time.Sleep(1100 * time.Millisecond) // past expiry
+	waitFault(t, s, rec.ID, "expired")
 	if res := doStream(t, base, 4); res.status != 200 || res.err != nil {
 		t.Fatalf("post-window request must succeed: status=%d err=%v", res.status, res.err)
 	}
@@ -172,7 +177,7 @@ func TestFaultStreamAbortAfterTokens(t *testing.T) {
 	s := startServer(t, cfg)
 	base := "http://" + s.Addr()
 
-	time.Sleep(300 * time.Millisecond) // inside window
+	waitFault(t, s, 1, "active")
 	res := doStream(t, base, 50)
 	if !isReset(res.err) {
 		t.Fatalf("mid-window stream must end in RST, got err=%v", res.err)
@@ -204,7 +209,7 @@ func TestFaultSilentHang(t *testing.T) {
 	s := startServer(t, cfg)
 	base := "http://" + s.Addr()
 
-	time.Sleep(300 * time.Millisecond) // inside the window
+	waitFault(t, s, 1, "active")
 
 	// Health blackholes too (full-node-partition fidelity).
 	healthDone := make(chan error, 1)
@@ -237,7 +242,7 @@ func TestFaultSilentHang(t *testing.T) {
 	}
 	// During the window: nothing.
 	assertSilence(1200*time.Millisecond, "during window")
-	// Past expiry (t≈1.5+... > 1.7): a captured request stays hung.
+	// Past expiry (t≈1.4+... > 1.7): a captured request stays hung.
 	assertSilence(800*time.Millisecond, "after window expiry")
 
 	if herr := <-healthDone; herr == nil {
@@ -250,6 +255,7 @@ func TestFaultSilentHang(t *testing.T) {
 	}
 
 	// New requests after expiry are served; health answers again.
+	waitFault(t, s, 1, "expired")
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("post-expiry request must succeed: status=%d err=%v", res.status, res.err)
 	}
@@ -328,7 +334,7 @@ func TestServeHealthDuringSilentHang(t *testing.T) {
 	s := startServer(t, cfg)
 	base := "http://" + s.Addr()
 
-	time.Sleep(300 * time.Millisecond) // inside the window
+	waitFault(t, s, 1, "active")
 	status, err := getStatus(t, base+"/health", 500*time.Millisecond)
 	if err != nil || status != 200 {
 		t.Fatalf("health must answer 200 with serve_health_during_silent_hang: true, got %d err=%v", status, err)
@@ -436,11 +442,11 @@ func TestConfigFileDrivesFaults(t *testing.T) {
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("pre-window: want 200, got %d err=%v", res.status, res.err)
 	}
-	time.Sleep(600 * time.Millisecond) // t≈0.6s, inside [0.4, 1.1)
+	waitFault(t, s, 1, "active")
 	if res := doStream(t, base, 2); res.status != 500 {
 		t.Fatalf("mid-window: want 500 from config-scripted fault, got %d err=%v", res.status, res.err)
 	}
-	time.Sleep(700 * time.Millisecond) // t≈1.3s, past expiry
+	waitFault(t, s, 1, "expired")
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("post-window: want 200, got %d err=%v", res.status, res.err)
 	}
@@ -466,11 +472,11 @@ func TestFaultThrottleWindow(t *testing.T) {
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("pre-window request must succeed: status=%d err=%v", res.status, res.err)
 	}
-	time.Sleep(700 * time.Millisecond)
+	waitFault(t, s, 1, "active")
 	if res := doStream(t, base, 2); res.status != 429 {
 		t.Fatalf("mid-window request must 429, got status=%d err=%v", res.status, res.err)
 	}
-	time.Sleep(800 * time.Millisecond)
+	waitFault(t, s, 1, "expired")
 	if res := doStream(t, base, 2); res.status != 200 || res.err != nil {
 		t.Fatalf("post-window request must succeed: status=%d err=%v", res.status, res.err)
 	}
@@ -504,9 +510,12 @@ func TestStallWaitingGauge(t *testing.T) {
 
 	done := make(chan *streamResult, 1)
 	go func() { done <- doStream(t, base, 30) }() // 50ms + 29*40ms straddles the stall
-	time.Sleep(900 * time.Millisecond)            // inside the window (0.4s to 1.6s)
-	if g := gauge(); g != "1" {
-		t.Fatalf("during the stall one held stream must read 1, got %q", g)
+	held := gauge()
+	for deadline := time.Now().Add(10 * time.Second); held != "1" && time.Now().Before(deadline); held = gauge() {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if held != "1" {
+		t.Fatalf("during the stall one held stream must read 1, got %q", held)
 	}
 	res := <-done
 	if res.err != nil || res.status != 200 {

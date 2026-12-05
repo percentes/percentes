@@ -84,6 +84,13 @@ func (r *streamResult) maxGap() time.Duration {
 // doStream performs one streaming chat request and records chunk timings.
 func doStream(t *testing.T, baseURL string, maxTokens int) *streamResult {
 	t.Helper()
+	return doStreamSignal(t, baseURL, maxTokens, nil)
+}
+
+// doStreamSignal is doStream that closes first, where set, once the first
+// content chunk is read.
+func doStreamSignal(t *testing.T, baseURL string, maxTokens int, first chan struct{}) *streamResult {
+	t.Helper()
 	res := &streamResult{start: time.Now()}
 
 	req, err := http.NewRequest(http.MethodPost, baseURL+"/v1/chat/completions", bytes.NewReader(chatBody(maxTokens)))
@@ -127,6 +134,9 @@ func doStream(t *testing.T, baseURL string, maxTokens int) *streamResult {
 				res.finishChunks++
 			} else if _, ok := c.Choices[0].Delta["content"]; ok {
 				res.contentTimes = append(res.contentTimes, time.Now())
+				if first != nil && len(res.contentTimes) == 1 {
+					close(first)
+				}
 			}
 		}
 		if err != nil {
@@ -188,6 +198,30 @@ func faultSnapshot(t *testing.T, baseURL string) []FaultRecord {
 		t.Fatalf("decode faults: %v", err)
 	}
 	return out.Faults
+}
+
+// waitFault polls the fault records under the engine lock until fault id
+// is in state ("active" or "expired").
+func waitFault(t *testing.T, s *Server, id int, state string) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		recs := s.engine.snapshot()
+		if id < 1 || id > len(recs) {
+			t.Fatalf("fault %d is not recorded", id)
+		}
+		got := recs[id-1].State
+		if got == state {
+			return
+		}
+		if got == "expired" && state == "active" {
+			t.Fatalf("fault %d expired before it was seen active", id)
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("fault %d is %q after 10s, want %q", id, got, state)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 func metricsText(t *testing.T, baseURL string) string {
