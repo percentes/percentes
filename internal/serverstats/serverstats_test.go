@@ -21,6 +21,35 @@ func gaugeServer(t *testing.T, value *atomic.Int64) *httptest.Server {
 	}))
 }
 
+// waitScraped polls the sampler under its lock until it has taken at
+// least perReplica pages from every replica and at least errs fetches
+// have failed.
+func waitScraped(t *testing.T, s *Sampler, perReplica, errs int) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		s.mu.Lock()
+		taken := map[string]int{}
+		for _, r := range s.raw {
+			taken[r.replica]++
+		}
+		failed := len(s.errs)
+		s.mu.Unlock()
+		done := failed >= errs
+		for replica := range s.Endpoints {
+			done = done && taken[replica] >= perReplica
+		}
+		if done {
+			return
+		}
+		if time.Now().After(deadline) {
+			s.Stop()
+			t.Fatalf("sampler took %v pages with %d errors in 10s, want %d per replica and %d errors", taken, failed, perReplica, errs)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
 func TestScrapeReadsNamedGauge(t *testing.T) {
 	var v atomic.Int64
 	v.Store(3)
@@ -82,7 +111,7 @@ func TestSamplerCollectsPerReplica(t *testing.T) {
 	s := &Sampler{Gauge: "vllm:num_requests_waiting", Interval: 20 * time.Millisecond,
 		Endpoints: map[string]string{"r0": sa.URL, "r1": sb.URL}}
 	s.Start(context.Background())
-	time.Sleep(120 * time.Millisecond)
+	waitScraped(t, s, 3, 0)
 	samples, errs := s.Stop()
 	if len(errs) != 0 {
 		t.Fatalf("scrape errors: %v", errs)
@@ -106,7 +135,7 @@ func TestSamplerRecordsErrors(t *testing.T) {
 	defer srv.Close()
 	s := &Sampler{Gauge: "q", Interval: 20 * time.Millisecond, Endpoints: map[string]string{"r0": srv.URL}}
 	s.Start(context.Background())
-	time.Sleep(60 * time.Millisecond)
+	waitScraped(t, s, 0, 1)
 	samples, errs := s.Stop()
 	if len(samples) != 0 || len(errs) == 0 {
 		t.Fatalf("want no samples and some errors, got %d samples, %d errors", len(samples), len(errs))
@@ -157,7 +186,7 @@ func TestReduceStopsAndWindows(t *testing.T) {
 	s := ForRun([]string{srv.URL}, "vllm:num_requests_waiting", nil, 20*time.Millisecond)
 	epoch := time.Now()
 	s.Start(context.Background())
-	time.Sleep(150 * time.Millisecond)
+	waitScraped(t, s, 3, 0)
 	means, errs := s.Reduce(epoch, 0, int64(time.Hour))
 	if errs != 0 || means["r0"].Samples < 3 || means["r0"].Value != 2 {
 		t.Fatalf("reduce over the whole run: errs=%d means=%v", errs, means)
@@ -216,7 +245,7 @@ func TestSamplerKeepsFamilies(t *testing.T) {
 	names := []string{"vllm:num_requests_running", "vllm:generation_tokens_total", "vllm:time_to_first_token_seconds"}
 	s := ForRun([]string{srv.URL}, "vllm:num_requests_waiting", names, 20*time.Millisecond)
 	s.Start(context.Background())
-	time.Sleep(60 * time.Millisecond)
+	waitScraped(t, s, 1, 0)
 	samples, errs := s.Stop()
 	if len(errs) != 0 || len(samples) == 0 {
 		t.Fatalf("samples %d errors %v", len(samples), errs)
@@ -244,7 +273,7 @@ func TestSamplerCountsAnAbsentFamilyApart(t *testing.T) {
 	defer srv.Close()
 	s := ForRun([]string{srv.URL}, "vllm:num_requests_waiting", []string{"vllm:num_requests_running", "no_such_family"}, 20*time.Millisecond)
 	s.Start(context.Background())
-	time.Sleep(60 * time.Millisecond)
+	waitScraped(t, s, 1, 0)
 	samples, errs := s.Stop()
 	if len(samples) == 0 || len(errs) != 0 || len(s.FamilyErrors()) != len(samples) {
 		t.Fatalf("samples %d scrape errors %d family errors %d", len(samples), len(errs), len(s.FamilyErrors()))
@@ -307,7 +336,7 @@ func TestReduceWindowMarshals(t *testing.T) {
 	s := ForRun([]string{srv.URL}, "vllm:num_requests_waiting", []string{"vllm:time_to_first_token_seconds"}, 20*time.Millisecond)
 	epoch := time.Now()
 	s.Start(context.Background())
-	time.Sleep(60 * time.Millisecond)
+	waitScraped(t, s, 1, 0)
 	samples, _ := s.Stop()
 	red := ReduceWindow(samples, epoch, 0, int64(time.Hour))
 	h := red["r0"]["vllm:time_to_first_token_seconds"]
