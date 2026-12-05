@@ -11,7 +11,7 @@ KIND    ?= $(shell command -v kind 2>/dev/null || echo $(HOME)/go/bin/kind)
 CLUSTER ?= percentes
 IMAGE   ?= percentes/mockserver:dev
 
-.PHONY: all build bins percentes-pilot percentes-release percentes-release-linux test test-unit test-unit-rest test-unit-release test-ac docker-build kind-up kind-down kind-smoke reproduce campaign-e2e process-kill-e2e clean hooks
+.PHONY: all build bins percentes-pilot percentes-release percentes-release-linux test test-unit test-unit-rest test-unit-release test-ac test-ac-rest test-ac2c docker-build kind-up kind-down kind-smoke reproduce campaign-e2e process-kill-e2e clean hooks
 
 all: build
 
@@ -70,14 +70,18 @@ test-unit-rest:
 # The AC suite runs real load with timing-precise gates, so it runs
 # without the race detector (which distorts scheduling). The full
 # pipeline's concurrency still runs under -race in the unit suite via
-# internal/run's in-process end-to-end test. The target fails on any
+# internal/run's in-process end-to-end test. Each target fails on any
 # skipped test unless PERCENTES_AC_ALLOW_SKIPS=1.
-test-ac:
+test-ac:      AC_SELECT :=
+test-ac-rest: AC_SELECT := -skip '^TestAC2cZeroUndispatched$$'
+test-ac2c:    AC_SELECT := -run '^TestAC2cZeroUndispatched$$'
+
+test-ac test-ac-rest test-ac2c:
 	@log=$$(mktemp -t percentes-ac.XXXXXX); \
-	$(GO) test -v ./internal/ac/ -count=1 -timeout 45m 2>&1 | tee "$$log"; status=$${PIPESTATUS[0]}; \
+	$(GO) test -v ./internal/ac/ $(AC_SELECT) -count=1 -timeout 45m 2>&1 | tee "$$log"; status=$${PIPESTATUS[0]}; \
 	if [ $$status -ne 0 ]; then rm -f "$$log"; exit $$status; fi; \
 	if [ "$${PERCENTES_AC_ALLOW_SKIPS:-0}" != 1 ] && grep -q -- '--- SKIP' "$$log"; then \
-		echo "test-ac: acceptance criteria skipped; PERCENTES_AC_ALLOW_SKIPS=1 accepts skips" >&2; rm -f "$$log"; exit 1; fi; \
+		echo "$@: acceptance criteria skipped; PERCENTES_AC_ALLOW_SKIPS=1 accepts skips" >&2; rm -f "$$log"; exit 1; fi; \
 	rm -f "$$log"
 
 # The full gate: unit tests, the SPEC.md §8 AC suite, the in-cluster
