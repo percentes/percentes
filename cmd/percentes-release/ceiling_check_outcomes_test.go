@@ -7,7 +7,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/http/httputil"
 	"net/url"
 	"os"
 	"regexp"
@@ -276,10 +275,8 @@ func TestCeilingCheckSummarySaturatedCount(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rp := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: u.Scheme, Host: u.Host})
-	rp.FlushInterval = -1
 	counts := regexp.MustCompile(`"(prompt|completion)_tokens":\s*\d+`)
-	rp.ModifyResponse = func(r *http.Response) error {
+	rp := proxyTo(u, func(r *http.Response) error {
 		b, err := io.ReadAll(r.Body)
 		if err != nil {
 			return err
@@ -289,7 +286,7 @@ func TestCeilingCheckSummarySaturatedCount(t *testing.T) {
 		r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
 		r.Header.Del("Content-Length")
 		return nil
-	}
+	})
 	srv := httptest.NewServer(rp)
 	t.Cleanup(srv.Close)
 	groq, snapshots := quickSolo(t, "groq", srv.URL+u.Path)

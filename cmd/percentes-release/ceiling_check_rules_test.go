@@ -11,7 +11,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/http/httputil"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -119,10 +118,8 @@ func faultMock(t *testing.T, fault func(n int32, w http.ResponseWriter) bool, pr
 	if err != nil {
 		t.Fatal(err)
 	}
-	rp := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: u.Scheme, Host: u.Host})
-	rp.FlushInterval = -1
 	reported := regexp.MustCompile(`"prompt_tokens":\s*\d+`)
-	rp.ModifyResponse = func(r *http.Response) error {
+	rp := proxyTo(u, func(r *http.Response) error {
 		n := prompt.Load()
 		if n <= 0 {
 			return nil
@@ -136,7 +133,7 @@ func faultMock(t *testing.T, fault func(n int32, w http.ResponseWriter) bool, pr
 		r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
 		r.Header.Del("Content-Length")
 		return nil
-	}
+	})
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if fault != nil && fault(hits.Add(1), w) {

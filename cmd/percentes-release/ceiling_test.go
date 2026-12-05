@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/http/httputil"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -345,14 +344,12 @@ func withHeaders(t *testing.T, endpoint string, h map[string]string) (string, *a
 	if err != nil {
 		t.Fatal(err)
 	}
-	rp := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: u.Scheme, Host: u.Host})
-	rp.FlushInterval = -1
-	rp.ModifyResponse = func(r *http.Response) error {
+	rp := proxyTo(u, func(r *http.Response) error {
 		for k, v := range h {
 			r.Header.Set(k, v)
 		}
 		return nil
-	}
+	})
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
@@ -633,8 +630,7 @@ func TestCeilingCheckLimitsBody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rp := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: u.Scheme, Host: u.Host})
-	rp.FlushInterval = -1
+	rp := proxyTo(u, nil)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet && r.URL.Path == "/limits" {
 			fmt.Fprint(w, `{"tokens_per_minute": 250000}`)
