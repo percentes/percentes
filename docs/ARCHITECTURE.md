@@ -986,13 +986,24 @@ The same path in the code:
 
 `make test-unit` runs the unit suite alone and `make test` every stage. This part lists the stages, the git hooks, the host ports the stages bind and what changes on macOS.
 
-`make test` runs `test-unit`, `test-ac`, `kind-smoke`, `reproduce`, `campaign-e2e` and `process-kill-e2e`; continuous integration (`.github/workflows/ci.yml`) runs the same stages in its `unit`, `ac` and `kind` jobs and lint in `lint`, each job's `actions/setup-go` step pinning Go 1.21.6 (`go-version`), the toolchain the `Makefile` selects through `GOTOOLCHAIN`.
+`make test` runs `test-unit`, `test-ac`, `kind-smoke`, `reproduce`, `campaign-e2e` and `process-kill-e2e`. Continuous integration (`.github/workflows/ci.yml`) runs lint in its `lint` job and the test stages, split as below, in four more:
+
+| Job | Runs |
+|---|---|
+| `unit` | `make test-unit-rest`, the unit suite of every package except `cmd/percentes-release` |
+| `unit-release` | `make test-unit-release`, the unit suite of `cmd/percentes-release` |
+| `ac` | `make test-ac-rest`, then `make test-ac2c` |
+| `kind` | `make kind-smoke`, `make reproduce`, `make campaign-e2e` and `make process-kill-e2e` |
+
+Each job's `actions/setup-go` step pins Go 1.21.6 (`go-version`), the toolchain the `Makefile` selects through `GOTOOLCHAIN`.
 
 `make hooks`, run once per clone, sets `core.hooksPath` to `hooks`. `pre-commit` runs gofmt (the Go source formatter), build and golangci-lint, or `go vet` where the linter is absent. `commit-msg` requires a subject line of 55 characters or fewer in lowercase conventional style, with no body. `pre-push` runs the race unit suite with a 30-minute test timeout.
 
 `pre-commit`, `pre-push` and the `Makefile` select Go 1.21.6, the toolchain the pinned linter can read, unless `GOTOOLCHAIN` is already set.
 
-Before its timing-coupled tests, `test-ac` qualifies the host with a probe of timer wake lateness and garbage-collection pauses, described under [Gates](#gates). On a host that fails the probe those tests skip and `make test-ac` fails; `PERCENTES_AC_ALLOW_SKIPS=1` accepts the skips.
+Before its timing-coupled tests, `test-ac` qualifies the host with a probe of timer wake lateness and garbage-collection pauses, described under [Gates](#gates). On a host that fails the probe those tests skip, and `make test-ac` lists each skipped test with its reason and fails; `PERCENTES_AC_ALLOW_SKIPS=1` accepts the skips.
+
+The `ac` job sets `PERCENTES_AC_ALLOW_SKIPS=1`. Its gating step, `make test-ac-rest`, runs the suite without `TestAC2cZeroUndispatched`, the AC2c check that every scheduled request was dispatched with send skew inside G2. The step after it runs `make test-ac2c`, AC2c alone, and a failure there does not fail the job. AC2c does not pass on every run: under the `ac` profile, when a stall fault expires and its held streams flush, a request's send skew can exceed G2's 50 ms maximum on a host that passes the probe.
 
 The last four stages build a Docker image. `kind-smoke`, `reproduce` and `campaign-e2e` drive a kind cluster. `process-kill-e2e` runs the mock in a local Docker container and kills the container's init process. The stages bind these host ports:
 
