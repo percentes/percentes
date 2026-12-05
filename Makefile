@@ -11,7 +11,7 @@ KIND    ?= $(shell command -v kind 2>/dev/null || echo $(HOME)/go/bin/kind)
 CLUSTER ?= percentes
 IMAGE   ?= percentes/mockserver:dev
 
-.PHONY: all build bins percentes-pilot percentes-release percentes-release-linux test test-unit test-ac docker-build kind-up kind-down kind-smoke reproduce campaign-e2e process-kill-e2e clean hooks
+.PHONY: all build bins percentes-pilot percentes-release percentes-release-linux test test-unit test-unit-rest test-unit-release test-ac docker-build kind-up kind-down kind-smoke reproduce campaign-e2e process-kill-e2e clean hooks
 
 all: build
 
@@ -57,6 +57,15 @@ percentes-release-linux:
 
 test-unit:
 	$(GO) test -race -short ./... -count=1 -timeout 30m
+
+# test-unit in two parts: cmd/percentes-release, the slowest package,
+# and every other package.
+test-unit-release:
+	$(GO) test -race -short ./cmd/percentes-release/ -count=1 -timeout 45m
+
+test-unit-rest:
+	pkgs=$$($(GO) list ./... | grep -v '/cmd/percentes-release$$') && \
+	$(GO) test -race -short $$pkgs -count=1 -timeout 30m
 
 # The AC suite runs real load with timing-precise gates, so it runs
 # without the race detector (which distorts scheduling). The full
