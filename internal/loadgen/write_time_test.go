@@ -184,8 +184,8 @@ func TestWriteRefusedWritesNothing(t *testing.T) {
 	a, b := net.Pipe()
 	defer a.Close()
 	c := &observedConn{Conn: a}
-	var received atomic.Int64
-	go func() { n, _ := io.Copy(io.Discard, b); received.Store(n) }()
+	received := make(chan int64, 1)
+	go func() { n, _ := io.Copy(io.Discard, b); received <- n }()
 	const req = "POST / HTTP/1.1\r\nContent-Length: 1\r\n\r\nx"
 	for i := 0; i < 3; i++ {
 		o := watchSocket(c, 1, limits.now, limits)
@@ -198,8 +198,13 @@ func TestWriteRefusedWritesNothing(t *testing.T) {
 		}
 	}
 	a.Close()
-	time.Sleep(50 * time.Millisecond)
-	if got := received.Load(); got != 2*int64(len(req)) {
+	var got int64
+	select {
+	case got = <-received:
+	case <-time.After(10 * time.Second):
+		t.Fatal("peer read did not end after close")
+	}
+	if got != 2*int64(len(req)) {
 		t.Fatalf("peer received %d bytes, want %d", got, 2*len(req))
 	}
 }
