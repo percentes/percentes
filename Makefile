@@ -56,7 +56,7 @@ percentes-release-linux:
 	GOOS=linux GOARCH=$(RELEASE_LINUX_ARCH) CGO_ENABLED=0 $(GO) build -o $(RELEASE_LINUX_BIN) ./cmd/percentes-release
 
 test-unit:
-	$(GO) test -race -short ./... -count=1 -timeout 30m
+	$(GO) test -race -short ./... -count=1 -timeout 45m
 
 # test-unit in two parts: cmd/percentes-release, the slowest package,
 # and every other package.

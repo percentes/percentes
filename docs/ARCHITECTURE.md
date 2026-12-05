@@ -997,7 +997,7 @@ The same path in the code:
 
 Each job's `actions/setup-go` step pins Go 1.21.6 (`go-version`), the toolchain the `Makefile` selects through `GOTOOLCHAIN`.
 
-`make hooks`, run once per clone, sets `core.hooksPath` to `hooks`. `pre-commit` runs gofmt (the Go source formatter), build and golangci-lint, or `go vet` where the linter is absent. `commit-msg` requires a subject line of 55 characters or fewer in lowercase conventional style, with no body. `pre-push` runs the race unit suite with a 30-minute test timeout.
+`make hooks`, run once per clone, sets `core.hooksPath` to `hooks`. `pre-commit` runs gofmt (the Go source formatter), build and golangci-lint, or `go vet` where the linter is absent. `commit-msg` requires a subject line of 55 characters or fewer in lowercase conventional style, with no body. `pre-push` runs the race unit suite with a 45-minute test timeout.
 
 `pre-commit`, `pre-push` and the `Makefile` select Go 1.21.6, the toolchain the pinned linter can read, unless `GOTOOLCHAIN` is already set.
 
