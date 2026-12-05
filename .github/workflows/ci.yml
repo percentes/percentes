@@ -31,7 +31,18 @@ jobs:
         with:
           go-version: "1.21.6"
       - name: unit tests
-        run: make test-unit
+        run: make test-unit-rest
+
+  unit-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21.6"
+      - name: unit tests (cmd/percentes-release)
+        run: make test-unit-release
 
   ac:
     runs-on: ubuntu-latest
