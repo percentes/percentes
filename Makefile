@@ -73,13 +73,19 @@ test-unit-rest:
 # internal/run's in-process end-to-end test. Each target lists the
 # skipped tests with their reasons and fails on any skip unless
 # PERCENTES_AC_ALLOW_SKIPS=1.
+# The test-ac-rest and test-ac2c timeouts let a hung run of either, next
+# to a normal run of the other, fail its own step within the continuous
+# integration (CI) ac job's 55-minute limit.
 test-ac:      AC_SELECT :=
 test-ac-rest: AC_SELECT := -skip '^TestAC2cZeroUndispatched$$'
 test-ac2c:    AC_SELECT := -run '^TestAC2cZeroUndispatched$$'
+test-ac:      AC_TIMEOUT := 45m
+test-ac-rest: AC_TIMEOUT := 30m
+test-ac2c:    AC_TIMEOUT := 20m
 
 test-ac test-ac-rest test-ac2c:
 	@log=$$(mktemp -t percentes-ac.XXXXXX); \
-	$(GO) test -v ./internal/ac/ $(AC_SELECT) -count=1 -timeout 45m 2>&1 | tee "$$log"; status=$${PIPESTATUS[0]}; \
+	$(GO) test -v ./internal/ac/ $(AC_SELECT) -count=1 -timeout $(AC_TIMEOUT) 2>&1 | tee "$$log"; status=$${PIPESTATUS[0]}; \
 	awk '/^=== (RUN|CONT|NAME) / { cur = $$3 }; /^ +[^ ]+\.go:[0-9]+: / { w = $$0; sub(/^ *[^ ]+: /, "", w); why[cur] = w }; /^ *--- SKIP: / { print "$@: skipped " $$3 ": " why[$$3] }' "$$log"; \
 	if [ $$status -ne 0 ]; then rm -f "$$log"; exit $$status; fi; \
 	if [ "$${PERCENTES_AC_ALLOW_SKIPS:-0}" != 1 ] && grep -q -- '--- SKIP' "$$log"; then \
