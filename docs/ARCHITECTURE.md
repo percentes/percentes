@@ -72,7 +72,7 @@ Packages are each binary's `internal/` imports from `go list`, less `internal/co
 | `deploy/kind/` | The kind (Kubernetes in Docker) cluster configuration, `smoke.sh`, `reproduce.sh` (AC7) and `campaign-e2e.sh` |
 | `deploy/mock/` | The two-replica mock Deployment and its NodePort Service (a Service reachable on one fixed port of every cluster node) |
 | `deploy/phase1/` | The vLLM topology manifest and the Phase 1 capture scripts |
-| `deploy/release/` | The release's refresh command, which a release's freeze commit adds to the tree: `pct-refresh.py` and one `refresh-<route>` wrapper per provider it reads rows for, where `<route>` is the `target.name` of that provider's route; a second route of the provider, such as `azure-R`, names the first's record files in its operator file and runs its wrapper. A wrapper runs `pct-refresh.py` for its route and is the command `--refresh-cmd` names. The script rewrites the route's limits and eligibility records with the rows of its tier and model from the provider's pages, keeps each page's text beside them, and prints `{"limits": [...]}`. For a route whose rows it does not read, it prints every limit as unavailable |
+| `deploy/release/` | The release's refresh command, which the freeze, the commit to the repository that precedes the collection window (the dates committed with the schedule), adds to the tree: `pct-refresh.py` and one `refresh-<route>` wrapper per provider it reads rows for, where `<route>` is the `target.name` of that provider's route; a second route of the provider, such as `azure-R`, names the first's record files in its operator file and runs its wrapper. A wrapper runs `pct-refresh.py` for its route and is the command `--refresh-cmd` names. The script rewrites the route's limits and eligibility records with the rows of its tier and model from the provider's pages, keeps each page's text beside them, and prints `{"limits": [...]}`. For a route whose rows it does not read, it prints every limit as unavailable |
 | `docs/diagrams/` | draw.io diagrams as SVG (Scalable Vector Graphics) files that carry their draw.io source |
 
 ## A run, in order
@@ -407,11 +407,11 @@ Once started, `run` exits 1 on an execution error in `route.loop`. The next star
 
 The literal body carries `stream` true, the case slot once and the ceiling key of the route's adapter (`target.adapter`, the streaming request form: chat completions or Messages), such as `max_tokens`, at `release.shape.ceiling_tokens`, with no sampling parameter. Each `target.limits` entry records a dimension, value, marking (`public` or `confidential`), source and hash, with `evaluation_windows_s`, `counting`, `output_at_generation` and `reset_zone` where they apply.
 
-`percentes-release public-config` writes `Config.Published`: each confidential value replaced by `"[retained]"` and the rest of the file unchanged. It refuses a file carrying a confidential value elsewhere in a form `config.ValueForms` gives, outside the identifiers the provider fixes (`config.CarriesOutside`).
+`percentes-release public-config` writes `Config.Published`: each confidential value replaced by `"[retained]"` and the rest of the file unchanged. It refuses a file carrying a confidential value elsewhere in a form `config.ValueForms` gives, outside the identifiers the provider fixes (`config.CarriesOutside`). The freeze includes the file `public-config` writes. Every command that takes `--config` reads the configuration as loaded, confidential values included.
 
 ### The release key
 
-`releasekey.Create` (`key create --key FILE`) writes `Size` (32) random bytes as lowercase hexadecimal to a new file with mode 0600. `releasekey.Read` refuses a file with any group or other permission bit, and one that is not 64 lowercase hex digits and a newline. A `releasekey.Key` prints as `[release key]` and `encoding/json` writes none of its bytes.
+`releasekey.Create` (`key create --key FILE`) writes `Size` (32) random bytes as lowercase hexadecimal to a new file with mode 0600, and refuses a path that already exists. `releasekey.Read` refuses a file with any group or other permission bit, and one that is not 64 lowercase hex digits and a newline. A `releasekey.Key` prints as `[release key]` and `encoding/json` writes none of its bytes.
 
 The schedule's `config_hmac_sha256` is keyed on every route; the other fields below are keyed only on a route with a confidential limit. Every other published hash is a plain SHA-256.
 
@@ -458,8 +458,10 @@ The schedule's `config_hmac_sha256` is keyed on every route; the other fields be
 | a route's other host has no configuration given, sends another model, shape or ceilings, or names other hosts | `checkHostGroups` |
 | the routes of one account group record different `spend_per_month_usd` limits, or their route caps sum above the least of those limits | `checkAccountGroups` |
 | a route has no record of its host group; its records fail a record check `run` also makes, or pick a ceiling that differs from `release.shape.ceiling_tokens` and do not exclude the route | `scheduleChoices`, `ceilingChoiceFor` |
-| `--excluded` does not name exactly the routes the records exclude | `checkExcluded` |
+| `--excluded` does not name exactly the routes the records exclude; the refusal names each route that differs | `checkExcluded` |
 | the `--schedule` file already exists, or does not write | `scheduleCmd` |
+
+Once the file is written, `schedule` prints for each excluded route a line starting `<route>: excluded by the ceiling check: <reason>`.
 
 ### Before the first cell
 
@@ -537,6 +539,17 @@ Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcomm
 With `--recover` it refuses, sending nothing, where another process holds the route's lock, the ceiling or byte cap on an unsettled admission's line differs from `--config` and `--byte-cap`, or no check of the route is unsettled (`recoverChecks`). With `--recover`, the table's rows through `ledgerChecks` apply and the later rows do not; it also exits 1 where the ledger's state or an interrupted record does not read.
 
 With `--record` it refuses, in this order, a record that does not read or decode, a route whose lock another process holds, a record of another route, ledger or shape, one whose line admits no ceiling check of the route or already has a record, one at another ceiling or byte cap, and one `ReleaseRecord.Verify` refuses (`installRecord`). Each refusal exits 1, as does a record write or a settlement that fails in either mode.
+
+`checkOutcome` prints each exit-2 outcome on a line starting `<route>: ` and one of the words below. A `NOT CHARACTERIZED` line can come before one of the others.
+
+| Word | The check |
+|---|---|
+| `NOT CHARACTERIZED` | its record reports a model identifier other than the expected one (`probe.ModelFault`), on which `run` refuses the route and `pages` publishes it as excluded |
+| `BILLING` | the start gate blocked it on a documented billing refusal; the record is `stopped`, and the check may be sent again once the billing setting is fixed |
+| `BLOCKED` | the start gate blocked it on another fault; the record is `stopped`, and the check may be sent again once the fault is fixed |
+| `REFUSED` | a request refused it (SPEC-HOSTED §2); the line gives the time from which the check may be repeated once at that ceiling or, where it repeats a refused check, that it excludes the host group (`refusedText`) |
+| `STOPPED` | it was interrupted, or ended at a request that reached no connection; the record is `stopped`, and the check may be sent again |
+| `FAILED` | it failed at its ceiling, or at its input or output bound |
 
 `run` exits 1 on each refusal below unless the row gives another exit code. Rows are in the order the checks run, up to the call of `runCell` that admits the first cell.
 
@@ -711,7 +724,7 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 
 `report.NewIndex` builds one row per route and step, ordered by provider, route and step, with each main line's pooled count divided by the pooled scheduled count; a row of an incomplete or drift-split sampling frame carries no counts. It refuses a string carrying any of `IndexForbidden` (`rank`, `winner`, `best`, `worst`, `interval`, `sort key`, `p99`). Excluded routes, routes that ran no cell and routes with stops and no manifest are listed under their own headings (`Index.Exclude`, `Index.AddUnrun`, `Index.AddStopped`).
 
-`percentes-release pages` (`buildPages`) runs `evidence.CheckRelease` on every manifest, verifies each window-close record (`WindowClose.Verify`), checks the schedule's SHA-256 on every record (`readRouteCells`) and one ceiling choice per host group (`sameCeiling`), and writes `index.md`, `index.json`, `routes/<route>.txt` and `routes/<route>.json` only when every route reads. `excludedRoute` and `stoppedRoute` build the pages of routes with no manifest; `stoppedChecks` copies a stopped route's host-group ceiling-check records under `--out`.
+`percentes-release pages` (`buildPages`) runs `evidence.CheckRelease` on every manifest, verifies each window-close record (`WindowClose.Verify`), checks the schedule's SHA-256 on every record (`readRouteCells`) and one ceiling choice per host group (`sameCeiling`), and writes `index.md`, `index.json`, `routes/<route>.txt` and `routes/<route>.json` only when every route reads. `excludedRoute` and `stoppedRoute` build the pages of routes with no manifest; `excludedRoute` and `stoppedChecks` copy each such route's host-group ceiling-check records under `--out/<route>/`.
 
 `pages` gives a route that ran no cell a page read from its ceiling-check records alone (`excludedRoute`). Where those records exclude nothing, the index lists the route as unrun, with the ceiling check's choice as the reason. `pages` takes the release's byte cap (`releaseByteCap`) as the smallest cap among the Shape S records that were not stopped, or among all of them where every one was stopped.
 
@@ -755,7 +768,7 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | a cell outside the sampling frame, or the account group's history, does not fit the route's step tables | `StepTables.AddOutside`, `StepTables.Attribute` |
 | a page or a record copy does not write | `pagesCmd`, `replaceFile` |
 
-`percentes-release pack` writes a tar archive of a route's page files under `pages/`, its cell manifests under `out/` and, where the route has no cell manifest, the copies of ceiling-check records that `pages` made for it, with `inventory.json` naming each by SHA-256 (`evidence.BuildPack`). Entries have fixed mode, owner and time, so a rebuild from the same cells is identical. `pack` builds the route's pages at its `--cell-files` address and refuses the addresses `pages` refuses. It refuses a route with a page and no window-close record.
+`percentes-release pack` writes a tar archive of a route's page files under `pages/`, its cell manifests under `out/` and, where the route has no cell manifest, the copies of ceiling-check records that `pages` made for it, with `inventory.json` naming each by SHA-256 (`evidence.BuildPack`). Entries have fixed mode, owner and time, so a rebuild from the same cells is identical. `pack` takes the `--ledger` and `--check-record` files `pages` was given and builds the route's pages from them at its `--cell-files` address. It refuses the addresses `pages` refuses, and a route with a cell manifest and no window-close record.
 
 `percentes-release publish-check` (`publishCheckCmd`) rebuilds the pages and packs and checks the publication record (SPEC-HOSTED §9, publication steps) with `Publication.Check` (`internal/evidence/publication.go`). Each route's entry in the record's `routes` holds its notice (`evidence.Notice`): the date sent, the recipient, the provider's account identifier, the evidence pack sent and the date the notice's window closes. An AWS (Amazon Web Services) route's entry also records the replication pack sent (`replication_pack`).
 
