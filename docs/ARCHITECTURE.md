@@ -67,7 +67,7 @@ Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the o
 | `cmd/percentes` | One self-hosted run: `report.json`, `report.txt`, `attempts.jsonl`. Refuses a hosted target, and through `run.CheckConfig` a pilot configuration or a literal `target.body`. `--replay DIR` re-renders the report pair of the release cell whose directory is DIR; `--check-release DIR` runs the completeness check on that directory | `run`, `loadgen`, `serverstats`, `validity`, `evidence`, `report`, `releasekey` | 0 run valid, replay identical or check passed; 2 a run-failing gate; 1 error, a refused target, a replay that differs or a refused check |
 | `cmd/percentes-campaign` | N runs (`run.repetitions`) of one fault variant, gates per run, §7 aggregation into `campaign.json` and `campaign.txt`; `--dry-kill` makes one process kill with no load | `campaign`, `run`, `orchestrator`, `collect`, `detect`, `vllmlog`, `serverstats`, `validity`, `loadgen`, `redact`, `report` | 0 every run valid; 2 an invalid run or a halt (`--halt-after-invalid-run`, on by default for process kill); 1 error |
 | `cmd/percentes-calibrate` | The §10 capacity calibration and the §5 reference step, rewriting `calibration.json` and `calibration.txt` after every step; `--check` validates a configuration and lists its placeholders | `calibrate`, `serverstats`, `redact`, `report` | 0 valid; 2 completed with no lambda_max (the measured single-replica capacity); 1 error |
-| `cmd/percentes-pilot` | The descriptive pilot of hosted amendment 2 (HA2, a draft amendment in `SPEC-HOSTED-AMENDMENT-DRAFT.md`): `ledger` (`create`, `price`, `hosting`, `show`), `probe`, `dev`, `session`, `check-cpu` | `admission`, `probe`, `pilot`, `score`, `evidence`, `loadgen`, `collect`, `run`, `validity` | 0 done; 2 a client-invalid window or one that did not start, a probe blocked, the second window late, the development gate failed, or `check-cpu` found host CPU (central processing unit) unmeasured; 1 error |
+| `cmd/percentes-pilot` | The descriptive pilot of hosted amendment 2 (HA2, a draft amendment in `SPEC-HOSTED-AMENDMENT-DRAFT.md`): `ledger` (`create`, `price`, `hosting`, `show`), `probe`, `dev`, `session`, `check-cpu` | `admission`, `probe`, `pilot`, `score`, `evidence`, `loadgen`, `collect`, `run`, `validity` | 0 done; 2 a client-invalid window or one that did not start, a probe blocked, the second window late, the development gate failed, or `check-cpu` found host CPU unmeasured; 1 error |
 | `cmd/percentes-release` | One release route per process, and the commands before and after its window ([The release runner](#the-release-runner)) | `admission`, `schedule`, `probe`, `pilot`, `evidence`, `report`, `releasekey`, `loadgen`, `mock`, `redact` | per subcommand, in [its table](#the-release-runner) |
 | `cmd/mockserver` | The Phase 0 mock inference server from a run configuration's `mock` section; `--addr-file` writes the bound address | `mock` | 0 stopped by SIGINT or SIGTERM (the interrupt and termination signals); 1 error |
 | `cmd/naivesweep` | A closed-loop sweep (each of a fixed number of workers sends its next request once its last one has answered) of an OpenAI-compatible endpoint, configured by `SWEEP_ENDPOINT`, `SWEEP_API_KEY` and `SWEEP_MODEL`; outside the instrument, with no client-validity gate and no ledger admission | `sse`, `redact` | 0 every request has a verdict; 1 configuration missing or invalid |
@@ -82,8 +82,8 @@ Each package under `internal/` has one row, giving its responsibility and its ke
 | `internal/loadgen` | Schedule, pacer, server-sent events (SSE) client, outcomes, client-validity gate, canary, release ladder, tripwires (checks on a send beyond the schedule or too many requests in flight, which end a release ladder and invalidate a pilot window), write limit | `schedule.go` (`BuildSchedule`, `BuildLadder`), `loadgen.go` (`Run`, `Hooks`, `Request`, `NewTransport`), `sse_client.go` (`gen.execute`, `recordChunk`), `gates.go` (`evaluateGates`, `CPUMeasured`), `canary.go` (`StartCanary`, `SummarizeCanary`), `write_permits.go` (`newWriteWindows`), `write_time.go` (`watchRelease`, `WatchWrite`, `instrumentWrites`) | §2, §3; SPEC-HOSTED §3, §5, §7 |
 | `internal/sse` | SSE framing with an event-size limit the caller sets, for the client, the probes and `cmd/naivesweep` | `sse.go` (`SplitLines`, `Events`, `EventsCut`) | §3 |
 | `internal/histo` | The pinned HdrHistogram (high-dynamic-range histogram) configuration; values enter only through `H.Record`, which calls the library's plain `RecordValue` | `histo.go` (`New`, `H.Record`, `H.Summarize`) | §3 |
-| `internal/mock` | OpenAI-compatible SSE mock with five scheduled fault modes and a slow reload; the shaped hosted-provider form; TLS (Transport Layer Security) serving; a 429 rate limit | `server.go` (`New`, `Server.Start`, `Server.StartTLS`), `faults.go`, `sse.go`, `shape.go` (`NewShaped`, `Shape`), `messages.go`, `limit.go` (`Server.SetRateLimit`), `tls.go` (`SelfSignedCert`) | §2; SPEC-HOSTED §9 |
-| `internal/orchestrator` | Pre-armed fault execution with armed, fire and expiry records; mock-admin, clean-delete and process-kill injectors; container commands over SSH (Secure Shell) | `orchestrator.go` (`Execute`, `NewMockInjector`), `injectors.go` (`NewCleanDeleteInjector`), `processkill.go` (`NewProcessKillInjector`), `ssh.go` (`SSHContainerOps`) | §1, §2; §8 acceptance criterion (AC) 3 |
+| `internal/mock` | OpenAI-compatible SSE mock with five scheduled fault modes and a slow reload; the shaped hosted-provider form; TLS serving; a 429 rate limit | `server.go` (`New`, `Server.Start`, `Server.StartTLS`), `faults.go`, `sse.go`, `shape.go` (`NewShaped`, `Shape`), `messages.go`, `limit.go` (`Server.SetRateLimit`), `tls.go` (`SelfSignedCert`) | §2; SPEC-HOSTED §9 |
+| `internal/orchestrator` | Pre-armed fault execution with armed, fire and expiry records; mock-admin, clean-delete and process-kill injectors; container commands over SSH | `orchestrator.go` (`Execute`, `NewMockInjector`), `injectors.go` (`NewCleanDeleteInjector`), `processkill.go` (`NewProcessKillInjector`), `ssh.go` (`SSHContainerOps`) | §1, §2; §8 acceptance criterion (AC) 3 |
 | `internal/serverstats` | Prometheus sampling, per-window reductions, the baseline waiting-queue means the G7 gate (the §10 queue-stability gate) reads | `serverstats.go` (`ForRun`, `Sampler.Start`, `Preflight`, `BaselineMeans`, `ReduceWindow`) | §2, §10 |
 | `internal/collect` | Windows, completion-incidence curves, in-flight accounting, threshold analysis, tail confidence intervals (CIs), receive-path report | `collect.go` (`Collect`, `AccountInFlight`, `SplitAtFire`, `AnalyzeThresholds`, `FireAnchorNs`, `GuardStartNs`), `incidence.go` (`EstimateIncidence`), `receivepath.go` | §3, §4, §7 |
 | `internal/detect` | Recovery detector, decomposition, recovery probes, `/health` calibration | `detect.go` (`BuildSeries`, `RunWith`, `Run`, `NewDecomposition`), `probe.go` (`ProbeRecovery`), `calibration.go` (`CalibrateHealth`) | §5 |
@@ -101,7 +101,7 @@ Each package under `internal/` has one row, giving its responsibility and its ke
 | `internal/pilot` | Synthetic ticket text: the pilot fixture and schedule, Shape S tickets (the release's support-ticket request shape, input bound 1,200 tokens), the Shape R text (its short fixed instruction, input bound 128 tokens), the shape factory | `tickets.go` (`Generate`), `schedule.go` (`NewSchedule`), `shape.go` (`GenerateShapeS`), `release_shape.go` (`GenerateShapeR`, `NewShape`) | SPEC-HOSTED §3; HA2 |
 | `internal/score` | The pilot's output contract and its ten task outcomes | `route.go` (`NewContract`), `outcome.go` (`NewScorer`, `Scorer.Score`) | HA2 |
 | `internal/schedule` | Each route's sampling frame (its twelve cells, SPEC-HOSTED §4) from one master seed: dates, attempt seeds, offsets, re-runs, the frozen inputs | `schedule.go` (`New`, `Load`, `Schedule.Runs`) | SPEC-HOSTED §4 |
-| `internal/releasekey` | The release key and HMAC-SHA256 (a hash-based message authentication code over SHA-256, the 256-bit Secure Hash Algorithm) under it | `releasekey.go` (`Create`, `Read`, `Key.Sum`) | SPEC-HOSTED §9 |
+| `internal/releasekey` | The release key and HMAC-SHA256 (a hash-based message authentication code built on SHA-256) under it | `releasekey.go` (`Create`, `Read`, `Key.Sum`) | SPEC-HOSTED §9 |
 | `internal/hostqual` | The host probe the timing-coupled acceptance tests run first | `hostqual.go` (`Measure`, `Allocation`, `Qualified`) | §2, §8 |
 | `internal/ac` | The §8 acceptance suite, with the mock in a separate process | test files only | §8 |
 
@@ -113,7 +113,7 @@ Each package under `internal/` has one row, giving its responsibility and its ke
 | `deploy/kind/` | The kind (Kubernetes in Docker) cluster configuration, `smoke.sh`, `reproduce.sh` (AC7) and `campaign-e2e.sh` |
 | `deploy/mock/` | The two-replica mock Deployment and its NodePort Service (a Service reachable on one fixed port of every cluster node) |
 | `deploy/phase1/` | The vLLM topology manifest and the Phase 1 capture scripts |
-| `deploy/release/` | The release's refresh command, which the freeze, the commit to the repository that precedes the collection window (the dates committed with the schedule), adds to the tree: `pct-refresh.py` and one `refresh-<route>` wrapper per provider it reads rows for, where `<route>` is the `target.name` of that provider's route; a second route of the provider, such as `azure-R`, names the first's record files in its operator file and runs its wrapper. A wrapper runs `pct-refresh.py` for its route and is the command `--refresh-cmd` names. The script rewrites the route's limits and eligibility records with the rows of its tier and model from the provider's pages, keeps each page's text beside them, and prints `{"limits": [...]}`. For a route whose rows it does not read, it prints every limit as unavailable |
+| `deploy/release/` | The release's refresh command: `pct-refresh.py` and its `refresh-<route>` wrappers ([A cell, in order](#a-cell-in-order)), which the freeze adds to the tree; the freeze is the commit to the repository that precedes the collection window (the dates committed with the schedule) |
 | `docs/diagrams/` | draw.io diagrams as SVG (Scalable Vector Graphics) files that carry their draw.io source |
 
 ## A run, in order
@@ -134,8 +134,8 @@ Each package under `internal/` has one row, giving its responsibility and its ke
    3. collects `fault_survivor`, and `fault_degraded` and `fault_recovered` when recovery falls inside the fault window;
    4. computes `collect.AccountInFlight`, the share gate (`shareGate`) and `collect.AnalyzeThresholds`;
    5. fills the decomposition (`detect.NewDecomposition`) from the probe times;
-   6. decides validity in `validity` from the fault source, G2 (client validity), G1 (replica share) and the injection timing.
-8. The binary stops the sampler and canary, calls `Artifacts.AttachObservations` (top-level `server_side` and `receive_path`), evaluates G1 to G7 (`validity.Evaluate`), writes `attempts.jsonl` (`evidence.WriteRun`) and the report pair (`report.Generate`), and exits 0, 2 or 1.
+   6. decides the run's validity in `run.validity`, a function in `internal/run/run.go`, from the fault source, G2 (client validity), G1 (replica share) and the injection timing.
+8. The binary stops the sampler and canary, calls `Artifacts.AttachObservations` (top-level `server_side` and `receive_path`), evaluates G1 to G7 with `validity.Evaluate` from the package `internal/validity`, whose failed gates can also make the run invalid, writes `attempts.jsonl` (`evidence.WriteRun`) and the report pair (`report.Generate`), and exits 0, 2 or 1.
 
 The fire anchor is whichever comes first of T_inject and the recorded fire (`collect.FireAnchorNs`). `configs/experiment.reference.yaml` sets `fault.t_inject_offset_s` to 300 s, equal to the baseline phase, so T_inject is 360 s from the epoch.
 
@@ -156,9 +156,9 @@ The fire anchor is whichever comes first of T_inject and the recorded fire (`col
 
 ### Calibration (`cmd/percentes-calibrate`)
 
-`calibrate.Calibrate` runs two `calibrate.RunRamp` ramps against one replica, a third where they disagree by more than `PinnedCalibrationAgreementFrac`, freezes lambda_r, the per-replica arrival rate, at `PinnedLambdaRFrac` (0.65) of lambda_max, and `calibrate.Reference` runs the §5 step at 2 × lambda_r.
+`calibrate.Calibrate` runs two ramps (`calibrate.RunRamp`) against one replica. Where their results agree within `PinnedCalibrationAgreementFrac` (10 percent of the larger), lambda_max, the measured single-replica capacity, is the lower of the two. Where they do not, a third ramp runs and lambda_max is the median. lambda_r, the per-replica arrival rate, is frozen at `PinnedLambdaRFrac` (0.65) of lambda_max. `calibrate.Reference` then runs the §5 reference step at 2 × lambda_r.
 
-![The §10 calibration procedure as a flowchart](diagrams/calibration.drawio.svg)
+![The §10 calibration as a flowchart: a coarse ramp that doubles the rate, a fine ramp in steps of 10 percent, the procedure run twice and compared, and lambda_r frozen at 0.65 of lambda_max](diagrams/calibration.drawio.svg)
 
 ## One request, from schedule to outcome
 
@@ -185,9 +185,11 @@ A request passes through `internal/loadgen` from its scheduled time to its §3 o
 | `malformed_stream` | `classifyStreamErr`, `gen.execute` | an end before the terminator (`[DONE]`, or `message_stop` on a Messages target), a read error other than a reset or a deadline, an undecodable event, an event over `eventLimit` (1 MiB), or, on a hosted target (`target.hosted`), the first in-band error object |
 | `empty_stream` | `gen.execute` | the terminator with no content event |
 
+Where one failure meets several of these conditions, a timeout takes precedence and censors the request; a reset comes next, then the class of the stage the failure came in (§3; `classifyTransportErr`, `classifyStreamErr`).
+
 An in-band error object is an error object carried inside a stream answered 200. On a self-hosted target `recordChunk` keeps the first one in `stream_error` and the stream is read on to its terminator, so the request can still complete or end as `empty_stream`.
 
-A request with no terminal event by its timeout is censored (`context.DeadlineExceeded`). The diagram shows the chat-completions stream and the 30 s timeout.
+A request with no terminal event by its timeout is censored (`context.DeadlineExceeded`). The diagram shows the chat-completions stream on a self-hosted target, whose 30 s deadline is the client timeout of step 4 (§3), counted from dispatch. The release deadline of step 7 is a separate limit, counted from t_i: a completion past it is marked `late` and stays completed.
 
 ![The outcome paths of the request traced above: its failure stages and their tests, the error class each failure takes, the censored and completed states, the order of precedence among them, and the outputs each state reaches](diagrams/outcomes.drawio.svg)
 
@@ -212,12 +214,13 @@ A request with no terminal event by its timeout is censored (`context.DeadlineEx
 | Output | Meaning |
 |---|---|
 | `to_pre_fault`, `to_equilibrium` | time to recovery (TTR) per baseline: the held entry's start minus the fire anchor |
+| `integrated_goodput_deficit_*` | observed goodput's shortfall below a recovery's baseline, summed over each second from the fire anchor to that recovery, or to the timeout where none is observed (§5) |
 | `hold_unobserved` | a candidate entry window or hold that runs past the end of the series |
 | `components` | separate detections for `ttft_slo`, `e2e_slo` and `error_rate` |
 | `backlog_drain_*` | always reported unmeasured |
 | `decomposition.segments` | each §5 boundary with its source and a note where unmeasured (`NewDecomposition`) |
 
-`NewDecomposition` reports the Kubernetes API (application programming interface) and log boundaries N/A (not applicable) for the clean-delete, black-hole and mock variants. Under process kill, `cmd/percentes-campaign` fills container start from `docker inspect` and the log rows through `vllmlog.Apply`. The probes supply `replica_ready`, and `traffic_restored` where a Service exists, each measured from the fire.
+`NewDecomposition` reports the Kubernetes API and log boundaries N/A (not applicable) for the clean-delete, black-hole and mock variants. Under process kill, `cmd/percentes-campaign` fills container start from `docker inspect` and the log rows through `vllmlog.Apply`. The probes supply `replica_ready`, and `traffic_restored` where a Service exists, each measured from the fire.
 
 ## Gates
 
@@ -228,9 +231,9 @@ Each row is one check on a configuration, a run, a release step or a request, wi
 | Configuration pins | each SPEC number as an equality or bound | `internal/config/validate.go`, `Config.Validate` | the file does not load | §6; SPEC-HOSTED §3 |
 | Metric preflight | queue gauge, kept families, TTFT histogram type | `internal/serverstats/serverstats.go`, `Preflight` | exit 1 before dispatch | §2 |
 | G1 share | 45 to 55 percent per replica over the baseline (`PinnedShareMinPct`, `PinnedShareMaxPct`), and the declared replica count seen | `internal/run/run.go`, `shareGate`; `internal/validity/validity.go`, `gateG1` | run invalid; the band is descriptive under per-connection routing (`config.BalancesPerRequest`); not applicable to one replica or a hosted target | §1, §10 |
-| G2 client validity | over the measured span (warm-up end to fault-phase end, or a release step's measured window): send skew 99th percentile (p99) ≤ 5 ms and maximum ≤ 50 ms, client CPU ≤ 70 percent over every 5 s window (an unmeasured CPU fails) and GC pause p99 < 1 ms. Over every request judged (the whole run; in a release step, its requests, with the warm-up's on step 1; over a ladder, every request through its last attempted step): no refused write and no undispatched request | `internal/loadgen/gates.go`, `evaluateGates` | run invalid; in a release step, the ladder ends and the cell is `client_invalid` | §2, §10; SPEC-HOSTED §7 |
-| Fault source | an armed injector, or the mock's scheduled fires read back | `internal/run/run.go`, `validity` | run invalid | §2 |
-| Injection timing | fire within `PinnedInjectionToleranceMs` (500 ms) of T_inject | `internal/run/run.go`, `validity` | run invalid | §8 (AC3) |
+| G2 client validity | timing, over the measured span: send skew 99th percentile (p99) ≤ 5 ms and maximum ≤ 50 ms; client CPU ≤ 70 percent over every 5 s window, and an unmeasured CPU fails; GC pause p99 < 1 ms. Sends, over every request judged: no refused write and no undispatched request | `internal/loadgen/gates.go`, `evaluateGates` | run invalid; in a release step, the ladder ends and the cell is `client_invalid` | §2, §10; SPEC-HOSTED §7 |
+| Fault source | an armed injector, or the mock's scheduled fires read back | `internal/run/run.go`, the function `validity` | run invalid | §2 |
+| Injection timing | fire within `PinnedInjectionToleranceMs` (500 ms) of T_inject | `internal/run/run.go`, the function `validity` | run invalid | §8 (AC3) |
 | G3 | no errored victim-attributed in-flight request (black hole only) | `internal/validity/validity.go`, `gateG3` | strips the node-loss-representative label (`node_loss_representative`, the §1 label marking a black-hole run as standing for node loss) | §1, §10 |
 | G4 | staleness window ≥ `PinnedEndpointStalenessMinS` (20 s) with victim-bound traffic observed inside it | `gateG4` | strips the label; no producer fills the G4 observation | §10 |
 | G5 | GPU fingerprints equal | `gateG5` | not applicable: the fingerprints `percentes-campaign` writes under process kill are not fed into the gate | §10 |
@@ -238,10 +241,12 @@ Each row is one check on a configuration, a run, a release step or a request, wi
 | Hosted-G6 | completion within 30 s over the `baseline`, `guard` and `fault` windows; per release step, completion within the deadline | `gateG6Hosted`; `validity.ReleaseG6` through `evidence.ReleaseG6` | reported only | §6; SPEC-HOSTED §7 |
 | G7 | per-replica waiting-queue mean ≤ `PinnedQueueGaugeMax` (1.0) with ≥ `PinnedQueueCoverageMin` (90 percent) of samples | `gateG7` | run invalid; not applicable without `target.metrics_urls` | §10 |
 | Release send skew | a worker more than `PinnedSendSkewMaxMs` (50 ms) past t_i | `gen.execute` | request unsent; its step's G2 fails | SPEC-HOSTED §3 |
-| Release write limit | per evaluation window W, at most the lesser of ceil(the top step's rate × (W + 0.1 s)) writes and the window's allowance (`admission.WindowAllowances`); a write that some window does not admit waits for a permit, for at most `writePermitWaitNs` (50 ms) from its first attempt | `internal/loadgen/write_permits.go`, `newWriteWindows`, `tryReserve` | the write is refused with no byte sent where no permit comes within that wait, the next permit would come after it, or the write wakes from its wait after it. The request is errored as `connect` with `write_denied` true, and G2 fails | SPEC-HOSTED §3 |
+| Release write limit | in each window W, writes are capped at the lesser of ceil(the top step's rate × (W + 0.1 s)) and the window's allowance (`admission.WindowAllowances`). W is each evaluation window of the route's limits and, for a limit marked `output_at_generation` (one the provider may count a request against until the request ends), that window plus the 90 s hard timeout. A write that some window W does not admit waits for a permit, up to `writePermitWaitNs` (50 ms) from its first attempt | `internal/loadgen/write_permits.go`, `newWriteWindows`, `tryReserve` | a write that holds no permit when its wait ends, or whose next permit would come after that end, is refused with no byte sent. The request is errored as `connect` with `write_denied` true, and G2 fails | SPEC-HOSTED §3 |
 | Release step verdict | G2 over the step, a tripwire, a `status_429` fraction above 0.5 | `internal/loadgen/loadgen.go`, `stepEnd` | the ladder ends (`client_validity`, `tripwire`, `backoff`) | SPEC-HOSTED §3, §5 |
-| Tripwires | sends beyond a step's schedule; in flight above 2 × the step's rate × `client.http_timeout_s` (the hard timeout, 90 s) (`inFlightLimit`) | `internal/loadgen/loadgen.go`, `newLadderTripwire` | the ladder ends; the cell is `client_invalid` | SPEC-HOSTED §5 |
+| Tripwires | sends beyond a step's schedule; in flight above `inFlightLimit`, which is 2 × the step's rate × `client.http_timeout_s`, the 90 s hard timeout | `internal/loadgen/loadgen.go`, `newLadderTripwire` | the ladder ends; the cell is `client_invalid` | SPEC-HOSTED §5 |
 | Client exhaustion | `EMFILE` (no file descriptor left) or `EADDRNOTAVAIL` (no local port left) | `cmd/percentes-release/stops.go`, `clientExhausted` | the ladder ends; the cell is `client_invalid` | SPEC-HOSTED §2, §5 |
+
+G2's measured span runs from the warm-up's end to the fault phase's end, or over a release step's measured window. Outside a release, the requests G2 judges are the whole run's. In a release step they are that step's requests, with the warm-up's counted on step 1; over a ladder they are every request through its last attempted step.
 
 `validity.Evaluate` evaluates only G2 and Hosted-G6 for a hosted target and reports the rest not applicable.
 
@@ -280,7 +285,9 @@ The §2 receive-path checks are reported per window in `receive_path` and fail n
 
 A release cell carries one canary summary per attempted step in its cell record, checked on replay (`stepCanary`), and a canary that does not start makes the cell `client_invalid`.
 
-| Case | Pooled gap label begins (`itlLabel`, after `ITL pooled (per-window),` in `report.txt`) |
+`report.txt` prints the pooled gaps between content events on a line starting `ITL pooled (per-window),`, followed by a label that `itlLabel` (`internal/report/report.go`) picks by the case below. The label says inter-token only on a self-hosted target where every sampled completion's usage count equals its content-event count (the §10 check).
+
+| Case | Label begins |
 |---|---|
 | hosted target | `inter-chunk (§3` |
 | usage sampled, every completion's count equals its content-event count | `inter-token (§10 check:` |
@@ -342,7 +349,7 @@ A hosted target (`target.hosted`) is a managed provider endpoint, driven by `cmd
 ### A hosted run, in order
 
 1. **Admission, status and clock.** A pilot window is admitted in the ledger, then `--status-cmd` and `--clock-sync` run; an offset above `PinnedClockOffsetMaxS` (60 s), or no reading, makes the window client-invalid. A release cell runs its clock, status, refresh and balance commands before its admission; there the offset stops the route and a missing reading blocks the cell ([A cell, in order](#a-cell-in-order)).
-2. **Probe** (`probe.Run`, SPEC-HOSTED §5): DNS (Domain Name System) resolution, the TLS handshake and one request; a 400, 401, 403 or 404, or a status in `target.probe.account_limit_statuses`, blocks the start (`probe.Gate`).
+2. **Probe** (`probe.Run`, SPEC-HOSTED §5): DNS resolution, the TLS handshake and one request; a 400, 401, 403 or 404, or a status in `target.probe.account_limit_statuses`, blocks the start (`probe.Gate`).
 3. **Load** through `loadgen.Run` with the canary; one case text per request through `Hooks.Cases`. A pilot window's tripwires (`newTripwire`) record a send beyond the schedule and a fifth request in flight (`PinnedPilotInFlightTripwire`, 4); a fired tripwire makes the window client-invalid without stopping it.
 4. **After the last terminal event:** the end status, the frame store, `attempts.jsonl` and `manifest.json`. A release cell writes its report pair through `report.WriteHostedPair` before the manifest that names it.
 
@@ -362,7 +369,7 @@ A hosted target (`target.hosted`) is a managed provider endpoint, driven by `cmd
 | `operator.json`, `records/` | `Operator.WriteCopies` | the operator file and records as read | retained beside the frames |
 | `config.yaml` | `evidence.WriteConfigCopy` | release, route with a confidential limit: the configuration as loaded | retained, owner-readable |
 | `operator-error.txt` | `evidence.WriteOperatorError` | route with a confidential limit: an operator or refresh error that can quote retained text | retained |
-| `window-close.json` | `windowClose`, `evidence.NewWindowClose` | per release route after its last cell: the refresh record as published, the tier, and the operator file and records read after it | published; copies under `--frames` in `window-close/<route>/<UTC time>/`, where `<UTC time>` is the record's time in UTC (Coordinated Universal Time), written as the date YYYYMMDD, the letter T, the time HHMMSS to nine decimal places of a second, and the letter Z |
+| `window-close.json` | `windowClose`, `evidence.NewWindowClose` | per release route after its last cell: the refresh record as published, the tier, and the operator file and records read after it | published; copies under `--frames` in `window-close/<route>/<UTC time>/`, the record's UTC time written as `YYYYMMDDTHHMMSS.nnnnnnnnnZ` |
 
 ### Error text
 
@@ -381,11 +388,11 @@ A hosted target (`target.hosted`) is a managed provider endpoint, driven by `cmd
 
 The operator file (`--operator`, `evidence.LoadOperator`) names the provider, the account tier, the client host and one record of each required kind; `LoadOperator` hashes every record before the run. `evidence.CheckSource` refuses a build with no version-control revision, and a modified tree without a `source_diff` record.
 
-On a release route with a confidential limit, `Operator.CheckConfidential` refuses an operator file whose path or text fields carry the value of a confidential limit, the configured one or the one the refresh command read (`Operator.Withhold`). The fields searched are the provider, client host, cell and roles, and each record's path, note and URL (Uniform Resource Locator). It searches each form `config.ValueForms` gives, skipping a form that lies within an identifier the provider fixes (`config.CarriesOutside` over `config.FixedIdentifiers`).
+On a release route with a confidential limit, `Operator.CheckConfidential` refuses an operator file whose path or text fields carry the value of a confidential limit, the configured one or the one the refresh command read (`Operator.Withhold`). The fields searched are the provider, client host, cell and roles, and each record's path, note and URL. It searches each form `config.ValueForms` gives, skipping a form that lies within an identifier the provider fixes (`config.CarriesOutside` over `config.FixedIdentifiers`).
 
 ### The admission ledger
 
-The admission ledger (`--ledger`, `internal/admission/ledger.go`) is one append-only JSON Lines (JSONL, one JavaScript Object Notation object per line) file. Each line carries its sequence number and the SHA-256 of every byte before it; `admission.Parse` checks the chain on every read and append, and a chain that does not check admits nothing. An admission reserves its requests at the route's highest recorded price for their token bounds, and is settled with the count sent.
+The admission ledger (`--ledger`, `internal/admission/ledger.go`) is one append-only JSON Lines (JSONL, one JSON object per line) file. Each line carries its sequence number and the SHA-256 of every byte before it; `admission.Parse` checks the chain on every read and append, and a chain that does not check admits nothing. An admission reserves its requests at the route's highest recorded price for their token bounds, and is settled with the count sent.
 
 The pilot's caps are `PilotCaps`: `PilotRouteRequestCap` (1,024), `PilotTotalRequestCap` (2,048) and `PilotLiabilityCapUSD` (US$40).
 
@@ -444,11 +451,11 @@ The table's rows down to `publish-check` follow the order a release uses them: t
 | Subcommand | What it does | Code | Exit codes |
 |---|---|---|---|
 | `key create`, `key sum` | write the release key; print each file's HMAC-SHA256 under it | `key.go`, `keyCmd` | 0; 1 |
-| `ledger create`, `ledger price` | start the admission ledger with the routes' caps; record a route's prices for its cells and ceiling check | `ledger.go`, `ledgerCmd` | 0; 1 |
+| `ledger create`, `ledger price` | start the admission ledger with the liability caps of each route and of the release; record a route's prices for its cells and ceiling check | `ledger.go`, `ledgerCmd` | 0; 1 |
 | `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--record FILE` installs a record printed on standard error | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and `run` accepts the reported model, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it carries a model fault. 1 the command refused to start ([its table](#what-ceiling-check-refuses)), a record could not be written, or the ledger did not settle the admission |
 | `public-config` | write a route's configuration as published | `public.go`, `publicConfigCmd` | 0; 1 |
 | `schedule` | write the committed schedule of the given routes | `schedule.go`, `scheduleCmd` | 0; 1 |
-| `run` | run one route's cells over the committed window | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start ([its tables](#what-run-refuses-at-start)), or an execution error after it |
+| `run` | run one route's cells over the collection window the schedule commits | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start ([its tables](#what-run-refuses-at-start)), or an execution error after it |
 | `dispatch` | sum every cell's dispatch series under `--out` | `dispatch.go`, `dispatchCmd` | 0; 1 |
 | `pages` | write the index page and each route's page; with `--cell-files`, each route page names each cell's archive | `pages.go`, `pagesCmd` | 0; 1 |
 | `pack` | write a route's evidence pack, its pages built at the `--cell-files` address given | `pack.go`, `packCmd` | 0; 1 |
@@ -462,7 +469,7 @@ Once started, `run` exits 1 on an execution error in `route.loop`. The next star
 
 | Execution error | Next start |
 |---|---|
-| an error inside a cell (`runCell`) | the cell is labelled `interrupted`, except a stopped cell, which keeps its label and makes `run` exit 3 (`cellEnded`), and a cell whose evidence was written (`retain`) and whose ledger settlement alone failed, which keeps its outcome; `route.state` resumes from the cell records |
+| an error inside a cell (`runCell`) | the cell is labelled `interrupted`, with two exceptions. A stopped cell keeps its label and makes `run` exit 3 (`cellEnded`). A cell whose evidence was written (`retain`) and whose ledger settlement alone failed keeps its outcome. `route.state` then resumes from the cell records |
 | a failed label, wait or read of the cell records | `route.state` resumes from the cell records |
 | a refresh fault at the window close (`windowClose`) | no window-close record was written, so the window close runs again |
 | the ledger's open line changed (`readLedger`) | the cell is labelled `interrupted`; `checkLedger` refuses to start until the ledger the schedule froze is back |
@@ -477,9 +484,9 @@ The steps below follow one request of a release from the schedule to its line in
 
    The ledger then reserves one probe request plus every scheduled request of the cell against the route's and the release's liability caps; a refusal stops the route before any request is sent. Where a price was recorded for the route after the limits and the balance were checked, the ledger reserves nothing and the cell repeats both checks at the new price; a second such price blocks the cell.
 
-   The request's step rate is the step's fraction of the route's binding rate, rounded down to 0.001 requests per second. The schedule froze the binding rate before the window.
+   The request's step rate is the step's fraction of the route's binding rate, rounded down to 0.001 requests per second. The schedule froze the binding rate before the collection window.
 3. **Body.** The request's user text is the prefix `cs-<seed>-<index>` (six-digit index), a space and a synthetic support ticket, or for Shape R a frozen one-line instruction. It replaces the one slot in the route's frozen body; every other byte is sent as configured, and the key travels in the one header the configuration names.
-4. **Send.** The client sends at the intended time and records the send, the time its connection was acquired and the time the socket accepted its request's last byte, its write time. A request whose worker reaches it more than 50 ms late is not sent. A write beyond the route's write limit for an evaluation window waits up to 50 ms for the window to admit it and is otherwise refused. Either fails G2 (the client-validity gate under [Gates](#gates)) at the step. The 90 s hard timeout runs from the send.
+4. **Send.** The client sends at the intended time and records the send, the time its connection was acquired and the time the socket accepted its request's last byte, its write time. A request whose worker reaches it more than 50 ms late is not sent. A write beyond the route's write limit in some window W waits up to 50 ms for the window to admit it and is otherwise refused. Either fails G2 (the client-validity gate under [Gates](#gates)) at the step. The 90 s hard timeout runs from the send.
 5. **Stream.** The first content event stamps the time to first token. `data: [DONE]` ends a chat-completions stream and `message_stop` a Messages stream. A whole answer arriving more than 30 s after the intended time is late and stays completed.
 6. **Record.** Every scheduled request of the cell is one line of the cell's `attempts.jsonl`, sent or not, with its step and outcome, the status, finish reason and token counts of any response, and no answer text. Only a completion carries `in_time` or `late`, and a request never sent has an empty `outcome`. A cell interrupted after its warm-up started has an empty file, and its manifest records `records_complete` false.
 7. **Cell report.** The request is one count on one line of its step in the cell's `report.json`: `completed_in_time` or `completed_late`, an error class, `censored`, or `unsent` for a request of an attempted step that was never sent. A response the route's configuration documents as a billing refusal counts on the step's `billing_refusal` line in place of its error class, and stops the route. Each line's count is over the step's scheduled requests, with a 95 percent binomial (Wilson score) interval. A step the cell's ladder ended before is reported as not attempted, with no counts; its requests stay in `attempts.jsonl` with an empty `outcome`. A completed request also raises the step's completion curve at its completion time and counts toward the step's throughput, the completions per second over the step's 240 s window.
@@ -534,8 +541,8 @@ The schedule's `config_hmac_sha256` is keyed on every route; the other fields be
 
 | Rule | Value | Constant or function |
 |---|---|---|
-| Cells per route | 12: slots 00, 04, 08, 12, 16, 20 UTC for each day type, weekday and weekend; each cell's attempt 1 date is drawn from its day type's dates but the last, and the weekend cells' dates include a Saturday and a Sunday | `SlotHoursUTC`, `derive` |
-| Window | at most 14 days | `MaxWindowDays` |
+| Cells per route | 12: slots 00, 04, 08, 12, 16, 20 UTC for each day type, weekday and weekend; each cell's attempt 1 date is drawn from the dates of its day type, leaving out the last, and the weekend cells' dates include a Saturday and a Sunday | `SlotHoursUTC`, `derive` |
+| Collection window | at most 14 days | `MaxWindowDays` |
 | Attempts per cell, re-runs per route | 2, 2 | `MaxAttempts`, `MaxReruns` |
 | Offsets | a permutation of 0, 40, 80 ... minutes over the routes in name order, drawn from the seed | `OffsetStep` |
 | Account-group separation | two routes sharing an account group have offsets no closer than 80 minutes, in either direction round the slot | `GroupSeparation` |
@@ -553,7 +560,7 @@ The schedule's `config_hmac_sha256` is keyed on every route; the other fields be
 | the ledger does not open, or its chain does not check | `admission.Open` |
 | the ledger's global cap or a route's cap differs from that route's configuration | `State.CheckRelease` |
 | a configuration has no published form | `frozenConfig`, `Config.Published` |
-| the master seed, the window's dates or the route list derive no schedule | `schedule.New` |
+| the master seed, the collection window's dates or the route list derive no schedule | `schedule.New` |
 | the ledger's open line, or its lines through the position first read, change before the command reads them again | `readLedger`, `frozenEntries` |
 | a ceiling-check record does not read, is not the record `ceiling-check` writes, or was admitted in another ledger | `scheduleChecks`, `readCheckRecord` |
 | a record names a ledger line that admits no ceiling check of its route up to the frozen line, or a line another record names; a ceiling-check admission there has no record | `checkAdmitted` |
@@ -581,7 +588,9 @@ The refusal tables below are those of `ceiling-check` and of `run`; `schedule`'s
 
 #### The ceiling rule
 
-The ceiling rule (SPEC-HOSTED §3) tests a route's rates against every limit recorded for its account and against the route's liability cap. Its binding-rate rule, `admission.Solve`, solves the binding rate at the chosen ceiling as the least of the rates in the table below (`rule.solve`), rounded down to a multiple of 0.001 requests per second. `admission.CeilingRule` applies the whole rule: it tests each ladder step at the frozen binding rate, and its verdict carries the binding-rate rule's solution.
+The ceiling rule (SPEC-HOSTED §3) tests a route's rates against every limit recorded for its account and against the route's liability cap. The rule's name comes from hosted amendment 1, which called those limits ceilings. The output ceiling, the token limit sent with each request, is a separate value: the rule takes each request at the shape's input bound and the output ceiling the ceiling check chose, so the output ceiling enters the rule through the tokens and price counted per request.
+
+The binding-rate rule (`admission.Solve`, `rule.solve`) takes the rate each row of the table below admits. The binding rate is the least of those rates, rounded down to a multiple of 0.001 requests per second, and `schedule` freezes it in the schedule file. `admission.CeilingRule` applies the whole rule: it tests each ladder step at the frozen binding rate, and its verdict carries the binding-rate rule's solution.
 
 Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step fraction plus `step_s` × the sum of the fractions, 831 at the pinned ladder (`PinnedReleaseWarmupS`, `PinnedReleaseStepS`, `PinnedReleaseStepFractions`).
 
@@ -601,11 +610,16 @@ Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step
 
 #### The ceiling check
 
-The ceiling check (`probe.RunRelease`, SPEC-HOSTED §2) sends ten texts of the route's shape at the configured ceiling, paced at the lowest step's arrival interval (`checkStepRPS`), admitted with `Ledger.AdmitCeilingCheck`. `ReleaseRecord.Outcome` classes a record `stopped` where the start gate blocked the check, `refused` where a request refused it (`RefusedBy`, table below), then `stopped` where it was interrupted or ended at a request that reached no connection, and `ran` otherwise.
+The ceiling check (`probe.RunRelease`, SPEC-HOSTED §2) sends ten texts of the route's shape at the configured ceiling, paced at the lowest step's arrival interval (`checkStepRPS`), admitted with `Ledger.AdmitCeilingCheck`. `ReleaseRecord.Outcome` gives a record the first of these outcomes that applies:
+
+1. `stopped`, where the start gate blocked the check;
+2. `refused`, where a request of the check met a row of the table below (`RefusedBy`);
+3. `stopped`, where the check was interrupted or ended at a request that reached no connection;
+4. `ran` otherwise.
 
 `probe.ChooseCeilingAt` decides a host group's ceiling, leaving out a host whose records carry a model fault (`hostModelFault`); a model fault in the route's own records (`probe.ModelFault`) refuses or excludes the route.
 
-The first request that meets a row below refuses the check, and the row's status form is what `RefusedBy` returns. Where a deciding record is refused, the ceiling choice excludes the host group.
+A check is refused by the first of its requests that meets a row below, and `RefusedBy` returns that row's status form. Refused here is an outcome of the check; a command's own refusals to start are under [What `ceiling-check` refuses](#what-ceiling-check-refuses) and [What `run` refuses at start](#what-run-refuses-at-start). Where a deciding record is refused, the ceiling choice excludes the host group.
 
 The exclusion's reason holds, for each status form, the clause `<hosts>: ceiling check inconclusive, <status> at <ceiling>`, after any earlier ceiling's failures. `<hosts>` names the hosts so refused, `<status>` is the status form and `<ceiling>` the ceiling as `probe.Number` prints it, 1,024 for example. Where a host is left out on the reported model id, that clause comes first, followed by `; `.
 
@@ -617,7 +631,7 @@ The exclusion's reason holds, for each status form, the clause `<hosts>: ceiling
 | answered 200, its stream ended on a read error before its terminator (`probe.StreamCut`) | `stream cut` (`probe.RefusedStreamCut`) |
 | answered 200, its stream stopped short of its terminator without a read error or an in-band error (`probe.EndedEarly`) | `stream ended early` (`probe.RefusedEndedEarly`) |
 
-The last three rows apply only to a stream with no undecodable or dropped event. The last request of an interrupted check, ended by its cancellation, refuses the check by none of `no response`, `stream cut` or `stream ended early`.
+The last three rows apply only to a stream with no undecodable or dropped event. Where an interrupted check's own cancellation ended its last request, that request does not make the check refused under `no response`, `stream cut` or `stream ended early`.
 
 An in-band error of a type that `target.error_docs` does not map to 429 or 500 to 599 refuses nothing: it fails the check (`ceilingFail`), as an undecodable or dropped event does. A documented billing refusal, by status or in-band, blocks the start, and the record is `stopped`.
 
@@ -717,7 +731,7 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | the schedule freezes no ledger position, the ledger holds fewer lines than the frozen count, or its bytes through that line have another SHA-256 | `frozenEntries` |
 | the ledger holds no price line for the route up to the frozen position | `routePrice` |
 | the schedule freezes no binding rate of the route | `newRoute` |
-| the binding-rate rule at the route's newest price gives another binding rate, binding limit or window than the schedule froze | `bindingSolution`, `admission.Solve` |
+| the binding-rate rule at the route's newest price gives another binding rate, binding limit or evaluation window of that limit than the schedule froze | `bindingSolution`, `admission.Solve` |
 | the configuration builds no release ladder at its binding rate | `exactPlan` |
 | the ceiling rule refuses its inputs | `admission.CeilingRule` |
 | the ledger, read again, no longer checks or has another open line | `Ledger.State` |
@@ -788,13 +802,13 @@ Like `run`, `pages` reads the ceiling-check records, and [its table](#pages) lis
 3. Label each unlabelled cell, writing its labelled manifest and report pair from what its directory holds (`labelCell`).
 4. Record as `missed`, with no command run, a run whose start passed more than `StartTolerance` (15 minutes) ago.
 5. Wait for the next run's start; an operator abort in the wait writes an abort marker and exits 3.
-6. Run the cell (`runCell`), then go back to step 2. After the last run, write the window-close record and exit (`route.windowClose`, `route.finish`).
+6. Run the cell (`runCell`), then go back to step 2. After the last run, write the window-close record (the route's limits and model documentation read once more) and exit (`route.windowClose`, `route.finish`).
 
 `runCell` (`cmd/percentes-release/cell.go`):
 
 1. Write `cell.json` as running; start the live dispatch series (`startLiveSeries`).
 2. Read and write the clock record (`evidence.ReadClock`) and the start status.
-3. Run `--refresh-cmd`, a route's `refresh-<route>` wrapper, which a release's freeze commit adds under `deploy/release/`; parse its limits (`evidence.ReadRefreshedLimits`); read the operator file again (`cellOperator`); write `refresh.json`.
+3. Run `--refresh-cmd`, the route's refresh wrapper described below the list; parse its limits (`evidence.ReadRefreshedLimits`); read the operator file again (`cellOperator`); write `refresh.json`.
 4. Read the ledger bound to its frozen open line (`readLedger`). Unless the operator or refresh records failed, test the frozen step rates against the limits read (`limitsStop`, `cmd/percentes-release/close.go`), which also returns each window's write allowance (`admission.WindowAllowances`). A limit the command reports `unavailable` is tested at its recorded value.
 5. Compute the reservation (`State.ReservationUSD`), run `--balance-cmd` and write `balance-start.json` with its check (`evidence.CheckBalance`).
 6. Decide, taking the first of these that holds:
@@ -812,7 +826,9 @@ Like `run`, `pages` reads the ceiling-check records, and [its table](#pages) lis
 11. Count 401 and 403 responses (`countAuth`); a prompt above the input bound or output above the ceiling stops the route (`pricingBreach`).
 12. Decide the outcome (`cellOutcome`) and retain the evidence (`retain`, `cellEvidence`): end status and balance, manifest, report pair.
 
-The refresh command (`pct-refresh.py`, which a release's freeze commit adds under `deploy/release/`) prints one JSON object, `{"limits": [...]}`, with one entry per `target.limits` entry in its order; the balance command prints `{"amount_usd": "<decimal>"}`, with `<decimal>` the balance in US dollars as a decimal number, or `{"unavailable": "<reason>"}`, with `<reason>` its text. Each command runs for at most 30 s (`statusTimeout`; `clockTimeout` for the clock-sync command).
+The refresh command is `pct-refresh.py`, run through one `refresh-<route>` wrapper per provider whose rows it reads, where `<route>` is the `target.name` of that provider's route; a release's freeze commit adds both under `deploy/release/`. `--refresh-cmd` names the wrapper, which runs the script for its route. The routes of one provider share its wrapper: a second route of the provider, such as `azure-R`, runs the first route's wrapper and names the first route's record files in its operator file. The script rewrites the route's limits and eligibility records with the rows of its tier and model from the provider's pages, and keeps each page's text beside them. It prints one JSON object, `{"limits": [...]}`, with one entry per `target.limits` entry in its order; for a route whose rows it does not read, it prints every limit as unavailable.
+
+The balance command prints `{"amount_usd": "<decimal>"}`, with `<decimal>` the balance in US dollars as a decimal number, or `{"unavailable": "<reason>"}`, with `<reason>` its text. The clock-sync, status, refresh and balance commands each run for at most 30 s (`statusTimeout`; `clockTimeout` for the clock-sync command).
 
 ### Cell outcomes, holds and the window close
 
@@ -820,7 +836,7 @@ Each cell ends with one of the outcomes below; the holds and the window close fo
 
 | Outcome | Meaning |
 |---|---|
-| `counted` | the ladder reached the top step's drain or the backoff rule; G2 passed over the ladder and at every attempted step, no tripwire, no exhaustion, clock unflagged, canary started, HTTP/1.1 (Hypertext Transfer Protocol 1.1) only, no model mismatch; enters the sampling frame |
+| `counted` | the ladder reached the top step's drain or the backoff rule; G2 passed over the ladder and at every attempted step, no tripwire, no exhaustion, clock unflagged, canary started, HTTP/1.1 only, no model mismatch; enters the sampling frame |
 | `client_invalid` | exhaustion, a failed G2, a tripwire, another protocol, a flagged clock, a run error, or no canary |
 | `model_mismatch` | a response reported another model |
 | `blocked` | an operator-record, refresh, balance, clock-reading, repeated-price or probe-status block before the warm-up |
@@ -848,9 +864,9 @@ A cell's load is a warm-up, then the ladder: five steps at rising fractions of t
 
 `loadgen.BuildLadder` places the warm-up at the first step's rate, then per step a measured window and a drain with nothing scheduled. The warm-up and each measured window take their counts from the count rule under [The ceiling rule](#the-ceiling-rule), and request i of a segment, counted from 0, goes out i/r seconds after the segment starts. `gen.runLadder` takes each step's verdict at its drain's end (`stepEnd`); later steps are recorded as not attempted. A stop leaves every undispatched request unsent.
 
-Each release connection is an `observedConn` (`instrumentWrites`). A write holds a permit of `newWriteWindows` from its first byte to its last and counts in each window, whose width is the window's length plus `writeMarginNs` (50 ms).
+Each release connection is an `observedConn` (`instrumentWrites`), which takes a write permit before it writes a request. The permits cap the run's request writes in every window W (`newWriteWindows`); the Release write limit row under [Gates](#gates) gives W and each window's capacity. A write holds a permit from its first byte to its last. It then counts in each window W for that window's length plus `writeMarginNs` (50 ms).
 
-A write that some window does not admit waits for a permit for at most `writePermitWaitNs` (`PinnedSendSkewMaxMs`, 50 ms) from its first attempt (`tryReserve`). It is refused at once where the next permit would come after that bound, and on waking where it woke after the bound, with a permit free or not.
+A write that some window W does not admit waits for a permit for at most `writePermitWaitNs` (`PinnedSendSkewMaxMs`, 50 ms) from its first attempt (`tryReserve`). It is refused at once where the next permit would come after that bound, and on waking if it wakes after the bound, whether or not a permit is free.
 
 The transport's idle pool holds 2 × the top step's rate × the hard timeout, plus `load.connections` (`Config.ReleaseConnectionProvision`).
 
@@ -931,14 +947,14 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | a `--check-record` does not read or decode, was admitted in another ledger than the schedule froze, or is of a route outside the schedule | `checkRecords` |
 | a ceiling-check admission on the ledger after the frozen line names a route's account group or one of the group's routes | `lateChecks` |
 | a ceiling-check record a manifest carries, or a `--check-record` file, does not read | `releaseCheckPaths` |
-| one of those records is not the record `ceiling-check` writes | `releaseByteCap`, `readCheckRecord` |
+| a ceiling-check record a manifest carries, or a `--check-record` file, is not the record `ceiling-check` writes | `releaseByteCap`, `readCheckRecord` |
 | a route with stops and no manifest has a ceiling-check admission of its host group, up to the frozen line, that no given record names | `unnamedChecks` |
 | a scheduled route with no cell has no given record of its host group | `excludedRoute`, `choiceFiles` |
-| for such a route, its host group's records meet a refusal `ceilingChoiceFor` makes in [the `run` tables](#what-run-refuses-at-start). Among them are a byte cap above a spent cap, a host's record that was not stopped at a byte cap neither the release's nor superseded, and a repeat begun inside the quiet interval | `excludedRoute`, `ceilingChoiceFor`, `repeatQuiet` |
-| such a route's records exclude nothing, and the ledger admits a cell of the route after the frozen line | `excludedRoute` |
+| for a scheduled route with no cell, its host group's records meet a refusal `ceilingChoiceFor` makes in [the `run` tables](#what-run-refuses-at-start). Among them are a byte cap above a spent cap, a host's record that was not stopped and whose byte cap is neither the release's nor superseded, and a repeat begun inside the quiet interval | `excludedRoute`, `ceilingChoiceFor`, `repeatQuiet` |
+| the records of a scheduled route with no cell exclude nothing, and the ledger admits a cell of the route after the frozen line | `excludedRoute` |
 | among the records the manifests carry and the `--check-record` files, a ceiling-check admission of a scheduled route up to the frozen line has no record, two records name one line, or a record names a line that admits no check of its route | `allChecks`, `checkAdmitted` |
 | no route has a page; two `--config` files name one route; a route's verdict and counted cells give no step tables (`report.NewStepTables`); an index field is empty, carries a table delimiter or a line break, or holds a string of `IndexForbidden` | `report.NewIndex`, `Index.Exclude`, `Index.AddUnrun`, `Index.AddStopped` |
-| a route with a stopped cell and no cell manifest has no record of its host group, or its host group's records meet one of those `ceilingChoiceFor` refusals or carry a model fault in the route's own records | `stoppedChecks`, `ceilingChoiceFor` |
+| a route with a stopped cell and no cell manifest has no record of its host group, or its host group's records meet a refusal `ceilingChoiceFor` makes in [the `run` tables](#what-run-refuses-at-start), or carry a model fault in the route's own records | `stoppedChecks`, `ceilingChoiceFor` |
 | for the account group's history, a cell's `probe.json` or `dispatch.json` does not decode, or a ceiling-check record names no request shape | `readHistory`, `cellSends`, `checkHistory` |
 | a cell outside the sampling frame, or the account group's history, does not fit the route's step tables | `StepTables.AddOutside`, `StepTables.Attribute` |
 | a page or a record copy does not write | `pagesCmd`, `replaceFile` |
@@ -986,7 +1002,7 @@ Before a release publishes, each route's provider is sent a notice with the rout
 | `prerelease` is absent (an empty list when no copy was sent); a copy has blank `recipients` or no `copy` file, its `withheld` names a route outside the release, or it does not withhold every route that needs a replication pack | `Publication.Check` | 2 |
 | a file the record names is missing, has a path outside the record's directory or a `sha256` that is not lowercase hex, or has bytes of another SHA-256 | `Publication.file` | 2 |
 | a verbatim response's text, a correction or a disclosure's provider holds any notice's account or recipient, in any letter case, with white space and format characters (Unicode category Cf) ignored | `Publication.Check` | 2 |
-| one of those texts holds the value of a confidential limit, the configured one or the one the refresh command read, in a form `config.ValueForms` gives (`config.Carries`) | `Publication.Check`, `withheldValues` | 2 |
+| a verbatim response's text, a correction or a disclosure's provider holds the value of a confidential limit, the configured one or the one the refresh command read, in a form `config.ValueForms` gives (`config.Carries`) | `Publication.Check`, `withheldValues` | 2 |
 | once the record passes, a copy of a ceiling-check record that `pages` made under `--out` is missing or differs; the first such copy is named | `copiedChecks` | 2 |
 | the publication page does not build: a verbatim response's text no longer has its recorded SHA-256 | `Publication.Page` | 1 |
 | with `--write-page`, `publication.md` or `publication.json` does not write; without it, one does not read for a cause other than its absence | `publishCheckCmd` | 1 |
@@ -997,14 +1013,14 @@ With `--write-page` it writes `publication.md` and `publication.json` (`Publicat
 | `publication.json` field (`PublicationPage`) | Content |
 |---|---|
 | `non_working_days` | the dates the record lists in `non_working_days`, which no notice window counted as working days; the notices paragraph of `publication.md` lists them, or prints `none` |
-| `routes` | per route, `notice_sent`, `window_closes` (the date the window closed) and `named_with_permission`, and each response's date and corrections, with its text where it publishes verbatim |
+| `routes` | per route, `notice_sent`, `window_closes` (the date the notice's window closed) and `named_with_permission`, and each response's date and corrections, with its text where it publishes verbatim |
 | `corrections_log` | every correction, by route and the date of its response |
 | `told_before` | the providers that learned of the measurement ahead of the notices, with how and when |
 | `statements` | the fixed lines of `PublicationStatements` |
 
 ### What is published and what is retained
 
-The last column of [the evidence files table](#the-evidence-files) gives each file's status. The pages, the evidence pack, each `window-close.json` and these files a cell manifest names are published (SPEC-HOSTED §9), each cell's files as one compressed archive, `<route>-<cell>.tar.gz`, attached to a GitHub release of this repository and named on its route's page:
+The last column of [the evidence files table](#the-evidence-files) gives each file's status: published with the release, or retained by the operator and unpublished. A release publishes the pages, each route's evidence pack, each `window-close.json` and the files in the table below, which a cell manifest names (SPEC-HOSTED §9). Each cell's files go out as one compressed archive, `<route>-<cell>.tar.gz`, where `<cell>` is the cell's directory name. The archive is attached to a GitHub release of this repository and named on its route's page.
 
 | Manifest field | File |
 |---|---|
@@ -1017,7 +1033,7 @@ The last column of [the evidence files table](#the-evidence-files) gives each fi
 
 The manifest also names files that stay retained. `frames` names the frame store. `operator` and `records` name the operator file and its records, whose copies `Operator.WriteCopies` writes beside the frames as `operator.json` and `records/`. Where the route has a confidential limit, these three carry `hmac_sha256` and no `bytes`. `ledger` gives the admission ledger's hash, size and line count; no release command writes the ledger into the published set.
 
-The manifest names the source diff of a modified build by hash in `source.diff`, which publishes with the manifest, and `percentes --check-release` checks the diff's copy among the record copies beside the frames, which are retained (SPEC-HOSTED §9). `cell.json` is a working record the manifest does not name; its outcome reaches the published set through the manifest's `release` record.
+Where a build's tree was modified, the manifest names the source diff by hash in `source.diff`, and that hash publishes with the manifest. The diff itself is retained: its copy is among the record copies beside the frames, where `percentes --check-release` checks it (SPEC-HOSTED §9). `cell.json` is a working record the manifest does not name; its outcome reaches the published set through the manifest's `release` record.
 
 ### The end-to-end test
 
@@ -1062,7 +1078,7 @@ The rehearsal is green when no step records a problem (`rehearse` sets `green` w
 |---|---|---|
 | before step 1 | each route's ceiling check is not blocked and does not exclude the route; the host-group and account-group checks pass (`checkHostGroups`, `checkAccountGroups`); `run`'s start checks pass for each route (`newRoute`); the ceiling rule admits every ladder step at the frozen binding rate. A failure here exits 1 with no `rehearsal.json` | `setUp`, `checkRoute`, `newRoute` |
 | 1 to 4, every cell | a cell record with outcome `counted`; no ladder end (`client_validity`, `tripwire` or `backoff`); every ladder step its configuration sets attempted, with G2 passing at each; a tripwire record with none fired. The completeness check passing (`evidence.CheckRelease`); `manifest.json` hashed; a replay of the report pair from `inputs/<route>.yaml` identical byte for byte | `rehearsed`, `replayCell` |
-| 1 | each route's cell started at its offset with no execution error; its ceiling choice is the table's ceiling; its binding rate, binding limit and window are the release route's where `rehearsalRoutes` sets them (every route but `gemini`) | `full` |
+| 1 | each route's cell started at its offset with no execution error; its ceiling choice is the table's ceiling; its binding rate, binding limit and that limit's evaluation window are the release route's where `rehearsalRoutes` sets them (every route but `gemini`) | `full` |
 | 1 | each mock answered status 200, and nothing else, to every ceiling-check and cell request its routes sent | `rehearse`, `maps1` |
 | 1 | the host's aggregate dispatch series read from the cells' `dispatch.json` files | `aggregate` |
 | 2 to 4 | no execution error; the cell's `attempts.jsonl` read | `stepCell` |
@@ -1072,9 +1088,9 @@ The rehearsal is green when no step records a problem (`rehearse` sets `green` w
 | 4 | both faults armed and recorded; where the cell attempted its top step, each fault fired and expired, the mock answered at least one 429 and one hung request, and the cell recorded a censored request; where it did not, the mock answered 200 to every request | `failureMode` |
 | 4 | the mock answered 200, 429 and hung alone, their sum the requests sent and the 429 count the cell's `status_429` count; the resource bounds below held | `failureMode`, `rehearsalResources.problems` |
 | 5 | `anthropic` excluded with a reason; `gemini` at Shape S's fallback ceiling; each new mock answered 200 to every check request it was sent | `checkOnly` |
-| after step 5 | every route has a rehearsal cell to project; one window's projected disk below the free disk, the two stores' sum below it where `--out` and `--frames` share one filesystem and each store below its own otherwise; the free disk read | `rehearsalRun.windowDisk`, `windowDisk.problems` |
+| after step 5 | every route has a rehearsal cell to project; one collection window's projected disk below the free disk, the two stores' sum below it where `--out` and `--frames` share one filesystem and each store below its own otherwise; the free disk read | `rehearsalRun.windowDisk`, `windowDisk.problems` |
 
-`windowDisk` projects one window from each route's largest rehearsal cell, taken `rehearsalAttemptsPerWindow` (14) times: its bytes under `--out` at `diskMargin` (2) times, and its frames at `diskMargin` times the route's largest ceiling over the events its mock streamed per request, or `diskMargin` where that ratio is below 1.
+`windowDisk` projects one collection window's disk use from each route's largest rehearsal cell, taken `rehearsalAttemptsPerWindow` (14) times, the twelve cells and two re-runs a route can make: its bytes under `--out` at `diskMargin` (2) times, and its frames at `diskMargin` times the route's largest ceiling over the events its mock streamed per request, or `diskMargin` where that ratio is below 1.
 
 During steps 3 and 4 `hostSampler` (`cmd/percentes-release/rehearse_host.go`) reads, once a second, the process's open descriptors (`openFiles`) and the TCP sockets to each destination from `/proc/net/tcp` and `/proc/net/tcp6` (`socketsPerDestination`). Listening sockets are left out. Sockets in TIME_WAIT (the kernel's hold on a closed socket) are counted. The tables list every socket in the host's network namespace, so the count includes other processes' sockets.
 
@@ -1271,5 +1287,6 @@ SPEC-HOSTED.md defines the release protocol's terms under [Terms used below](../
 | Unsent | a scheduled request of an attempted step that a stop left unsent, or that was not sent because its worker reached it more than 50 ms late; it has its own line, outside the three outcome states | `LineUnsent` |
 | Victim | the replica the fault targets | `--victim`, `survivorOf` |
 | Warm-up, drain | the warm-up is a cell's first 60 s, at the lowest step's rate, outside every step's measured window; a drain is the 90 s after a step's measured window, with nothing scheduled, while that step's requests end | `PinnedReleaseWarmupS`, `PinnedReleaseDrainS` |
+| Window | one of several spans of time: a limit's evaluation window (`evaluation_windows_s`); the write limit's window W; a release step's 240 s measured window; the release's collection window of at most 14 days; a notice's window of at least four working days; G2's 5 s CPU window; a pilot window; a self-hosted run's report windows (`baseline`, `guard`, `fault` and their splits); the detector's 10 s window R | `newWriteWindows`, `PinnedReleaseStepS`, `MaxWindowDays`, `NoticeWorkingDays`, `PinnedCPUWindowS`, `collect.Collect`, `PinnedDetectorWindowS` |
 | Window-close record | a route's limits and model documentation read once more after its last cell, and compared with its last counted cell's | `evidence.NewWindowClose`, `report.CompareWindowClose` |
 | Write limit, write permit | the most writes a release route's connections may make in each window W, as the Release write limit row under [Gates](#gates) gives it; a write holds a permit from its first byte to its last | `newWriteWindows`, `tryReserve` |
