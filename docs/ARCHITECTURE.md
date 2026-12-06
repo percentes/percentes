@@ -34,10 +34,18 @@ Percentes drives open-loop load (each request sent at its scheduled time whether
   - [The release key](#the-release-key)
   - [The schedule](#the-schedule)
   - [Before the first cell](#before-the-first-cell)
+    - [The ceiling rule](#the-ceiling-rule)
+    - [The ceiling check](#the-ceiling-check)
+    - [What `ceiling-check` refuses](#what-ceiling-check-refuses)
+    - [What `run` refuses at start](#what-run-refuses-at-start)
   - [A cell, in order](#a-cell-in-order)
+  - [Cell outcomes, holds and the window close](#cell-outcomes-holds-and-the-window-close)
   - [The ladder](#the-ladder)
   - [The cell's files and report](#the-cells-files-and-report)
   - [The per-step tables and the index](#the-per-step-tables-and-the-index)
+    - [`pages`](#pages)
+    - [`pack`](#pack)
+    - [`publish-check` and the publication record](#publish-check-and-the-publication-record)
   - [What is published and what is retained](#what-is-published-and-what-is-retained)
   - [The end-to-end test](#the-end-to-end-test)
   - [The rehearsal](#the-rehearsal)
@@ -423,16 +431,24 @@ Both commands compare the manifest's configuration hash with that of `Config.Pub
 
 `cmd/percentes-release` runs one route as one process (SPEC-HOSTED §1 to §9). A release's routes run concurrently on one client host at their own offsets, under one `--out` directory.
 
+The parts of this section:
+
+- [One release request, end to end](#one-release-request-end-to-end)
+- Before the collection window: [The release profile](#the-release-profile), [The release key](#the-release-key), [The schedule](#the-schedule), [Before the first cell](#before-the-first-cell), [The ceiling rule](#the-ceiling-rule), [The ceiling check](#the-ceiling-check), [What `ceiling-check` refuses](#what-ceiling-check-refuses)
+- During the collection window: [What `run` refuses at start](#what-run-refuses-at-start), [A cell, in order](#a-cell-in-order), [Cell outcomes, holds and the window close](#cell-outcomes-holds-and-the-window-close), [The ladder](#the-ladder), [The cell's files and report](#the-cells-files-and-report)
+- After the collection window: [The per-step tables and the index](#the-per-step-tables-and-the-index), [`pages`](#pages), [`pack`](#pack), [`publish-check` and the publication record](#publish-check-and-the-publication-record), [What is published and what is retained](#what-is-published-and-what-is-retained)
+- Runs against mocks: [The end-to-end test](#the-end-to-end-test), [The rehearsal](#the-rehearsal)
+
 The table's rows down to `publish-check` follow the order a release uses them: those before `run` come before the collection window ([Before the first cell](#before-the-first-cell)), and those from `dispatch` to `publish-check` after it. `rehearse` runs before the freeze, and `check-cpu` needs no release.
 
 | Subcommand | What it does | Code | Exit codes |
 |---|---|---|---|
 | `key create`, `key sum` | write the release key; print each file's HMAC-SHA256 under it | `key.go`, `keyCmd` | 0; 1 |
 | `ledger create`, `ledger price` | start the admission ledger with the routes' caps; record a route's prices for its cells and ceiling check | `ledger.go`, `ledgerCmd` | 0; 1 |
-| `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--record FILE` installs a record printed on standard error | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and `run` accepts the reported model, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it carries a model fault. 1 the command refused to start ([its table](#before-the-first-cell)), a record could not be written, or the ledger did not settle the admission |
+| `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--record FILE` installs a record printed on standard error | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and `run` accepts the reported model, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it carries a model fault. 1 the command refused to start ([its table](#what-ceiling-check-refuses)), a record could not be written, or the ledger did not settle the admission |
 | `public-config` | write a route's configuration as published | `public.go`, `publicConfigCmd` | 0; 1 |
 | `schedule` | write the committed schedule of the given routes | `schedule.go`, `scheduleCmd` | 0; 1 |
-| `run` | run one route's cells over the committed window | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start, or an execution error after it |
+| `run` | run one route's cells over the committed window | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start ([its tables](#what-run-refuses-at-start)), or an execution error after it |
 | `dispatch` | sum every cell's dispatch series under `--out` | `dispatch.go`, `dispatchCmd` | 0; 1 |
 | `pages` | write the index page and each route's page; with `--cell-files`, each route page names each cell's archive | `pages.go`, `pagesCmd` | 0; 1 |
 | `pack` | write a route's evidence pack, its pages built at the `--cell-files` address given | `pack.go`, `packCmd` | 0; 1 |
@@ -563,7 +579,9 @@ Six commands prepare a release before `run` starts a route's first cell. They ru
 
 The refusal tables below are those of `ceiling-check` and of `run`; `schedule`'s are in [its table](#the-schedule).
 
-**The ceiling rule** (SPEC-HOSTED §3). Its binding-rate rule, `admission.Solve`, solves the binding rate at the chosen ceiling as the least of the rates in the table below (`rule.solve`), rounded down to a multiple of 0.001 requests per second. `admission.CeilingRule` applies the whole rule: it tests each ladder step at the frozen binding rate, and its verdict carries the binding-rate rule's solution.
+#### The ceiling rule
+
+The ceiling rule (SPEC-HOSTED §3) tests a route's rates against every limit recorded for its account and against the route's liability cap. Its binding-rate rule, `admission.Solve`, solves the binding rate at the chosen ceiling as the least of the rates in the table below (`rule.solve`), rounded down to a multiple of 0.001 requests per second. `admission.CeilingRule` applies the whole rule: it tests each ladder step at the frozen binding rate, and its verdict carries the binding-rate rule's solution.
 
 Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step fraction plus `step_s` × the sum of the fractions, 831 at the pinned ladder (`PinnedReleaseWarmupS`, `PinnedReleaseStepS`, `PinnedReleaseStepFractions`).
 
@@ -581,7 +599,9 @@ Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step
 
 `CeilingRule` then tests each step on integer counts, over the cell up to that step: the largest warm-up count plus the largest count of each step through it, over every attempt in the frozen schedule (`exactPlan`). The cap and reload tests of a step use that cell. The daily test counts each of a reset day's attempts as that cell plus one probe request, and adds the day's check requests.
 
-**The ceiling check** (`probe.RunRelease`, SPEC-HOSTED §2) sends ten texts of the route's shape at the configured ceiling, paced at the lowest step's arrival interval (`checkStepRPS`), admitted with `Ledger.AdmitCeilingCheck`. `ReleaseRecord.Outcome` classes a record `stopped` where the start gate blocked the check, `refused` where a request refused it (`RefusedBy`, table below), then `stopped` where it was interrupted or ended at a request that reached no connection, and `ran` otherwise.
+#### The ceiling check
+
+The ceiling check (`probe.RunRelease`, SPEC-HOSTED §2) sends ten texts of the route's shape at the configured ceiling, paced at the lowest step's arrival interval (`checkStepRPS`), admitted with `Ledger.AdmitCeilingCheck`. `ReleaseRecord.Outcome` classes a record `stopped` where the start gate blocked the check, `refused` where a request refused it (`RefusedBy`, table below), then `stopped` where it was interrupted or ended at a request that reached no connection, and `ran` otherwise.
 
 `probe.ChooseCeilingAt` decides a host group's ceiling, leaving out a host whose records carry a model fault (`hostModelFault`); a model fault in the route's own records (`probe.ModelFault`) refuses or excludes the route.
 
@@ -600,6 +620,23 @@ The exclusion's reason holds, for each status form, the clause `<hosts>: ceiling
 The last three rows apply only to a stream with no undecodable or dropped event. The last request of an interrupted check, ended by its cancellation, refuses the check by none of `no response`, `stream cut` or `stream ended early`.
 
 An in-band error of a type that `target.error_docs` does not map to 429 or 500 to 599 refuses nothing: it fails the check (`ceilingFail`), as an undecodable or dropped event does. A documented billing refusal, by status or in-band, blocks the start, and the record is `stopped`.
+
+Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
+
+`checkOutcome` prints each exit-2 outcome on a line starting `<route>: ` and one of the words below. A `NOT CHARACTERIZED` line can come before one of the others.
+
+| Word | The check |
+|---|---|
+| `NOT CHARACTERIZED` | its record reports a model identifier other than the expected one (`probe.ModelFault`), on which `run` refuses the route and `pages` publishes it as excluded |
+| `BILLING` | the start gate blocked it on a documented billing refusal; the record is `stopped`, and the check may be sent again once the billing setting is fixed |
+| `BLOCKED` | the start gate blocked it on another fault; the record is `stopped`, and the check may be sent again once the fault is fixed |
+| `REFUSED` | a request refused it (SPEC-HOSTED §2); the line gives the time from which the check may be repeated once at that ceiling or, where it repeats a refused check, that it excludes the host group (`refusedText`) |
+| `STOPPED` | it was interrupted, or ended at a request that reached no connection; the record is `stopped`, and the check may be sent again |
+| `FAILED` | it failed at its ceiling, or at its input or output bound |
+
+**Shapes.** `pilot.NewShape` builds each shape's text for the check and the load. Shape S (`pilot.GenerateShapeS`): user text of the prefix `cs-<seed>-<index>`, where `<seed>` is the attempt seed and `<index>` the request's six-digit index, then a space and a synthetic ticket cut at the byte cap. Shape R (`pilot.GenerateShapeR`): the same prefix and one frozen instruction.
+
+#### What `ceiling-check` refuses
 
 `ceiling-check` refuses to start, exiting 1 before it admits the check, on each row below. Rows are in the order the checks run.
 
@@ -628,24 +665,15 @@ An in-band error of a type that `target.error_docs` does not map to 429 or 500 t
 | the route, or its account group, has a ceiling check the ledger has not settled | `Ledger.AdmitCeilingCheck` |
 | the ledger holds no price at the check's token bounds, or the check's ten requests would take the route's or the release's projected liability over its cap; the ledger records a refused line | `Ledger.AdmitCeilingCheck` |
 
-Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
-
 With `--recover` it refuses, sending nothing, where another process holds the route's lock, the ceiling or byte cap on an unsettled admission's line differs from `--config` and `--byte-cap`, or no check of the route is unsettled (`recoverChecks`). With `--recover`, the table's rows through `ledgerChecks` apply and the later rows do not; it also exits 1 where the ledger's state or an interrupted record does not read.
 
 With `--record` it refuses, in this order, a record that does not read or decode, a route whose lock another process holds, a record of another route, ledger or shape, one whose line admits no ceiling check of the route or already has a record, one at another ceiling or byte cap, and one `ReleaseRecord.Verify` refuses (`installRecord`). Each refusal exits 1, as does a record write or a settlement that fails in either mode.
 
-`checkOutcome` prints each exit-2 outcome on a line starting `<route>: ` and one of the words below. A `NOT CHARACTERIZED` line can come before one of the others.
+#### What `run` refuses at start
 
-| Word | The check |
-|---|---|
-| `NOT CHARACTERIZED` | its record reports a model identifier other than the expected one (`probe.ModelFault`), on which `run` refuses the route and `pages` publishes it as excluded |
-| `BILLING` | the start gate blocked it on a documented billing refusal; the record is `stopped`, and the check may be sent again once the billing setting is fixed |
-| `BLOCKED` | the start gate blocked it on another fault; the record is `stopped`, and the check may be sent again once the fault is fixed |
-| `REFUSED` | a request refused it (SPEC-HOSTED §2); the line gives the time from which the check may be repeated once at that ceiling or, where it repeats a refused check, that it excludes the host group (`refusedText`) |
-| `STOPPED` | it was interrupted, or ended at a request that reached no connection; the record is `stopped`, and the check may be sent again |
-| `FAILED` | it failed at its ceiling, or at its input or output bound |
+`run` exits 1 on each refusal below unless the row gives another exit code. The seven tables, and the rows in each, are in the order the checks run, up to the call of `runCell` that admits the first cell.
 
-`run` exits 1 on each refusal below unless the row gives another exit code. Rows are in the order the checks run, up to the call of `runCell` that admits the first cell.
+**Flags and the paths they name.**
 
 | `run` refuses to start when | Checked by |
 |---|---|
@@ -653,12 +681,22 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | the configuration or a `--host-config` file does not load | `config.LoadFile` |
 | `--release-key` is missing, names a file whose mode gives its group or other users any access, or names one that is not 64 (2 × `releasekey.Size`) lowercase hex digits and a newline | `readReleaseKey`, `releasekey.Read` |
 | `--ack-dir` is missing, does not exist, is not a directory, lies under `--out` with the symbolic links of both resolved, is writable by the route's process, or is not readable and searchable by it | `runCmd`, `checkAckDir`, `resolvedPath` |
+
+**The profile, the schedule and the frozen configuration.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | the profile is not `release` | `newRoute` |
 | the schedule file does not read, or is not the schedule its own input derives | `schedule.Load` |
 | the schedule gives the route no offset | `Schedule.Runs` |
 | the schedule freezes no configuration of the route, or froze another host group, another SHA-256 of the configuration as published, no HMAC-SHA256 of the configuration as loaded, or another one under the `--release-key` key; or the configuration has no published form | `checkFrozen`, `frozenConfig`, `Config.Published` |
 | a `--host-config` file is not under the `release` profile, is of a route `release.other_hosts` does not list or of one already given, sends another shape or other ceilings, or is not the configuration the schedule froze for its route; a route in `release.other_hosts` has no `--host-config` | `hostTargets`, `sameShape`, `checkFrozen` |
 | a `cell.json` under the route's directory in `--out` does not read or decode, or its `schedule_sha256` is not the SHA-256 of the `--schedule` file | `sameSchedule`, `scheduleOf` |
+
+**The operator file, retained records, the build and the host.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | the operator file does not load | `evidence.LoadOperator` |
 | where the route has a confidential limit, a cell manifest under the route's directory, or the refresh record as run kept beside its frames, does not read | `retainedReads` |
 | the operator file holds a confidential limit's value in a text it publishes | `Operator.CheckConfidential` |
@@ -667,6 +705,11 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | `--frames` is inside the instrument's source tree | `evidence.CheckFramesRoot` |
 | `--clock-sync` is missing, or is not `sntp` with a server or `chronyc` ending in `tracking` without `-c` | `evidence.ParseClockCommand` |
 | `--status-cmd`, `--balance-cmd` or `--refresh-cmd` is missing | `evidence.ParseStatusCommand`, `ParseBalanceCommand`, `ParseRefreshCommand` |
+
+**The ledger, the binding rate and the ceiling rule.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | the ledger does not open, or its chain does not check | `admission.Open` |
 | the schedule freezes no ledger, or the ledger's open line has another SHA-256 than the one the schedule froze | `checkLedger` |
 | the ledger's global cap or the route's cap differs from `release.caps.global_usd` or `release.caps.route_usd` | `State.CheckRelease` |
@@ -680,6 +723,11 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | the ledger, read again, no longer checks or has another open line | `Ledger.State` |
 | the ledger holds no price at the cell token bounds, or one below the ceiling rule's price per request | `State.Covers`, `admission.ReleaseTokens` |
 | the ceiling rule at the frozen binding rate refuses a step at the schedule's counts, against any limit, a confidential one among them | `newRoute`, `admission.CeilingRule` |
+
+**The byte cap and the ceiling-check records.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | `--byte-cap` is missing on a Shape S route, is too small to hold a Shape S ticket's header and message, or is given on any other | `routeShape`, `pilot.NewShape` |
 | no `--ceiling-probe` record is given | `ceilingChoiceFor` |
 | a host's `target.body` gives no request body at a ceiling the shape permits | `config.ReleaseBodyAt` |
@@ -700,25 +748,38 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | at a ceiling the rule reaches, a host left in the choice has no deciding record: no record there that was neither stopped nor at a superseded byte cap (a spent cap above `--byte-cap`). Where the latest superseded record there had a prompt reported over the input bound, the rule excludes the host group instead | `probe.ChooseCeilingAt` |
 | the records exclude the host group, or choose a ceiling other than `release.shape.ceiling_tokens` | `runsAt` |
 | a ceiling check of the route's account group was admitted after the frozen ledger line | `lateChecks` |
+
+**The account date, the env file and the route's lock.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | `--account-created` is not a date written YYYY-MM-DD (year, month, day) | `newRoute` |
 | `--env` is missing; the env file does not read, lets its group or other users read it, holds a line that is not `NAME=value` or a name set twice, or does not set the target's `api_key_env` | `loadKey`, `readEnvFile` |
 | another process holds the route's lock on the ledger, `<ledger>.<route>.lock`, where `<ledger>` is the `--ledger` path | `Ledger.LockRoute` |
+
+**Cell records and holds.**
+
+| `run` refuses to start when | Checked by |
+|---|---|
 | a cell record under the route's directory does not decode or is of another route; a cell record left running has a stop marker or probe record that does not read, or, with no end recorded, a `dispatch.json` or `attempts.jsonl` that does not decode; such a record, once labelled, does not write | `route.state`, `recordsEnd` |
 | an abort or stop marker under the route's directory does not read or decode | `route.holds` |
-| a stopped cell with no stop marker, an operator abort marker or a stop marker lacks its acknowledgement file in `--ack-dir`, `resume-<route>-<id>`, with `<id>` as [A cell, in order](#a-cell-in-order) gives it; `run` prints the file that releases each hold (exit 3) | `route.holds`, `route.ackFile` |
+| a stopped cell with no stop marker, an operator abort marker or a stop marker lacks its acknowledgement file in `--ack-dir`, `resume-<route>-<id>`, with `<id>` as [Cell outcomes, holds and the window close](#cell-outcomes-holds-and-the-window-close) gives it; `run` prints the file that releases each hold (exit 3) | `route.holds`, `route.ackFile` |
+
+`route.loop` also ends `run` on the events below, in the order it meets them. It meets them on each pass of its loop ([A cell, in order](#a-cell-in-order)), after a cell as well as before the first.
+
+| `run` ends when | Checked by |
+|---|---|
 | SIGTERM comes before a label or the window close, during the window close, or during the wait for the next run (exit 5) | `route.endTerminated` |
 | a cell that `route.state` finds unlabelled does not label | `labelCell` |
 | no run is left: an operator abort stops the route before the window close (exit 3), or the window close fails | `route.windowClose` |
 | a run whose start passed more than `StartTolerance` ago has a `missed` record that does not write | `route.writeNew` |
 | an operator abort comes during the wait for the next run, and `run` writes an abort marker (exit 3); the wait ends on any other error (exit 1) | `abortHold.write`, `waitUntil` |
 
-`pages` reads the ceiling-check records too, and [its table](#the-per-step-tables-and-the-index) lists its refusals.
-
-**Shapes.** `pilot.NewShape` builds each shape's text for the check and the load. Shape S (`pilot.GenerateShapeS`): user text of the prefix `cs-<seed>-<index>`, where `<seed>` is the attempt seed and `<index>` the request's six-digit index, then a space and a synthetic ticket cut at the byte cap. Shape R (`pilot.GenerateShapeR`): the same prefix and one frozen instruction.
+Like `run`, `pages` reads the ceiling-check records, and [its table](#pages) lists its refusals.
 
 ### A cell, in order
 
-`run` repeats the loop below until no scheduled run of the route is left, then writes the route's window-close record. The first list is the loop and the second is one cell (`runCell`); the table after them gives the outcome each cell ends with.
+`run` repeats the loop below until no scheduled run of the route is left, then writes the route's window-close record. The first list is the loop and the second is one cell (`runCell`); [Cell outcomes, holds and the window close](#cell-outcomes-holds-and-the-window-close) gives the outcome each cell ends with.
 
 `route.loop` (`cmd/percentes-release/route.go`) runs once the start checks pass:
 
@@ -753,6 +814,10 @@ With `--record` it refuses, in this order, a record that does not read or decode
 
 The refresh command (`pct-refresh.py`, which a release's freeze commit adds under `deploy/release/`) prints one JSON object, `{"limits": [...]}`, with one entry per `target.limits` entry in its order; the balance command prints `{"amount_usd": "<decimal>"}`, with `<decimal>` the balance in US dollars as a decimal number, or `{"unavailable": "<reason>"}`, with `<reason>` its text. Each command runs for at most 30 s (`statusTimeout`; `clockTimeout` for the clock-sync command).
 
+### Cell outcomes, holds and the window close
+
+Each cell ends with one of the outcomes below; the holds and the window close follow.
+
 | Outcome | Meaning |
 |---|---|
 | `counted` | the ladder reached the top step's drain or the backoff rule; G2 passed over the ladder and at every attempted step, no tripwire, no exhaustion, clock unflagged, canary started, HTTP/1.1 (Hypertext Transfer Protocol 1.1) only, no model mismatch; enters the sampling frame |
@@ -765,7 +830,15 @@ The refresh command (`pct-refresh.py`, which a release's freeze commit adds unde
 
 The labels are `CellCounted` to `CellInterrupted` in `internal/evidence/cell.go`. Every outcome but `counted` takes the re-run: each attempt 1 that did not count is re-run on its attempt 2 date while the route has fewer than two re-runs. The cell's JSON records go through `evidence.ReplaceFile`, so a crash leaves the old file or the new one.
 
-While a stopped cell, an abort marker (`<route>/abort-<UTC time>.json`) or a stop marker (`<route>/stop-<label>-a<attempt>.json`) has no acknowledgement file under `--ack-dir`, every start exits 3 (`route.holds`, `cmd/percentes-release/hold.go`). `<label>` is the cell label, such as weekday-04, and `<attempt>` is 1 or 2. The acknowledgement file is `resume-<route>-<id>` (`route.ackFile`): `<id>` is `<label>-a<attempt>` for a stopped cell, and the marker's name without `.json` for a marker.
+A hold makes every start of `run` exit 3 until its acknowledgement file exists under `--ack-dir` (`route.holds`, `route.ackFile`, `cmd/percentes-release/hold.go`); `run` prints a line naming that file for each hold.
+
+| Hold | Marker under `--out` | Acknowledgement file under `--ack-dir` |
+|---|---|---|
+| a stopped cell with no stop marker | none | `resume-<route>-<label>-a<attempt>` |
+| an operator abort | `<route>/abort-<UTC time>.json` | `resume-<route>-abort-<UTC time>` |
+| a stop marker: a stopped cell whose record did not write | `<route>/stop-<label>-a<attempt>.json` | `resume-<route>-stop-<label>-a<attempt>` |
+
+`<label>` is the cell label, such as weekday-04, and `<attempt>` is 1 or 2. The part of the file name after `resume-<route>-` is the hold's `<id>`: `<label>-a<attempt>` for a stopped cell, and the marker's name without `.json` for a marker.
 
 After the last run, `route.windowClose` runs the refresh command once more, compares the records with the last counted cell (`report.CompareWindowClose`) and writes `<route>/window-close.json`; `route.finish` then exits 0 or 4.
 
@@ -773,7 +846,7 @@ After the last run, `route.windowClose` runs the refresh command once more, comp
 
 A ladder is one cell's load: a warm-up, then five steps at rising fractions of the route's binding rate. The paragraphs below give how the ladder is scheduled and ended, and how its writes and connections are limited.
 
-`loadgen.BuildLadder` places the warm-up at the first step's rate, then per step a measured window and a drain with nothing scheduled. The warm-up and each measured window take their counts from the count rule under [Before the first cell](#before-the-first-cell), and request i of a segment, counted from 0, goes out i/r seconds after the segment starts. `gen.runLadder` takes each step's verdict at its drain's end (`stepEnd`); later steps are recorded as not attempted. A stop leaves every undispatched request unsent.
+`loadgen.BuildLadder` places the warm-up at the first step's rate, then per step a measured window and a drain with nothing scheduled. The warm-up and each measured window take their counts from the count rule under [The ceiling rule](#the-ceiling-rule), and request i of a segment, counted from 0, goes out i/r seconds after the segment starts. `gen.runLadder` takes each step's verdict at its drain's end (`stepEnd`); later steps are recorded as not attempted. A stop leaves every undispatched request unsent.
 
 Each release connection is an `observedConn` (`instrumentWrites`). A write holds a permit of `newWriteWindows` from its first byte to its last and counts in each window, whose width is the window's length plus `writeMarginNs` (50 ms).
 
@@ -824,6 +897,8 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 
 `report.NewIndex` builds one row per route and step, ordered by provider, route and step, with each main line's pooled count divided by the pooled scheduled count; a row of an incomplete or drift-split sampling frame carries no counts. It refuses a string carrying any of `IndexForbidden` (`rank`, `winner`, `best`, `worst`, `interval`, `sort key`, `p99`). Excluded routes, routes that ran no cell and routes with stops and no manifest are listed under their own headings (`Index.Exclude`, `Index.AddUnrun`, `Index.AddStopped`).
 
+#### `pages`
+
 `percentes-release pages` (`buildPages`) runs `evidence.CheckRelease` on every manifest, verifies each window-close record (`WindowClose.Verify`), checks the schedule's SHA-256 on every record (`readRouteCells`) and one ceiling choice per host group (`sameCeiling`), and writes `index.md`, `index.json`, `routes/<route>.txt` and `routes/<route>.json` only when every route reads. `excludedRoute` and `stoppedRoute` build the pages of routes with no manifest; `excludedRoute` and `stoppedChecks` copy each such route's host-group ceiling-check records under `--out/<route>/`.
 
 `pages` gives a route that ran no cell a page read from its ceiling-check records alone (`excludedRoute`). Where those records exclude nothing, the index lists the route as unrun, with the ceiling check's choice as the reason. `pages` takes the release's byte cap (`releaseByteCap`) as the smallest cap among the Shape S records that were not stopped, or among all of them where every one was stopped.
@@ -859,7 +934,7 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | one of those records is not the record `ceiling-check` writes | `releaseByteCap`, `readCheckRecord` |
 | a route with stops and no manifest has a ceiling-check admission of its host group, up to the frozen line, that no given record names | `unnamedChecks` |
 | a scheduled route with no cell has no given record of its host group | `excludedRoute`, `choiceFiles` |
-| for such a route, its host group's records meet a refusal `ceilingChoiceFor` makes in the `run` table. Among them are a byte cap above a spent cap, a host's record that was not stopped at a byte cap neither the release's nor superseded, and a repeat begun inside the quiet interval | `excludedRoute`, `ceilingChoiceFor`, `repeatQuiet` |
+| for such a route, its host group's records meet a refusal `ceilingChoiceFor` makes in [the `run` tables](#what-run-refuses-at-start). Among them are a byte cap above a spent cap, a host's record that was not stopped at a byte cap neither the release's nor superseded, and a repeat begun inside the quiet interval | `excludedRoute`, `ceilingChoiceFor`, `repeatQuiet` |
 | such a route's records exclude nothing, and the ledger admits a cell of the route after the frozen line | `excludedRoute` |
 | among the records the manifests carry and the `--check-record` files, a ceiling-check admission of a scheduled route up to the frozen line has no record, two records name one line, or a record names a line that admits no check of its route | `allChecks`, `checkAdmitted` |
 | no route has a page; two `--config` files name one route; a route's verdict and counted cells give no step tables (`report.NewStepTables`); an index field is empty, carries a table delimiter or a line break, or holds a string of `IndexForbidden` | `report.NewIndex`, `Index.Exclude`, `Index.AddUnrun`, `Index.AddStopped` |
@@ -868,7 +943,11 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | a cell outside the sampling frame, or the account group's history, does not fit the route's step tables | `StepTables.AddOutside`, `StepTables.Attribute` |
 | a page or a record copy does not write | `pagesCmd`, `replaceFile` |
 
+#### `pack`
+
 `percentes-release pack` writes a tar archive of a route's page files under `pages/`, its cell manifests under `out/` and, where the route has no cell manifest, the copies of ceiling-check records that `pages` made for it, with `inventory.json` naming each by SHA-256 (`evidence.BuildPack`). Entries have fixed mode, owner and time, so a rebuild from the same cells is identical. `pack` takes the `--ledger` and `--check-record` files `pages` was given and builds the route's pages from them at its `--cell-files` address. It refuses the addresses `pages` refuses, and a route with a cell manifest and no window-close record.
+
+#### `publish-check` and the publication record
 
 Before a release publishes, each route's provider is sent a notice with the route's per-step tables and evidence pack, and has at least four working days to answer (SPEC-HOSTED §9). The publication record is the file that holds each notice and each response, with any written consent to publish a response verbatim.
 
