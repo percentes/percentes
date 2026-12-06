@@ -34,15 +34,17 @@ Percentes drives open-loop load (each request sent at its scheduled time whether
   - [The rehearsal](#the-rehearsal)
   - [One release request, end to end](#one-release-request-end-to-end)
 - [Tracing a published number back to raw records](#tracing-a-published-number-back-to-raw-records)
+  - [A release figure](#a-release-figure)
+  - [A field of a self-hosted report](#a-field-of-a-self-hosted-report)
 - [Changing things safely](#changing-things-safely)
   - [Running the test stages](#running-the-test-stages)
 - [Glossary](#glossary)
 
 ## Binaries
 
-Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the open-source inference server whose version §6 pins, and the Status table at the head of SPEC.md records which Phase 1 runs are done. Under SPEC-HOSTED, a route is one provider, model identifier, endpoint, account tier and request shape, and a cell is one run of the route's ladder, the stepped series of request rates of SPEC-HOSTED §3.
+The repository has seven commands, one per directory under `cmd/`. For each, the table gives what it does and its exit codes, and the `internal/` packages it imports directly as `go list` reports them, leaving out `internal/config`, which every command but `cmd/naivesweep` imports.
 
-Packages are each binary's `internal/` imports from `go list`, less `internal/config`.
+Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the open-source inference server whose version §6 pins, and the Status table at the head of SPEC.md records which Phase 1 runs are done. Under SPEC-HOSTED, a route is one provider, model identifier, endpoint, account tier and request shape, and a cell is one run of the route's ladder, the stepped series of request rates of SPEC-HOSTED §3.
 
 | Binary | What it does | Packages it drives | Exit codes |
 |---|---|---|---|
@@ -55,6 +57,8 @@ Packages are each binary's `internal/` imports from `go list`, less `internal/co
 | `cmd/naivesweep` | A closed-loop sweep (each of a fixed number of workers sends its next request once its last one has answered) of an OpenAI-compatible endpoint, configured by `SWEEP_ENDPOINT`, `SWEEP_API_KEY` and `SWEEP_MODEL`; outside the instrument, with no client-validity gate and no ledger admission | `sse`, `redact` | 0 every request has a verdict; 1 configuration missing or invalid |
 
 ## Package map
+
+Each package under `internal/` has one row, giving its responsibility and its key files with their main types and entry points; the § column names the sections it implements. The diagram after the table groups the packages by role, and the table after the diagram describes `configs/`, the directories under `deploy/` and `docs/diagrams/`.
 
 | Package | Responsibility | Key files, types and entry points | § |
 |---|---|---|---|
@@ -140,6 +144,8 @@ The fire anchor is whichever comes first of T_inject and the recorded fire (`col
 
 ## One request, from schedule to outcome
 
+A request passes through `internal/loadgen` from its scheduled time to its §3 outcome; outside a release, `internal/collect` assigns it to a report window. The steps below follow it in that order, and the table after them gives the six error classes an errored request can carry.
+
 1. **Schedule.** `loadgen.BuildSchedule` (self-hosted) or `loadgen.BuildLadder` (release) fixes every intended dispatch time t_i before the run (`internal/loadgen/schedule.go`).
 2. **Pacer.** One goroutine (a Go lightweight thread) sleeps until t_i − 10 ms (`spawnLeadNs`), spawns request i's worker and moves to request i + 1 (`internal/loadgen/loadgen.go`).
 3. **Worker.** The worker sleeps on its own timer (`gen.sleep`) until t_i − 1.5 ms (`spinNs`), spins on the clock to t_i and calls `gen.execute`. A worker spawned late skips the timer; one spawned after t_i dispatches at once, and its lateness is send skew.
@@ -196,6 +202,8 @@ A request with no terminal event by its timeout is censored (`context.DeadlineEx
 
 ## Gates
 
+Each row is one check on a configuration, a run, a release step or a request, with the code that computes it and what a failure does. The last five rows apply only under the release profile.
+
 | Gate | Checks | Computed in | On failure | § |
 |---|---|---|---|---|
 | Configuration pins | each SPEC number as an equality or bound | `internal/config/validate.go`, `Config.Validate` | the file does not load | §6; SPEC-HOSTED §3 |
@@ -218,6 +226,8 @@ A request with no terminal event by its timeout is censored (`context.DeadlineEx
 
 `validity.Evaluate` evaluates only G2 and Hosted-G6 for a hosted target and reports the rest not applicable.
 
+G2 fails where host CPU goes unmeasured, and whether a binary measures it depends on how it was built:
+
 | Build | Binaries | Host CPU |
 |---|---|---|
 | `make bins` | `percentes`, `percentes-campaign`, `mockserver`, `percentes-calibrate`, with `CGO_ENABLED=0` | unmeasured on macOS: a run of `percentes`, `percentes-campaign` or `percentes-calibrate` there fails G2 |
@@ -229,6 +239,8 @@ A request with no terminal event by its timeout is censored (`context.DeadlineEx
 Before each timing-coupled acceptance test, `hostqual.Qualified` measures timer wake lateness and GC pauses (`hostqual.Measure`) and checks them against `hostqual.Allocation`. A test skips on a host that fails. After a failed timing assertion the host is measured again: a host that lost qualification skips the criterion, and one that kept it fails. `make test-ac` fails on any skip unless `PERCENTES_AC_ALLOW_SKIPS=1`.
 
 ## Server-side sampling and the receive path
+
+During a self-hosted run, `internal/serverstats` samples each replica's Prometheus endpoint and reduces the samples per report window into `server_side`. The receive-path checks (`internal/collect/receivepath.go`, `internal/loadgen/canary.go`) compare what the client measured with a second source; four `target` settings configure the sampling and the comparison with the server:
 
 | Setting | Use | Code |
 |---|---|---|
@@ -346,7 +358,9 @@ The pilot's caps are `PilotCaps`: `PilotRouteRequestCap` (1,024), `PilotTotalReq
 
 ### The pilot
 
-`cmd/percentes-pilot` runs the pilot profile, whose constants are in `internal/config/config.go` and enforced in `internal/config/pilot.go`: two targets (`PinnedPilotTargets`), one request every 10 s (`PinnedPilotRateRPS`), a 60 s warm-up, a 1,200 s window, a 4,096-token ceiling and the 30 s timeout. `make percentes-pilot` builds the command as `bin/percentes-pilot`, and `go doc ./cmd/percentes-pilot` lists its subcommands and exit codes.
+A pilot compares two endpoints on one task over six paired sessions on distinct dates, scoring each answer against a frozen label, for a private report to the person who named the two endpoints. In a session each endpoint receives one window, its warm-up and measured requests. Hosted amendment 2 (HA2), drafted in [SPEC-HOSTED-AMENDMENT-DRAFT.md](../SPEC-HOSTED-AMENDMENT-DRAFT.md) and not adopted, defines the pilot.
+
+`cmd/percentes-pilot` runs the pilot profile, whose constants are in `internal/config/config.go` and enforced in `internal/config/pilot.go`: two targets (`PinnedPilotTargets`), one request every 10 s (`PinnedPilotRateRPS`), a 60 s warm-up, a 1,200 s measured window, a 4,096-token ceiling and the 30 s timeout. `make percentes-pilot` builds the command as `bin/percentes-pilot`, and `go doc ./cmd/percentes-pilot` lists its subcommands and exit codes.
 
 | Part | Code |
 |---|---|
@@ -384,13 +398,15 @@ Both commands compare the manifest's configuration hash with that of `Config.Pub
 
 `cmd/percentes-release` runs one route as one process (SPEC-HOSTED §1 to §9). A release's routes run concurrently on one client host at their own offsets, under one `--out` directory.
 
+The table's rows down to `publish-check` follow the order a release uses them: those before `run` come before the collection window ([Before the first cell](#before-the-first-cell)), and those from `dispatch` to `publish-check` after it. `rehearse` runs before the freeze, and `check-cpu` needs no release.
+
 | Subcommand | What it does | Code | Exit codes |
 |---|---|---|---|
 | `key create`, `key sum` | write the release key; print each file's HMAC-SHA256 under it | `key.go`, `keyCmd` | 0; 1 |
 | `ledger create`, `ledger price` | start the admission ledger with the routes' caps; record a route's prices for its cells and ceiling check | `ledger.go`, `ledgerCmd` | 0; 1 |
 | `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--record FILE` installs a record printed on standard error | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and `run` accepts the reported model, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it carries a model fault. 1 the command refused to start ([its table](#before-the-first-cell)), a record could not be written, or the ledger did not settle the admission |
-| `schedule` | write the committed schedule of the given routes | `schedule.go`, `scheduleCmd` | 0; 1 |
 | `public-config` | write a route's configuration as published | `public.go`, `publicConfigCmd` | 0; 1 |
+| `schedule` | write the committed schedule of the given routes | `schedule.go`, `scheduleCmd` | 0; 1 |
 | `run` | run one route's cells over the committed window | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start, or an execution error after it |
 | `dispatch` | sum every cell's dispatch series under `--out` | `dispatch.go`, `dispatchCmd` | 0; 1 |
 | `pages` | write the index page and each route's page; with `--cell-files`, each route page names each cell's archive | `pages.go`, `pagesCmd` | 0; 1 |
@@ -486,7 +502,14 @@ Once the file is written, `schedule` prints for each excluded route a line start
 
 ### Before the first cell
 
-Order: `key create`; `ledger create`; `ledger price` per route; `ceiling-check` per route at each ceiling checked; `public-config` per route; `schedule`.
+Six commands prepare a release before `run` starts a route's first cell. They run in this order:
+
+1. `key create` writes the release key.
+2. `ledger create` starts the admission ledger with the liability caps of each route and of the release.
+3. `ledger price`, per route, records the route's prices.
+4. `ceiling-check`, per route at each ceiling checked, sends the route's ten-request ceiling check and writes its record.
+5. `public-config`, per route, writes the route's configuration as published.
+6. `schedule` writes the schedule file, which freezes each route's configuration and binding rate, and the ledger's position.
 
 The refusal tables below are those of `ceiling-check` and of `run`; `schedule`'s are in [its table](#the-schedule).
 
@@ -645,6 +668,8 @@ With `--record` it refuses, in this order, a record that does not read or decode
 
 ### A cell, in order
 
+`run` repeats the loop below until no scheduled run of the route is left, then writes the route's window-close record. The first list is the loop and the second is one cell (`runCell`); the table after them gives the outcome each cell ends with.
+
 `route.loop` (`cmd/percentes-release/route.go`) runs once the start checks pass:
 
 1. Take the route's lock on the ledger (`Ledger.LockRoute`).
@@ -696,6 +721,8 @@ After the last run, `route.windowClose` runs the refresh command once more, comp
 
 ### The ladder
 
+A ladder is one cell's load: a warm-up, then five steps at rising fractions of the route's binding rate. The paragraphs below give how the ladder is scheduled and ended, and how its writes and connections are limited.
+
 `loadgen.BuildLadder` places the warm-up at the first step's rate, then per step a measured window and a drain with nothing scheduled. The warm-up and each measured window take their counts from the count rule under [Before the first cell](#before-the-first-cell), and request i of a segment, counted from 0, goes out i/r seconds after the segment starts. `gen.runLadder` takes each step's verdict at its drain's end (`stepEnd`); later steps are recorded as not attempted. A stop leaves every undispatched request unsent.
 
 Each release connection is an `observedConn` (`instrumentWrites`). A write holds a permit of `newWriteWindows` from its first byte to its last and counts in each window, whose width is the window's length plus `writeMarginNs` (50 ms).
@@ -719,6 +746,8 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 `percentes-release dispatch` sums every `dispatch.json` into `dispatch-aggregate.json`.
 
 ### The per-step tables and the index
+
+`pages` writes a release's published pages: a page per route, which holds the route's per-step tables where it ran cells, and an index with one row per route and step. This part gives what each holds and what `pages` refuses, then the `pack` and `publish-check` commands that build the pages again.
 
 `report.NewStepTables` builds a route page from the ceiling-rule verdict and the cell records (`internal/report/steps.go`); `publish-check` builds each page again from the same records, at its own `--cell-files` address, and refuses a page under `--pages` with other bytes, naming the page.
 
@@ -790,6 +819,8 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | a page or a record copy does not write | `pagesCmd`, `replaceFile` |
 
 `percentes-release pack` writes a tar archive of a route's page files under `pages/`, its cell manifests under `out/` and, where the route has no cell manifest, the copies of ceiling-check records that `pages` made for it, with `inventory.json` naming each by SHA-256 (`evidence.BuildPack`). Entries have fixed mode, owner and time, so a rebuild from the same cells is identical. `pack` takes the `--ledger` and `--check-record` files `pages` was given and builds the route's pages from them at its `--cell-files` address. It refuses the addresses `pages` refuses, and a route with a cell manifest and no window-close record.
+
+Before a release publishes, each route's provider is sent a notice with the route's per-step tables and evidence pack, and has at least four working days to answer (SPEC-HOSTED §9). The publication record is the file that holds each notice and each response, with any written consent to publish a response verbatim.
 
 `percentes-release publish-check` (`publishCheckCmd`) rebuilds the pages and packs and checks the publication record (SPEC-HOSTED §9, publication steps) with `Publication.Check` (`internal/evidence/publication.go`). Each route's entry in the record's `routes` holds its notice (`evidence.Notice`): the date sent, the recipient, the provider's account identifier, the evidence pack sent and the date the notice's window closes. An AWS (Amazon Web Services) route's entry also records the replication pack sent (`replication_pack`).
 
@@ -864,6 +895,8 @@ The manifest names the source diff of a modified build by hash in `source.diff`,
 `TestReleaseLadderFiveMockRoutes` (`cmd/percentes-release/e2e_test.go`) runs five Shape S routes in one process against in-process shaped mocks over plain HTTP, one per form of `e2eForms`, with the ladder scaled to seconds and the host gates widened (`hostGatesWide`). It checks outcomes, records, settlement, manifests, the aggregate dispatch series, and per-step G2 and G6. Where the in-process client-validity gate is the only failure, it checks the attempted steps and skips, naming the gate parts that failed.
 
 ### The rehearsal
+
+The rehearsal is the acceptance run of SPEC-HOSTED §9, made on the client host before the freeze; its summary, `rehearsal.json`, is committed at the freeze.
 
 `percentes-release rehearse` serves shaped mocks on `127.0.0.1` over TLS under one `mock.SelfSignedCert`, the only root the client trusts (`Hooks.RootCAs`). The routes come from `rehearsalRoutes` and the forms from `rehearsalForms`; `--anthropic-rpm` sets the `anthropic` route's requests-per-minute (RPM) limit from `rehearsalRPMs`.
 
@@ -951,6 +984,10 @@ The same path in the code:
 
 ## Tracing a published number back to raw records
 
+### A release figure
+
+Each [main line](#the-per-step-tables-and-the-index) on a route page or in the index is a count of requests over the requests scheduled. Steps 4 and 7 read the retained frame store and are the operator's; the other steps read published files, except the replay in step 3 on a route with a confidential limit.
+
 1. Find the line on `routes/<route>.txt` or in `routes/<route>.json`, or the row in `index.json`; each names its route, step and line.
 2. Read the cells that contributed: the route's `<route>/<label>-a<attempt>/manifest.json` files whose `release` record has the outcome `counted`. The route's evidence pack holds these manifests under `out/` and its page files under `pages/`. The pack holds no `attempts.jsonl`, report pair or configuration, so steps 3 to 5 read the cell's archive, `<route>-<cell>.tar.gz`, which holds the files the cell's directory under `--out` holds, and the route's configuration. A reader checks an evidence pack by comparing the `sha256sum` of each file its `inventory.json` lists, which is every file but the inventory, with the hash recorded there.
 3. Re-render one cell's report pair with `percentes --replay DIR --config FILE --out OUT`; it exits 1 unless the pair matches the manifest byte for byte. `make bins` builds the command as `bin/percentes`, and [Replay and the completeness check](#replay-and-the-completeness-check) defines DIR, FILE and OUT. Where the route has a confidential limit, the configuration as published does not load, and only the retained `config.yaml` beside the cell's frames replays the cell.
@@ -964,7 +1001,10 @@ The same path in the code:
    The line's count over the step's records is the cell's figure.
 6. A route page has pooled figures only where the sampling frame holds twelve counted cells. For a pooled figure, take the counted cells that attempted the step with requests scheduled, over the whole frame or over one part where a drift split divides it (`pool`, `drift`), and keep each cell's line count and scheduled count as a pair. The sums of the pairs give the pooled count over the pooled scheduled count. The pooled interval needs each pair: the design effect in the formula of SPEC-HOSTED §8 comes from the spread of the cells' counts (`designEffect`).
 7. For a record's timings, read its frames in the frame store (`frames.jsonl` under `--frames`, named in the manifest's `frames`), each read with its time from the run epoch; the frame store is retained, so this step is the operator's.
-8. For a self-hosted run, find the field in the tables below; each row names the function that computes the field. A `*` in a field path stands for any key or index.
+
+### A field of a self-hosted report
+
+Each table below covers one output file of `cmd/percentes`, `cmd/percentes-campaign` or `cmd/percentes-calibrate`, and each row names the function that computes the field. A `*` in a field path stands for any key or index.
 
 `report.json` (one run; `report.Report` embeds `run.Artifacts`):
 
