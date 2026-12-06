@@ -34,21 +34,50 @@ percentile, and no figure across pairs other than the mean and range of
 the six per-pair differences. A tied or inconsistent table is an
 admissible result.
 
-**Terms.** The measured cases are 120 frozen task inputs with a frozen
-label each. The development cases are 24 further inputs, disjoint from the
-measured cases, used to build and check the prompt, the rubric and the
-scorer before freezing; they are never sent to either endpoint in a
-session. The scoring cutoff is 10 s from intended dispatch, inclusive; it
-is a scoring threshold and leaves the SPEC.md §3 deadline unchanged. That
-deadline is the client timeout, pinned at 30 s from actual dispatch
-(`client.http_timeout_s` in the `pilot` profile). The 90 s hard timeout
-that SPEC-HOSTED.md §3 pins for a release does not apply to a pilot. The
-pre-run probe is §5's.
+**Terms.**
 
-**Roles, recorded in the manifest.** Who chose the task, who supplied the
-cases and labels, who wrote the rubric, and the interest of the person who
-named the two endpoints. The task, the cases, the labels, the rubric and
-the scorer are frozen by hash before either endpoint is called.
+| Term | Meaning in this draft |
+|---|---|
+| Endpoint | one provider, one model identifier and one account tier |
+| Session | both endpoints measured once, one after the other, on one date |
+| Window | one endpoint's warm-up and measured requests within a session |
+| Pair | the two windows of one session |
+| Measured cases | 120 frozen task inputs with a frozen label each |
+| Development cases | 24 further inputs, disjoint from the measured cases, used to build and check the prompt, the rubric and the scorer before freezing; they are never sent to either endpoint in a session |
+| Scoring cutoff | 10 s from intended dispatch, inclusive |
+| Pre-run probe | §5's probe, which gates the start: one request to an endpoint from the client host |
+| Transport classes | the outcome states and error classes of §5 |
+| G2 | §7's client-validity gate: the client machine was not the bottleneck |
+| Hosted-G6 | SPEC.md §6's completion gate, reported only: the fraction of scheduled requests completed within the 30 s client timeout, against 0.99 |
+
+The scoring cutoff is a scoring threshold and leaves the SPEC.md §3
+deadline unchanged. That deadline is the client timeout, pinned at 30 s
+from actual dispatch (`client.http_timeout_s` in the `pilot` profile).
+The 90 s hard timeout that SPEC-HOSTED.md §3 pins for a release does not
+apply to a pilot.
+
+**Roles.** The manifest records who chose the task, who supplied the
+cases and labels, who wrote the rubric, and the interest of the person
+who named the two endpoints. The task, the cases, the labels, the rubric
+and the scorer are frozen by hash before either endpoint is called.
+
+**Settings.** The last column names where this draft states each value.
+
+| Setting | Pilot value | Stated in |
+|---|---|---|
+| Sessions | six, on distinct dates: three weekdays and three weekend days, each at 20:00 UTC | §4 |
+| Endpoint order | consecutive within a session, the second starting within five minutes of the first draining; which runs first is drawn before collection, three sessions each way | §4 |
+| Arrivals | deterministic and open loop, one request every 10 s | §3 |
+| Warm-up | six requests over one minute, each carrying the first measured case of the session's permutation, discarded | §3 |
+| Measured requests | 120 over 20 minutes per endpoint per session | §3 |
+| Input | the task prompt for one measured case, without a unique prefix | §3 |
+| Output ceiling | 4,096 tokens | §3 |
+| Input ceiling | the largest prompt token count the provider reports for the 120 measured cases | §3 |
+| Admission | demand per minute at the two ceilings, and totals against any daily or spend window, at most half of every limit the provider publishes for the tier | §3 |
+| Tripwires | a request beyond the scheduled count plus warm-up; a fifth concurrent in-flight request | §3 |
+| Scoring cutoff | 10 s from intended dispatch, inclusive | Terms |
+| Client timeout | 30 s from actual dispatch | Terms |
+| Replacement | at most one per pilot, for a session whose window was client-invalid, on the reserve date of its day type | §4 |
 
 ## What a pilot would change, section by section
 
@@ -69,32 +98,41 @@ that endpoint. Provider-native schema enforcement is either applied to
 both or its absence on one is recorded as part of what is compared.
 Reasoning settings are pinned where a provider exposes them.
 
-**§3 load and admission.** Deterministic open-loop arrivals, one request
+**§3 load and admission.**
+
+**Arrivals.** The arrivals are deterministic and open loop, one request
 every 10 s: six warm-up requests over one minute, each carrying the first
 measured case of the session's permutation, discarded, then 120 measured
-requests over 20 minutes per endpoint per session. A slow
-response never delays a later dispatch. The input is the task prompt for
-one measured case, without a unique prefix: the cases repeat across
-sessions, the report says so, and cache telemetry the provider exposes is
-recorded (missing telemetry is recorded as unknown). Output ceiling 4,096
-tokens. The pilot's input ceiling is the largest prompt token count the
-provider reports, with usage requested, for the 120 measured cases, each
-sent once to each endpoint before the first session and recorded in the
-manifest. Nominal demand is six requests per minute and six times the sum
-of the input ceiling and 4,096 completion tokens per minute; at a
+requests over 20 minutes per endpoint per session. A slow response never
+delays a later dispatch.
+
+**Input.** The input is the task prompt for one measured case, without a
+unique prefix: the cases repeat across sessions, the report says so, and
+cache telemetry the provider exposes is recorded (missing telemetry is
+recorded as unknown).
+
+**Ceilings.** The output ceiling is 4,096 tokens. The pilot's input
+ceiling is the largest prompt token count the provider reports, with
+usage requested, for the 120 measured cases, each sent once to each
+endpoint before the first session and recorded in the manifest.
+
+**Admission.** Nominal demand is six requests per minute and six times
+the sum of the input ceiling and 4,096 completion tokens per minute; at a
 2,000-token input ceiling, for example, it is 36,576 tokens per minute. A
 session runs only where its nominal demand, and its totals against any
 daily or spend window at the recorded prices, are at most half of every
 limit the provider publishes for the tier, recorded with URL and retrieval
 date; the provider's own quota windows and token reservation rules are
 applied as published, and a limit the provider does not publish is
-recorded as absent and imposes no test. Two local tripwires record, and never block or delay, a
+recorded as absent and imposes no test.
+
+**Tripwires.** Two local tripwires record, and never block or delay, a
 dispatch: a request beyond the scheduled count plus warm-up, and a fifth
 concurrent in-flight request. Either one makes the window client-invalid.
 
-**§4 frame.** Six sessions on distinct dates, three weekdays and three
-weekend days, one slot at 20:00 UTC, dates and the per-session case
-permutation frozen before collection. Within a
+**§4 frame.** A pilot has six sessions on distinct dates, three weekdays
+and three weekend days, each in one slot at 20:00 UTC. The dates and the
+per-session case permutation are frozen before collection. Within a
 session the two endpoints run consecutively, the second starting within
 five minutes of the first draining; which runs first is drawn and frozen
 before collection, three sessions each way. One reserve date of each
@@ -137,17 +175,17 @@ Hosted-G6 is reported per window. The headline is correct, complete
 answers by the scoring cutoff over all scheduled measured requests,
 numerator and denominator shown.
 
-**§8 reporting.** Per pair: the headline for each endpoint and the
-difference; task correctness by the 30 s deadline; schema failures,
-refusals and length limits; the status and error classes; time to first
-visible content and completed-answer latency as distributions labelled
-client-observed and conditional on their cohort, with excluded outcomes
-beside them; billed usage where the response carries it; chunk counts
-labelled as chunks. Across pairs: the mean and range of the six
-differences. With the table: the class counts of the frozen labels and, per
-endpoint per pair, the matrix of the scored answer label against the
-frozen label over that pair's measured requests, so a majority-class
-answer is visible.
+**§8 reporting.** The report shows, per pair: the headline for each
+endpoint and the difference; task correctness by the 30 s deadline;
+schema failures, refusals and length limits; the status and error
+classes; time to first visible content and completed-answer latency as
+distributions labelled client-observed and conditional on their cohort,
+with excluded outcomes beside them; billed usage where the response
+carries it; chunk counts labelled as chunks. Across pairs it shows the
+mean and range of the six differences. With the table it shows the class
+counts of the frozen labels and, per endpoint per pair, the matrix of the
+scored answer label against the frozen label over that pair's measured
+requests, so a majority-class answer is visible.
 
 **§9 artifacts.** As §9, plus a manifest carrying the hashes and roles
 above, the permutations and orders, the pre-run probe results, and the
