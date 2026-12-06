@@ -68,7 +68,7 @@ A release cell adds four more records:
   Shape S, each other route's record given to `run` that spent a byte
   cap;
 - its dispatch series: dispatches per UTC second, in which a write
-  the write limit refused counts as a dispatch with no byte sent.
+  the client refused counts as a dispatch with no byte sent.
 
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model
@@ -97,30 +97,22 @@ of two markings:
 | `public` | a public documentation page gives the value | the value, in full |
 | `confidential` | only the account console shows the value, under terms that keep it confidential | the limit's dimension, its source and the keyed hash of its retained copy, as [Routes with a confidential limit](#routes-with-a-confidential-limit) describes |
 
-The routes of a release run as separate processes on one client host,
-each at its own offset inside the slot: 0, 40, 80 minutes and so on, one
-per route, with the routes of one account group (the routes recorded
-against one provider account or deployment) at least 80 minutes apart
-both ways round the 240-minute slot.
+[SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned),
+[§4](../SPEC-HOSTED.md#4-temporal-sampling-frame),
+[§5](../SPEC-HOSTED.md#5-outcome-model-and-the-treatment-of-429) and
+[§9](../SPEC-HOSTED.md#9-required-artifacts-and-the-publication-rule)
+give these settings in full:
 
 | Setting | Value |
 |---|---|
-| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, paced arrivals (requests at equal intervals), 240 s each, with a 90 s drain after every step in which nothing is sent, after a 60 s warm-up; a segment of T seconds at rate r sends floor(r·T) requests, r × T rounded down |
-| Cell | one run of the ladder: 28 minutes 30 seconds where all five steps run; a cell that starts more than 15 minutes after its slot plus the route's offset, or whose ladder would start more than 15 minutes after that time, is missed |
-| Frame | twelve cells per route: six UTC start slots (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00), each run once on a weekday and once on a weekend day, inside a committed window of at most 14 days; a cell's first attempt is never on the last date of its day type in the window |
+| Binding rate | the highest rate, rounded down to 0.001 requests per second, at which the route's worst-case demand stays within every limit recorded for the account other than a confidential one, and within the route's liability cap (the most the route may commit to spend); the limit or cap that sets it is the route's binding limit |
+| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, 240 s each, requests at equal intervals, every step followed by 90 s with nothing sent |
+| Cell | a 60 s warm-up, then one run of the ladder, together 28 minutes 30 seconds where all five steps run |
+| Frame | twelve cells per route: six UTC start slots (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00), each run once on a weekday and once on a weekend day, inside a committed window of at most 14 days |
 | Deadline and hard timeout | 30 s from intended dispatch splits completions into in time and late; 90 s from actual dispatch censors a request with no terminal event |
-| Writes | a request more than 50 ms past its intended send time is not sent and counts as unsent, failing G2 (the check that the client machine was not the bottleneck) at its step; in each evaluation window of W seconds of the route's limits, at most the lesser of the top step's rate times (W + 0.1) seconds, rounded up, and the requests the limits admit in W, at their recorded values and as read at the cell's start, are written, and for a limit marked `output_at_generation`, in each window of W + 90 seconds, at most the lesser of the top step's rate times (W + 90.1) seconds, rounded up, and that limit's allowance for W; the test is made as each request's first byte goes to the socket, a request counts in a window until the window's length plus 50 ms after its last byte, and a request the windows do not admit waits up to 50 ms from that first attempt; a request still not admitted is refused: it is not written, its record carries `write_denied`, the ledger does not settle it as sent, and it fails G2 at its step. A warm-up request left unsent or refused fails G2 at the first step. A request's write time is when the socket accepted its last byte |
-| Request shape | Shape S: one frozen body per route with a synthetic support ticket per request, under a 1,200-token input bound and a 512- or 1,024-token output ceiling; Shape R, a probe of request-count limits: a frozen one-line instruction per request, under a 128-token input bound and a 16-token output ceiling, with a 256-token fallback where the route declares one |
-| Binding rate | the highest rate, rounded down to 0.001 requests per second, at which nominal demand is at most every recorded rate, token, concurrency and spend-window limit in each evaluation window the provider documents, a limit marked `output_at_generation` (one the provider may count a request against until the request ends) over the window plus 0.1 s plus the 90 s hard timeout, on the assumption that the provider stops counting a request when the client gives up on it, and every daily limit over each of the provider's reset days (the period between two of its daily-quota resets), as a reservation of every attempt that can touch the day; the account's monthly cap and the route's liability cap must cover twelve cells, two re-runs and 100 probe requests, the auto-reload threshold the costliest cell, and the routes of one account group carry liability caps whose sum is at most the group's recorded spend limit; the limit or cap that sets it is the route's binding limit; a confidential limit never sets it, and a route whose confidential limit fails at the binding rate is excluded |
-| Before each cell | the route's refresh command rewrites the limits and model documentation records with the lines it reads from the provider's pages for the route's tier and model (SPEC-HOSTED §2) and prints the limit values it read, each page's whole text staying beside the records, and its balance command reads the account's balance; a cell is blocked before any request where the clock-sync command gives no offset reading, its records were not rewritten, its balance is below the cell's reservation, the balance command fails or prints anything other than the one JSON object SPEC-HOSTED §3 defines, or the balance is unavailable and the route records no `balance_unavailable` ruling, and a route whose limits as read, at its newest recorded price, no longer admit one of its step rates, under the [ceiling rule](#routes-with-a-confidential-limit), stops; a limit the command could not read keeps its recorded value |
-| After the last cell | the refresh command runs once more; its record is the route's window-close record, compared with the last counted cell and printed on the route's page |
-| Model identifier | each response's reported model is compared with the expected one (the requested identifier, or the one `target.reported_model` records from the model documentation); a cell with any other is labelled `model_mismatch`, kept out of the frame and re-run, and the route's page lists it with the expected identifier, every identifier reported and how many requests reported another |
+| Request shape | Shape S: a synthetic support ticket under a 1,200-token input bound and a 512- or 1,024-token output ceiling; Shape R: a one-line instruction under a 128-token input bound and a 16-token output ceiling, with a 256-token fallback where the route declares one |
 | Retries | none; `Retry-After` is never honoured, and a release configuration must record it under `target.response_headers` |
 | Retention | the frame store keeps the model's answers, unpublished, for 12 months, and only where the route's recorded terms permit it (`target.retention`); otherwise it counts their bytes and keeps none |
-
-Every finished cell writes a labelled manifest and report pair, except
-a stopped cell whose evidence is not all written, which keeps its run
-record; a cell that does not count is kept as a record outside the route's frame.
 
 The freeze is the commit, made before the collection window opens, that
 fixes the schedule; it comes after the ceiling checks and includes their
@@ -131,7 +123,7 @@ records.
 | `key create`, `key sum` | before the window, before `ledger create` | writes the release key to a new file only its owner can read; prints each named file's keyed hash |
 | `ledger create` | before the window | starts the admission ledger the routes share, with the liability caps of each route and of the release |
 | `ledger price` | before the window | records a route's list prices at the token bounds of its cells and of its ceiling check |
-| `ceiling-check` | before the window, the checks of one account group one at a time | sends a route's ten-request ceiling check and writes its record |
+| `ceiling-check` | before the window, one at a time within an account group (the routes recorded against one provider account or deployment) | sends a route's ten-request ceiling check and writes its record |
 | `public-config` | before the freeze, after the ceiling checks | writes a route's configuration as published, each confidential limit's value replaced by `"[retained]"` |
 | `schedule` | before the window, after the ceiling checks | writes the committed schedule of every route from one master seed and the window's dates, and freezes each route's configuration, binding rate and binding limit |
 | `run` | from the first scheduled slot, one process per route | runs the route's cells over the window and writes each cell's evidence, manifest and report pair |
@@ -157,7 +149,8 @@ go doc ./cmd/percentes-release
 
 A confidential limit's value is absent from the configuration as
 published, the verdict of the ceiling rule (the tests of the route's
-rates against its recorded limits, in the Binding rate row above), the
+rates against its recorded limits and liability cap,
+[SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned)), the
 refresh records and the ceiling-check snapshots. The configuration and
 the verdict name such a limit by its dimension, its source and the keyed hash of its
 retained copy.
