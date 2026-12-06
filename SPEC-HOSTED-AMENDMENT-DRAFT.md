@@ -1,50 +1,60 @@
-# SPEC-HOSTED amendment drafts
+# HA2, a draft amendment to SPEC-HOSTED.md: the descriptive pilot
 
-HA2 is hosted amendment 2. It is drafted and not adopted: a draft is not
-normative until it is adopted with a date in the SPEC-HOSTED.md amendment
-log. Hosted amendment 1 (HA1), the load axis, was adopted on 2026-10-19
-as modified by hosted amendment 3 (HA3); its text is in SPEC-HOSTED.md
-Appendix A, and the rules it set are in the body sections there. Section
-numbers below are SPEC-HOSTED.md's unless prefixed SPEC.md.
+Status: drafted 26 September 2026 and not adopted.
 
-# HA2: the descriptive pilot
+[SPEC-HOSTED.md](SPEC-HOSTED.md) is the protocol for measuring a
+provider's hosted endpoint. Its hosted amendments 1, 3 and 4 (HA1, HA3
+and HA4) are adopted and written into its §1 to §9. This file is hosted
+amendment 2 (HA2). None of its text is a rule until an adoption line with
+a date enters the SPEC-HOSTED.md amendment log (§0).
 
-Drafted 26 September 2026; not adopted. It authorizes one kind of run the
-protocol as written does not: a paired, task-scored, descriptive comparison of two
-endpoints for one named reader, reported privately. It changes nothing for
-a characterization under §1 to §9; a pilot run is labelled as one and
-enters no characterization. You need this text only to read a pilot
-report or the `cmd/percentes-pilot` command that runs one; nothing in a
-release depends on it.
+HA2 would authorize one kind of run the protocol as written does not: two
+endpoints given the same task in six paired sessions, with each answer
+scored against a frozen label and the counts reported privately to the
+person who named the two endpoints. A pilot run is labelled as one. It
+enters no characterization (SPEC-HOSTED.md's word for one route's
+measurement), and HA2 would change nothing for a characterization under
+§1 to §9.
+
+The `pilot` configuration profile and the `cmd/percentes-pilot` command
+that runs a pilot carry this draft's numbers. You need this text only to
+read a pilot report or that command; nothing in a release depends on it.
+
+Section numbers below are SPEC-HOSTED.md's unless prefixed SPEC.md;
+those in "As §6" and "As §9" were written against SPEC-HOSTED.md v0.1
+and are reconciled at adoption.
 
 ## What a pilot is
 
 A pilot is two endpoints (provider, model identifier, account tier each),
 one task, six paired sessions on distinct dates, one client host, and one
-report to the person who named the pair. Its rows describe those sessions.
-It publishes no winner, no grade, no interval claim, no 99th percentile,
-and no figure across pairs other than the mean and range of the six
-per-pair differences. A tied or inconsistent table is an admissible
-result.
+report to the person who named the two endpoints. Its rows describe those
+sessions. It publishes no winner, no grade, no interval claim, no 99th
+percentile, and no figure across pairs other than the mean and range of
+the six per-pair differences. A tied or inconsistent table is an
+admissible result.
 
 **Terms.** The measured cases are 120 frozen task inputs with a frozen
 label each. The development cases are 24 further inputs, disjoint from the
 measured cases, used to build and check the prompt, the rubric and the
 scorer before freezing; they are never sent to either endpoint in a
 session. The scoring cutoff is 10 s from intended dispatch, inclusive; it
-is a scoring threshold and leaves the SPEC.md §3 deadline, the pinned 30 s
-timeout from actual dispatch, unchanged. The pre-run probe is §5's.
+is a scoring threshold and leaves the SPEC.md §3 deadline unchanged. That
+deadline is the client timeout, pinned at 30 s from actual dispatch
+(`client.http_timeout_s` in the `pilot` profile). The 90 s hard timeout
+that SPEC-HOSTED.md §3 pins for a release does not apply to a pilot. The
+pre-run probe is §5's.
 
 **Roles, recorded in the manifest.** Who chose the task, who supplied the
 cases and labels, who wrote the rubric, and the interest of the person who
-named the pair. The task, the cases, the labels, the rubric and the scorer
-are frozen by hash before either endpoint is called.
+named the two endpoints. The task, the cases, the labels, the rubric and
+the scorer are frozen by hash before either endpoint is called.
 
-## Replacements, section by section
+## What a pilot would change, section by section
 
 **§1 target and comparison scope.** For a pilot, the complete request
-path is configured per endpoint and recorded, and the harness appends
-nothing; the §1 sentence on path shape does not apply. A two-endpoint
+URL is configured per endpoint and recorded, and the harness appends
+nothing. A two-endpoint
 descriptive table is permitted: per pair, each endpoint's counts side by
 side and their difference; across pairs, the mean and range of the six
 differences. The SPEC.md §3 bar on comparison tables without interval
@@ -109,8 +119,8 @@ or a failed G2 gate. An instrument-incompatible response blocks the
 affected task comparison until the client understands the contract; the
 attempt is retained as unscorable and is never a provider row.
 
-**§6 pins.** As §6, except the output ceiling, the fixed input length and
-the unique per-request prefixes, which §3 above replaces; plus the
+**§6 pins.** As §6, except the output ceiling, the input bound and the
+unique per-request prefixes, which §3 above replaces; plus the
 measured and development cases and their labels by hash, the warm-up
 request body, the rubric, the scorer, the scoring cutoff, the case
 permutation per session, the endpoint order per session, the generation
@@ -141,11 +151,12 @@ answer is visible.
 
 **§9 artifacts.** As §9, plus a manifest carrying the hashes and roles
 above, the permutations and orders, the pre-run probe results, and the
-account quotas as read; one JSON Lines (JavaScript Object Notation, one
-object per line) record per attempt with timed raw frames retained; the scorer's output per attempt; and a replay that
-reproduces every reported count from the artifacts. The report goes to the
-person who named the pair and is published only with that person's
-agreement, with nothing about their organization in it.
+account quotas as read; one JSON Lines record (one JSON object per line)
+per attempt with timed raw frames retained; the scorer's output per
+attempt; and a replay that reproduces every reported count from the
+artifacts. The report goes to the person who named the two endpoints and
+is published only with that person's agreement, with nothing about their
+organization in it.
 
 ## Required instrument changes for a pilot
 
