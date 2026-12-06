@@ -74,27 +74,60 @@ Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the o
 
 ## Package map
 
-Each package under `internal/` has one row, giving its responsibility and its key files with their main types and entry points; the § column names the sections it implements. The diagram after the table groups the packages by role, and the table after the diagram describes `configs/`, the directories under `deploy/` and `docs/diagrams/`.
+The diagram groups the packages under `internal/` by role. Below it come a table for `internal/config` and `internal/redact`, then one table per legend role in the legend's order, then one for the two test-only packages; the diagram draws none of those four. Each package has one row, giving its responsibility and its key files with their main types and entry points; the § column names the sections it implements. The table after them describes `configs/`, the directories under `deploy/` and `docs/diagrams/`.
+
+![Package dependencies from go list: the seven commands with their internal imports, and the internal packages grouped by role](diagrams/package-layers.drawio.svg)
+
+**Configuration and redaction.**
 
 | Package | Responsibility | Key files, types and entry points | § |
 |---|---|---|---|
 | `internal/config` | The configuration schema; strict YAML decode; the pins of each `profile` value (`experiment`, `ac`, `pilot`, `release`), checked at load; the configuration as published, confidential values withheld | `config.go` (`Config`, `Target`, `Pinned*` constants), `load.go` (`LoadFile`, `Decode`), `validate.go` (`Config.Validate`), `release.go` (`ReleaseBodyAt`, `Target.ExpectedModel`), `published.go` (`Config.Published`, `ValueForms`, `Carries`, `CarriesOutside`, `FixedIdentifiers`, `RetainedError`), `request.go` (`LiteralBody`) | §6, §8, §10; SPEC-HOSTED §3, §9 |
+| `internal/redact` | Credentials and response bytes kept out of printed and written errors; a network error's text written with this host's source address removed as [the error text](#error-text) gives it | `redact.go` (`URL`, `ErrorText`, `Wrap`) | §6 |
+
+**Load.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/loadgen` | Schedule, pacer, server-sent events (SSE) client, outcomes, client-validity gate, canary, release ladder, tripwires (checks on a send beyond the schedule or too many requests in flight, which end a release ladder and invalidate a pilot window), write limit | `schedule.go` (`BuildSchedule`, `BuildLadder`), `loadgen.go` (`Run`, `Hooks`, `Request`, `NewTransport`), `sse_client.go` (`gen.execute`, `recordChunk`), `gates.go` (`evaluateGates`, `CPUMeasured`), `canary.go` (`StartCanary`, `SummarizeCanary`), `write_permits.go` (`newWriteWindows`), `write_time.go` (`watchRelease`, `WatchWrite`, `instrumentWrites`) | §2, §3; SPEC-HOSTED §3, §5, §7 |
 | `internal/sse` | SSE framing with an event-size limit the caller sets, for the client, the probes and `cmd/naivesweep` | `sse.go` (`SplitLines`, `Events`, `EventsCut`) | §3 |
 | `internal/histo` | The pinned HdrHistogram (high-dynamic-range histogram) configuration; values enter only through `H.Record`, which calls the library's plain `RecordValue` | `histo.go` (`New`, `H.Record`, `H.Summarize`) | §3 |
 | `internal/mock` | OpenAI-compatible SSE mock with five scheduled fault modes and a slow reload; the shaped hosted-provider form; TLS serving; a 429 rate limit | `server.go` (`New`, `Server.Start`, `Server.StartTLS`), `faults.go`, `sse.go`, `shape.go` (`NewShaped`, `Shape`), `messages.go`, `limit.go` (`Server.SetRateLimit`), `tls.go` (`SelfSignedCert`) | §2; SPEC-HOSTED §9 |
+
+**Fault.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/orchestrator` | Pre-armed fault execution with armed, fire and expiry records; mock-admin, clean-delete and process-kill injectors; container commands over SSH | `orchestrator.go` (`Execute`, `NewMockInjector`), `injectors.go` (`NewCleanDeleteInjector`), `processkill.go` (`NewProcessKillInjector`), `ssh.go` (`SSHContainerOps`) | §1, §2; §8 acceptance criterion (AC) 3 |
+
+**Server side.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/serverstats` | Prometheus sampling, per-window reductions, the baseline waiting-queue means the G7 gate (the §10 queue-stability gate) reads | `serverstats.go` (`ForRun`, `Sampler.Start`, `Preflight`, `BaselineMeans`, `ReduceWindow`) | §2, §10 |
+
+**Analysis.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/collect` | Windows, completion-incidence curves, in-flight accounting, threshold analysis, tail confidence intervals (CIs), receive-path report | `collect.go` (`Collect`, `AccountInFlight`, `SplitAtFire`, `AnalyzeThresholds`, `FireAnchorNs`, `GuardStartNs`), `incidence.go` (`EstimateIncidence`), `receivepath.go` | §3, §4, §7 |
 | `internal/detect` | Recovery detector, decomposition, recovery probes, `/health` calibration | `detect.go` (`BuildSeries`, `RunWith`, `Run`, `NewDecomposition`), `probe.go` (`ProbeRecovery`), `calibration.go` (`CalibrateHealth`) | §5 |
 | `internal/vllmlog` | vLLM start-log boundaries for the process-kill decomposition | `patterns.go` (`VLLM0290`), `vllmlog.go` (`Parse`), `apply.go` (`Apply`) | §5 |
 | `internal/validity` | The G1 to G7 run-validity gates of §10; Hosted-G6 (completion within the deadline) per release step | `validity.go` (`Evaluate`, `G2`, `ReleaseG6`) | §10; SPEC-HOSTED §7 |
 | `internal/stats` | §7 statistics: values, median, mean, t-interval, coefficient of variation; Holm step-down (unused) | `stats.go` (`Summarize`), `holm.go` | §7 |
+
+**Composition.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/run` | One run's artifacts from load to validity; the configurations the single-run path refuses | `run.go` (`Execute`, `analyze`, `CheckConfig`, `Artifacts`), `replay.go` (`Replay`), `container.go` | §1 to §5 |
 | `internal/campaign` | N runs, per-run scalars, endpoint summaries with drop counts, halt after an invalid run | `campaign.go` (`Run`, `RunWith`) | §5, §7 |
 | `internal/calibrate` | The §10 ramps and the §5 reference step | `calibrate.go` (`RunRamp`, `Calibrate`, `Reference`), `runner.go` (`LoadRunner`), `output.go` | §5, §10 |
-| `internal/report` | Report pairs for runs, campaigns, hosted runs and release cells; the pilot report; per-step tables, `status_429` attribution, null reading, drift split, index | `report.go` (`Generate`), `campaign_report.go` (`GenerateCampaign`), `replay.go` (`FromRun`, `WriteHostedPair`), `pilot.go` (`GeneratePilot`), `cell.go` (`CellReport`), `steps.go` (`NewStepTables`), `attribution.go` (`StepTables.Attribute`, `RecordSends`, `ExchangeSend`), `null.go`, `drift.go` (`DocsOf`, `CompareWindowClose`), `index.go` (`NewIndex`) | §2 to §5, §7; SPEC-HOSTED §4, §5, §8 |
-| `internal/redact` | Credentials and response bytes kept out of printed and written errors; a network error's text written with this host's source address removed as [the error text](#error-text) gives it | `redact.go` (`URL`, `ErrorText`, `Wrap`) | §6 |
+
+**Hosted.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/probe` | The hosted pre-run probe and start gate; the release ceiling check (the ten-request check that chooses a route's output ceiling), its record and the ceiling choice; withheld values | `probe.go` (`Run`, `Gate`, `Write`, `Encode`, `WriteRetained`), `release.go` (`RunRelease`, `ReleaseRecord.Verify`, `ChooseCeiling`, `ChooseCeilingAt`, `Decisive`, `Spent`, `ModelFault`, `RepeatQuiet`, `Exposed`, `ExposedByMarking`), `shape.go` | SPEC-HOSTED §2, §5, §9 |
 | `internal/admission` | The hash-chained ledger of requests and their worst-case cost (liability); the release ceiling rule, which tests a route's rates against its recorded limits and liability cap, with its [binding-rate rule](#the-ceiling-rule) | `ledger.go` (`Create`, `Open`, `Parse`, `Ledger.Bind`, `Ledger.AdmitAt`, `Ledger.Settle`, `PilotCaps`, `ReleaseCaps`), `ceiling.go` (`Solve`, `CeilingRule`, `CheckRPS`, `WindowAllowances`, `CheckPublished`, `ExpectedPlan`), `sent.go` (`ProbeSent`) | SPEC-HOSTED §3, §9 |
 | `internal/evidence` | Per-attempt records, frame store (the retained reads of each response body with their times, unpublished), run records, operator file, manifest, completeness check, evidence pack, publication record and page | `attempts.go` (`Records`, `WriteRun`), `frames.go` (`WriteRunFrames`, `CheckFramesRoot`), `clock.go` (`ReadClock`), `status.go` (`ReadStatus`, `ReadBalance`), `balance.go` (`CheckBalance`), `refresh.go` (`ReadRefreshedLimits`, `NewWindowClose`), `operator.go` (`LoadOperator`), `manifest.go` (`NewManifest`, `ReleaseG6`), `cell.go` (`Cell`), `gaps.go` (`StepGaps`), `release.go` (`CheckRelease`), `pack.go` (`BuildPack`), `publication.go` (`LoadPublication`, `Publication.Check`), `publication_page.go` (`Publication.Page`) | SPEC-HOSTED §4, §9 |
@@ -102,10 +135,19 @@ Each package under `internal/` has one row, giving its responsibility and its ke
 | `internal/score` | The pilot's output contract and its ten task outcomes | `route.go` (`NewContract`), `outcome.go` (`NewScorer`, `Scorer.Score`) | HA2 |
 | `internal/schedule` | Each route's sampling frame (its twelve cells, SPEC-HOSTED §4) from one master seed: dates, attempt seeds, offsets, re-runs, the frozen inputs | `schedule.go` (`New`, `Load`, `Schedule.Runs`) | SPEC-HOSTED §4 |
 | `internal/releasekey` | The release key and HMAC-SHA256 (a hash-based message authentication code built on SHA-256) under it | `releasekey.go` (`Create`, `Read`, `Key.Sum`) | SPEC-HOSTED §9 |
+
+**Output.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
+| `internal/report` | Report pairs for runs, campaigns, hosted runs and release cells; the pilot report; per-step tables, `status_429` attribution, null reading, drift split, index | `report.go` (`Generate`), `campaign_report.go` (`GenerateCampaign`), `replay.go` (`FromRun`, `WriteHostedPair`), `pilot.go` (`GeneratePilot`), `cell.go` (`CellReport`), `steps.go` (`NewStepTables`), `attribution.go` (`StepTables.Attribute`, `RecordSends`, `ExchangeSend`), `null.go`, `drift.go` (`DocsOf`, `CompareWindowClose`), `index.go` (`NewIndex`) | §2 to §5, §7; SPEC-HOSTED §4, §5, §8 |
+
+**Test only.**
+
+| Package | Responsibility | Key files, types and entry points | § |
+|---|---|---|---|
 | `internal/hostqual` | The host probe the timing-coupled acceptance tests run first | `hostqual.go` (`Measure`, `Allocation`, `Qualified`) | §2, §8 |
 | `internal/ac` | The §8 acceptance suite, with the mock in a separate process | test files only | §8 |
-
-![Package dependencies from go list: the seven commands with their internal imports, and the internal packages grouped by role](diagrams/package-layers.drawio.svg)
 
 | Path | Contents |
 |---|---|
@@ -224,27 +266,27 @@ A request with no terminal event by its timeout is censored (`context.DeadlineEx
 
 ## Gates
 
-Each row is one check on a configuration, a run, a release step or a request, with the code that computes it and what a failure does. The last five rows apply only under the release profile.
+Each row is one check on a configuration, a run, a release step or a request, with the sections that define it in parentheses after its name, the code that computes it and what a failure does. The last five rows apply only under the release profile.
 
-| Gate | Checks | Computed in | On failure | § |
-|---|---|---|---|---|
-| Configuration pins | each SPEC number as an equality or bound | `internal/config/validate.go`, `Config.Validate` | the file does not load | §6; SPEC-HOSTED §3 |
-| Metric preflight | queue gauge, kept families, TTFT histogram type | `internal/serverstats/serverstats.go`, `Preflight` | exit 1 before dispatch | §2 |
-| G1 share | 45 to 55 percent per replica over the baseline (`PinnedShareMinPct`, `PinnedShareMaxPct`), and the declared replica count seen | `internal/run/run.go`, `shareGate`; `internal/validity/validity.go`, `gateG1` | run invalid; the band is descriptive under per-connection routing (`config.BalancesPerRequest`); not applicable to one replica or a hosted target | §1, §10 |
-| G2 client validity | timing, over the measured span: send skew 99th percentile (p99) ≤ 5 ms and maximum ≤ 50 ms; client CPU ≤ 70 percent over every 5 s window, and an unmeasured CPU fails; GC pause p99 < 1 ms. Sends, over every request judged: no refused write and no undispatched request | `internal/loadgen/gates.go`, `evaluateGates` | run invalid; in a release step, the ladder ends and the cell is `client_invalid` | §2, §10; SPEC-HOSTED §7 |
-| Fault source | an armed injector, or the mock's scheduled fires read back | `internal/run/run.go`, the function `validity` | run invalid | §2 |
-| Injection timing | fire within `PinnedInjectionToleranceMs` (500 ms) of T_inject | `internal/run/run.go`, the function `validity` | run invalid | §8 (AC3) |
-| G3 | no errored victim-attributed in-flight request (black hole only) | `internal/validity/validity.go`, `gateG3` | strips the node-loss-representative label (`node_loss_representative`, the §1 label marking a black-hole run as standing for node loss) | §1, §10 |
-| G4 | staleness window ≥ `PinnedEndpointStalenessMinS` (20 s) with victim-bound traffic observed inside it | `gateG4` | strips the label; no producer fills the G4 observation | §10 |
-| G5 | GPU fingerprints equal | `gateG5` | not applicable: the fingerprints `percentes-campaign` writes under process kill are not fed into the gate | §10 |
-| G6 | baseline goodput ≥ `PinnedBaselineGoodputMin` (0.99) | `gateG6` | run invalid | §10 |
-| Hosted-G6 | completion within 30 s over the `baseline`, `guard` and `fault` windows; per release step, completion within the deadline | `gateG6Hosted`; `validity.ReleaseG6` through `evidence.ReleaseG6` | reported only | §6; SPEC-HOSTED §7 |
-| G7 | per-replica waiting-queue mean ≤ `PinnedQueueGaugeMax` (1.0) with ≥ `PinnedQueueCoverageMin` (90 percent) of samples | `gateG7` | run invalid; not applicable without `target.metrics_urls` | §10 |
-| Release send skew | a worker more than `PinnedSendSkewMaxMs` (50 ms) past t_i | `gen.execute` | request unsent; its step's G2 fails | SPEC-HOSTED §3 |
-| Release write limit | in each window W, writes are capped at the lesser of ceil(the top step's rate × (W + 0.1 s)) and the window's allowance (`admission.WindowAllowances`). W is each evaluation window of the route's limits and, for a limit marked `output_at_generation` (one the provider may count a request against until the request ends), that window plus the 90 s hard timeout. A write that some window W does not admit waits for a permit, up to `writePermitWaitNs` (50 ms) from its first attempt | `internal/loadgen/write_permits.go`, `newWriteWindows`, `tryReserve` | a write that holds no permit when its wait ends, or whose next permit would come after that end, is refused with no byte sent. The request is errored as `connect` with `write_denied` true, and G2 fails | SPEC-HOSTED §3 |
-| Release step verdict | G2 over the step, a tripwire, a `status_429` fraction above 0.5 | `internal/loadgen/loadgen.go`, `stepEnd` | the ladder ends (`client_validity`, `tripwire`, `backoff`) | SPEC-HOSTED §3, §5 |
-| Tripwires | sends beyond a step's schedule; in flight above `inFlightLimit`, which is 2 × the step's rate × `client.http_timeout_s`, the 90 s hard timeout | `internal/loadgen/loadgen.go`, `newLadderTripwire` | the ladder ends; the cell is `client_invalid` | SPEC-HOSTED §5 |
-| Client exhaustion | `EMFILE` (no file descriptor left) or `EADDRNOTAVAIL` (no local port left) | `cmd/percentes-release/stops.go`, `clientExhausted` | the ladder ends; the cell is `client_invalid` | SPEC-HOSTED §2, §5 |
+| Gate | Checks | Computed in | On failure |
+|---|---|---|---|
+| Configuration pins (§6; SPEC-HOSTED §3) | each SPEC number as an equality or bound | `internal/config/validate.go`, `Config.Validate` | the file does not load |
+| Metric preflight (§2) | queue gauge, kept families, TTFT histogram type | `internal/serverstats/serverstats.go`, `Preflight` | exit 1 before dispatch |
+| G1 share (§1, §10) | 45 to 55 percent per replica over the baseline (`PinnedShareMinPct`, `PinnedShareMaxPct`), and the declared replica count seen | `internal/run/run.go`, `shareGate`; `internal/validity/validity.go`, `gateG1` | run invalid; the band is descriptive under per-connection routing (`config.BalancesPerRequest`); not applicable to one replica or a hosted target |
+| G2 client validity (§2, §10; SPEC-HOSTED §7) | timing, over the measured span: send skew 99th percentile (p99) ≤ 5 ms and maximum ≤ 50 ms; client CPU ≤ 70 percent over every 5 s window, and an unmeasured CPU fails; GC pause p99 < 1 ms. Sends, over every request judged: no refused write and no undispatched request | `internal/loadgen/gates.go`, `evaluateGates` | run invalid; in a release step, the ladder ends and the cell is `client_invalid` |
+| Fault source (§2) | an armed injector, or the mock's scheduled fires read back | `internal/run/run.go`, the function `validity` | run invalid |
+| Injection timing (§8, AC3) | fire within `PinnedInjectionToleranceMs` (500 ms) of T_inject | `internal/run/run.go`, the function `validity` | run invalid |
+| G3 (§1, §10) | no errored victim-attributed in-flight request (black hole only) | `internal/validity/validity.go`, `gateG3` | strips the node-loss-representative label (`node_loss_representative`, the §1 label marking a black-hole run as standing for node loss) |
+| G4 (§10) | staleness window ≥ `PinnedEndpointStalenessMinS` (20 s) with victim-bound traffic observed inside it | `gateG4` | strips the label; no producer fills the G4 observation |
+| G5 (§10) | GPU fingerprints equal | `gateG5` | not applicable: the fingerprints `percentes-campaign` writes under process kill are not fed into the gate |
+| G6 (§10) | baseline goodput ≥ `PinnedBaselineGoodputMin` (0.99) | `gateG6` | run invalid |
+| Hosted-G6 (§6; SPEC-HOSTED §7) | completion within 30 s over the `baseline`, `guard` and `fault` windows; per release step, completion within the deadline | `gateG6Hosted`; `validity.ReleaseG6` through `evidence.ReleaseG6` | reported only |
+| G7 (§10) | per-replica waiting-queue mean ≤ `PinnedQueueGaugeMax` (1.0) with ≥ `PinnedQueueCoverageMin` (90 percent) of samples | `gateG7` | run invalid; not applicable without `target.metrics_urls` |
+| Release send skew (SPEC-HOSTED §3) | a worker more than `PinnedSendSkewMaxMs` (50 ms) past t_i | `gen.execute` | request unsent; its step's G2 fails |
+| Release write limit (SPEC-HOSTED §3) | in each window W, writes are capped at the lesser of ceil(the top step's rate × (W + 0.1 s)) and the window's allowance (`admission.WindowAllowances`). W is each evaluation window of the route's limits and, for a limit marked `output_at_generation` (one the provider may count a request against until the request ends), that window plus the 90 s hard timeout. A write that some window W does not admit waits for a permit, up to `writePermitWaitNs` (50 ms) from its first attempt | `internal/loadgen/write_permits.go`, `newWriteWindows`, `tryReserve` | a write that holds no permit when its wait ends, or whose next permit would come after that end, is refused with no byte sent. The request is errored as `connect` with `write_denied` true, and G2 fails |
+| Release step verdict (SPEC-HOSTED §3, §5) | G2 over the step, a tripwire, a `status_429` fraction above 0.5 | `internal/loadgen/loadgen.go`, `stepEnd` | the ladder ends (`client_validity`, `tripwire`, `backoff`) |
+| Tripwires (SPEC-HOSTED §5) | sends beyond a step's schedule; in flight above `inFlightLimit`, which is 2 × the step's rate × `client.http_timeout_s`, the 90 s hard timeout | `internal/loadgen/loadgen.go`, `newLadderTripwire` | the ladder ends; the cell is `client_invalid` |
+| Client exhaustion (SPEC-HOSTED §2, §5) | `EMFILE` (no file descriptor left) or `EADDRNOTAVAIL` (no local port left) | `cmd/percentes-release/stops.go`, `clientExhausted` | the ladder ends; the cell is `client_invalid` |
 
 G2's measured span runs from the warm-up's end to the fault phase's end, or over a release step's measured window. Outside a release, the requests G2 judges are the whole run's. In a release step they are that step's requests, with the warm-up's counted on step 1; over a ladder they are every request through its last attempted step.
 
