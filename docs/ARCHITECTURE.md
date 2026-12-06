@@ -1,8 +1,10 @@
 # Percentes architecture
 
+This document maps SPEC.md and SPEC-HOSTED.md to the code that implements them and shows how a published number traces back to its raw records. It is for a reader changing the code or checking a published figure.
+
 Percentes drives open-loop load (each request sent at its scheduled time whether or not earlier ones have answered) at large language model (LLM) inference services and records what the client observes. It runs the replica-loss experiment of [SPEC.md](../SPEC.md), which is authoritative, and the managed-endpoint protocol of [SPEC-HOSTED.md](../SPEC-HOSTED.md), which is subordinate to it. A § number refers to SPEC.md unless it is prefixed SPEC-HOSTED.
 
-Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the open-source inference server whose version §6 pins, and the Status table at the head of SPEC.md records which Phase 1 runs are done. Under SPEC-HOSTED, a route is one provider, model identifier, endpoint, account tier and request shape, and a cell is one run of the route's ladder, the stepped series of request rates of SPEC-HOSTED §3.
+"Binaries" and "Package map" cover every command and package. The sections from "A run, in order" to "Not implemented" follow a self-hosted run under SPEC.md; three of them, "One request, from schedule to outcome", "Gates" and "Server-side sampling and the receive path", also cover hosted runs. "Hosted runs and the evidence files" and "The release runner" cover SPEC-HOSTED.md, and the first of them also covers the pilot of its draft amendment. "Tracing a published number back to raw records" covers both kinds of run, as do the two sections after it.
 
 - [Binaries](#binaries)
 - [Package map](#package-map)
@@ -14,12 +16,31 @@ Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the o
 - [Fault modes](#fault-modes)
 - [Not implemented](#not-implemented)
 - [Hosted runs and the evidence files](#hosted-runs-and-the-evidence-files)
+  - [A hosted run, in order](#a-hosted-run-in-order)
+  - [The pilot](#the-pilot)
+  - [Replay and the completeness check](#replay-and-the-completeness-check)
+  - [The mock's shaped form](#the-mocks-shaped-form)
 - [The release runner](#the-release-runner)
+  - [The release profile](#the-release-profile)
+  - [The release key](#the-release-key)
+  - [The schedule](#the-schedule)
+  - [Before the first cell](#before-the-first-cell)
+  - [A cell, in order](#a-cell-in-order)
+  - [The ladder](#the-ladder)
+  - [The cell's files and report](#the-cells-files-and-report)
+  - [The per-step tables and the index](#the-per-step-tables-and-the-index)
+  - [What is published and what is retained](#what-is-published-and-what-is-retained)
+  - [The end-to-end test](#the-end-to-end-test)
+  - [The rehearsal](#the-rehearsal)
+  - [One release request, end to end](#one-release-request-end-to-end)
 - [Tracing a published number back to raw records](#tracing-a-published-number-back-to-raw-records)
 - [Changing things safely](#changing-things-safely)
+  - [Running the test stages](#running-the-test-stages)
 - [Glossary](#glossary)
 
 ## Binaries
+
+Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the open-source inference server whose version §6 pins, and the Status table at the head of SPEC.md records which Phase 1 runs are done. Under SPEC-HOSTED, a route is one provider, model identifier, endpoint, account tier and request shape, and a cell is one run of the route's ladder, the stepped series of request rates of SPEC-HOSTED §3.
 
 Packages are each binary's `internal/` imports from `go list`, less `internal/config`.
 
