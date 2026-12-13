@@ -440,7 +440,7 @@ The pilot's caps are `PilotCaps`: `PilotRouteRequestCap` (1,024), `PilotTotalReq
 
 ### The pilot
 
-A pilot compares two endpoints on one task over six paired sessions on distinct dates, scoring each answer against a frozen label, for a private report to the person who named the two endpoints. In a session each endpoint receives one window, its warm-up and measured requests. Hosted amendment 2 (HA2), drafted in [SPEC-HOSTED-AMENDMENT-DRAFT.md](../SPEC-HOSTED-AMENDMENT-DRAFT.md) and not adopted, defines the pilot.
+A pilot compares two endpoints on one task over six paired sessions on distinct dates, scoring the answers to the measured requests against frozen labels, for a private report to the person who named the two endpoints. In a session each endpoint receives one window, its warm-up and measured requests. Hosted amendment 2 (HA2), drafted in [SPEC-HOSTED-AMENDMENT-DRAFT.md](../SPEC-HOSTED-AMENDMENT-DRAFT.md) and not adopted, defines the pilot.
 
 `cmd/percentes-pilot` runs the pilot profile, whose constants are in `internal/config/config.go` and enforced in `internal/config/pilot.go`: two targets (`PinnedPilotTargets`), one request every 10 s (`PinnedPilotRateRPS`), a 60 s warm-up, a 1,200 s measured window, a 4,096-token ceiling and the 30 s timeout. `make percentes-pilot` builds the command as `bin/percentes-pilot`, and `go doc ./cmd/percentes-pilot` lists its subcommands and exit codes.
 

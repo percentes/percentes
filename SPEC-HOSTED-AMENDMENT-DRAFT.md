@@ -9,9 +9,10 @@ amendment 2 (HA2). None of its text is a rule until an adoption line with
 a date enters the SPEC-HOSTED.md amendment log (§0).
 
 HA2 would authorize one kind of run the protocol as written does not: two
-endpoints given the same task in six paired sessions, with each answer
-scored against a frozen label and the counts reported privately to the
-person who named the two endpoints. A pilot run is labelled as one. It
+endpoints given the same task in six paired sessions, with the answers to
+the measured requests scored against frozen labels and the counts
+reported privately to the person who named the two endpoints. A pilot run
+is labelled as one. It
 enters no characterization (SPEC-HOSTED.md's word for one route's
 measurement), and HA2 would change nothing for a characterization under
 §1 to §9.
@@ -31,7 +32,7 @@ one task, six paired sessions on distinct dates, one client host, and one
 report to the person who named the two endpoints. Its rows describe those
 sessions. It publishes no winner, no grade, no interval claim, no 99th
 percentile, and no figure across pairs other than the mean and range of
-the six per-pair differences. A tied or inconsistent table is an
+the per-pair differences. A tied or inconsistent table is an
 admissible result.
 
 **Terms.**
@@ -85,11 +86,11 @@ and the scorer are frozen by hash before either endpoint is called.
 URL is configured per endpoint and recorded, and the harness appends
 nothing. A two-endpoint
 descriptive table is permitted: per pair, each endpoint's counts side by
-side and their difference; across pairs, the mean and range of the six
-differences. The SPEC.md §3 bar on comparison tables without interval
-bands stands for any ranked claim and any interval; a pilot table ranks
-nothing and carries no interval, and SPEC.md gains the sentence below on
-adoption.
+side and their difference; across pairs, the mean and range of the
+differences within each segment of the series (§6 below). The SPEC.md §3
+bar on comparison tables without interval bands stands for any ranked
+claim and any interval; a pilot table ranks nothing and carries no
+interval, and SPEC.md gains the sentence below on adoption.
 
 **§2 endpoint.** Both endpoints receive the same literal system text, user
 text, requested output schema and generation settings, pinned by hash;
@@ -182,10 +183,11 @@ classes; time to first visible content and completed-answer latency as
 distributions labelled client-observed and conditional on their cohort,
 with excluded outcomes beside them; billed usage where the response
 carries it; chunk counts labelled as chunks. Across pairs it shows the
-mean and range of the six differences. With the table it shows the class
-counts of the frozen labels and, per endpoint per pair, the matrix of the
-scored answer label against the frozen label over that pair's measured
-requests, so a majority-class answer is visible.
+mean and range of the differences within each segment. With the table
+it shows the class counts of the frozen labels and, per endpoint per
+pair, the matrix of the scored answer label against the frozen label
+over that pair's measured requests, so a majority-class answer is
+visible.
 
 **§9 artifacts.** As §9, plus a manifest carrying the hashes and roles
 above, the permutations and orders, the pre-run probe results, and the
