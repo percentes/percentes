@@ -146,13 +146,13 @@ records.
 | `ceiling-check` | before the window, one at a time within an account group | sends a route's ten-request ceiling check and writes its record |
 | `public-config` | before the freeze, after the ceiling checks | writes a route's configuration as published, each confidential limit's value replaced by `"[retained]"` |
 | `schedule` | before the window, after the ceiling checks | writes the committed schedule of every route from one master seed and the window's dates, and freezes each route's configuration, binding rate and binding limit |
-| `run` | from the first scheduled slot, one process per route | runs the route's cells over the window and writes each cell's evidence, manifest and report pair |
+| `run` | from the first scheduled slot, one process per route | runs the route's cells over the window and writes each cell's evidence, manifest and report pair; a stopped cell whose evidence was not all written, and a missed or interrupted cell whose label was not written, keep their cell records (`cell.json`, the runner's working record) and no manifest, beside any evidence already written |
 | `dispatch` | after the window | sums every cell's dispatch series into the host's dispatches per second |
-| `pages` | after the window | writes the index page and each route's page from the cells' records and each route's window-close record |
-| `pack` | after every route's window-close record and the last `pages` run, before the notices | writes a route's evidence pack, the archive its notice carries |
-| `publish-check` | before publication | passes only once the release publication record, which holds each provider's notice and response, is complete and agrees with the cells, the evidence packs, the window-close records and the pages |
+| `pages` | after the window | writes the index page and each route's page from the release's files, among them each route's window-close record where one exists; a route with only missed or interrupted attempts that have no manifest gets no page |
+| `pack` | after the last `pages` run and, for a route with a cell manifest, its window-close record; before the notices | writes a route's evidence pack, the archive its notice carries, which also holds, for a route with no cell manifest, the ceiling-check records `pages` writes |
+| `publish-check` | before publication | passes only once the release publication record, which holds each route's notice and any response, is complete and agrees with the cells, the evidence packs, the window-close records and the pages, and each notice's factual-accuracy window has closed, at least four working days after the notice's date (weekdays other than the non-working days the record lists) |
 | `rehearse` | before the freeze, on the client host | the acceptance run against five mock routes the command serves on loopback; writes `rehearsal.json`, which says whether the rehearsal is green; at full length (`--scale 1`, the default), that file is the acceptance run's evidence, committed at the freeze |
-| `percentes --replay`, `percentes --check-release` | any time after a cell | render a cell's report pair again and compare it byte for byte; refuse a cell whose files, the unpublished frame store among them, are missing or differ from their recorded hashes |
+| `percentes --replay`, `percentes --check-release` | any time after a cell | render a cell's report pair again and compare it byte for byte; refuse a cell any of whose files in [the completeness check's list](ARCHITECTURE.md#replay-and-the-completeness-check), the unpublished frame store among them, is missing or differs from its recorded hash |
 
 Each is a `percentes-release` subcommand unless it names another binary.
 [ARCHITECTURE.md](ARCHITECTURE.md#the-release-runner) gives each
