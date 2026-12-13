@@ -74,7 +74,7 @@ Phase 0 runs against the mock and needs no GPU; Phase 1 runs against vLLM, the o
 
 ## Package map
 
-The diagram groups the packages under `internal/` by role. Below it come a table for `internal/config` and `internal/redact`, then one table per legend role in the legend's order, then one for the two test-only packages; the diagram draws none of those four. Each package has one row, giving its responsibility and its key files with their main types and entry points; the § column names the sections it implements. The table after them describes `configs/`, the directories under `deploy/` and `docs/diagrams/`.
+The diagram groups the packages under `internal/` in rows by role, and an arrow from one row to another means a package in the first imports a package in the second. Below it come a table for `internal/config` and `internal/redact`, then one table per legend role in the legend's order, then one for the two test-only packages; the diagram draws none of those four. Each package has one row, giving its responsibility and its key files with their main types and entry points; the § column names the sections it implements. The table after them describes `configs/`, the directories under `deploy/` and `docs/diagrams/`.
 
 ![Package dependencies from go list: the seven commands with their internal imports, and the internal packages grouped by role](diagrams/package-layers.drawio.svg)
 
@@ -200,7 +200,7 @@ The fire anchor is whichever comes first of T_inject and the recorded fire (`col
 
 `calibrate.Calibrate` runs two ramps (`calibrate.RunRamp`) against one replica. Where their results agree within `PinnedCalibrationAgreementFrac` (10 percent of the larger), lambda_max, the measured single-replica capacity, is the lower of the two. Where they do not, a third ramp runs and lambda_max is the median. lambda_r, the per-replica arrival rate, is frozen at `PinnedLambdaRFrac` (0.65) of lambda_max. `calibrate.Reference` then runs the §5 reference step at 2 × lambda_r.
 
-![The §10 calibration as a flowchart: a coarse ramp that doubles the rate, a fine ramp in steps of 10 percent, the procedure run twice and compared, and lambda_r frozen at 0.65 of lambda_max](diagrams/calibration.drawio.svg)
+![The §10 calibration as a flowchart: a coarse ramp that doubles the rate, a fine ramp in steps of 10 percent of the last passing coarse rate, the procedure run twice, lambda_max being the lower result where the two agree within 10 percent of the larger and otherwise the median of three ramps, and lambda_r frozen at 0.65 of lambda_max](diagrams/calibration.drawio.svg)
 
 ## One request, from schedule to outcome
 
@@ -227,7 +227,7 @@ A request passes through `internal/loadgen` from its scheduled time to its §3 o
 | `malformed_stream` | `classifyStreamErr`, `gen.execute` | an end before the terminator (`[DONE]`, or `message_stop` on a Messages target), a read error other than a reset or a deadline, an undecodable event, an event over `eventLimit` (1 MiB), or, on a hosted target (`target.hosted`), the first in-band error object |
 | `empty_stream` | `gen.execute` | the terminator with no content event |
 
-Where one failure meets several of these conditions, a timeout takes precedence and censors the request; a reset comes next, then the class of the stage the failure came in (§3; `classifyTransportErr`, `classifyStreamErr`).
+A delivered non-200 status is terminal whatever deadline fires after it. Where one failure meets several of these conditions, a timeout takes precedence and censors the request; a reset comes next, then the class of the stage the failure came in (§3; `classifyTransportErr`, `classifyStreamErr`).
 
 An in-band error object is an error object carried inside a stream answered 200. On a self-hosted target `recordChunk` keeps the first one in `stream_error` and the stream is read on to its terminator, so the request can still complete or end as `empty_stream`.
 
@@ -306,7 +306,7 @@ Before each timing-coupled acceptance test, `hostqual.Qualified` measures timer 
 
 ## Server-side sampling and the receive path
 
-During a self-hosted run, `internal/serverstats` samples each replica's Prometheus endpoint and reduces the samples per report window into `server_side`. The receive-path checks (`internal/collect/receivepath.go`, `internal/loadgen/canary.go`) compare what the client measured with a second source; four `target` settings configure the sampling and the comparison with the server:
+During a self-hosted run, `internal/serverstats` samples each replica's Prometheus endpoint, where `target.metrics_urls` lists them, and reduces the samples per report window into `server_side`. The receive-path checks (`internal/collect/receivepath.go`, `internal/loadgen/canary.go`) compare what the client measured with a second source; four `target` settings configure the sampling and the comparison with the server:
 
 | Setting | Use | Code |
 |---|---|---|
@@ -494,7 +494,7 @@ The table's rows down to `publish-check` follow the order a release uses them: t
 |---|---|---|---|
 | `key create`, `key sum` | write the release key; print each file's HMAC-SHA256 under it | `key.go`, `keyCmd` | 0; 1 |
 | `ledger create`, `ledger price` | start the admission ledger with the liability caps of each route and of the release; record a route's prices for its cells and ceiling check | `ledger.go`, `ledgerCmd` | 0; 1 |
-| `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--record FILE` installs a record printed on standard error | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and `run` accepts the reported model, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it carries a model fault. 1 the command refused to start ([its table](#what-ceiling-check-refuses)), a record could not be written, or the ledger did not settle the admission |
+| `ceiling-check` | send a route's ceiling check and write its record; `--recover` settles unsettled checks, `--recover --record FILE` installs FILE, a saved copy of the record a failed write printed on standard error; the values the check withheld under `--frames` are not recovered | `ceiling.go`, `ceilingCheckCmd` | 0 the check and its input and output bounds passed and any model identifier it reports is the expected one, or `--recover` settled or installed a record. 2 the check or a bound failed, its record's outcome is `refused` or `stopped`, its start gate blocked it, or it reports a model identifier other than the expected one. 1 the command refused to start ([its table](#what-ceiling-check-refuses)), the record or what it withholds under `--frames` could not be written, or the ledger did not settle the admission; 1 takes precedence over 0 and 2 |
 | `public-config` | write a route's configuration as published | `public.go`, `publicConfigCmd` | 0; 1 |
 | `schedule` | write the committed schedule of the given routes | `schedule.go`, `scheduleCmd` | 0; 1 |
 | `run` | run one route's cells over the collection window the schedule commits | `route.go`, `runCmd` | 0 every cell counts; 4 a cell does not count; 3 the route stopped, or a stop is unacknowledged; 5 SIGTERM with no stop; 1 a refusal to start ([its tables](#what-run-refuses-at-start)), or an execution error after it |
@@ -538,7 +538,7 @@ The same path in the code:
 
 1. The schedule file gives the cell its date, slot and offset; `loadgen.BuildLadder` fixes the request's step and t_i; the attempt seed is the `<seed>` of its prefix `cs-<seed>-<index>`.
 2. `runCell` admits the cell after its start checks; `gen.requestBody` puts the prefix and shape text in the frozen body's case slot.
-3. `gen.execute` sends at t_i unless 50 ms late; the first byte takes a write permit; `liveSeries` counts the send.
+3. `gen.execute` stamps the dispatch time, at or after t_i, unless the run has stopped or the request is more than 50 ms past t_i; the first byte takes a write permit; `liveSeries` counts the dispatch, including one whose write is refused.
 4. The outcome (completed with `in_time` or `late`, censored at 90 s, an error class, or none where the request was never sent) is recorded in `attempts.jsonl` without the answer.
 5. The cell report counts it on its step's line (`lineOf`) and towards Hosted-G6 (completion within the deadline, reported only). Over twelve counted cells `pages` pools the line into `routes/<route>.txt` (`pool`), and the index prints the pooled count unless a drift split divides the frame.
 
@@ -677,7 +677,7 @@ The last three rows apply only to a stream with no undecodable or dropped event.
 
 An in-band error of a type that `target.error_docs` does not map to 429 or 500 to 599 refuses nothing: it fails the check (`ceilingFail`), as an undecodable or dropped event does. A documented billing refusal, by status or in-band, blocks the start, and the record is `stopped`.
 
-Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
+Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 instead where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
 
 `checkOutcome` prints each exit-2 outcome on a line starting `<route>: ` and one of the words below. A `NOT CHARACTERIZED` line can come before one of the others.
 
@@ -690,7 +690,9 @@ Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcomm
 | `STOPPED` | it was interrupted, or ended at a request that reached no connection; the record is `stopped`, and the check may be sent again |
 | `FAILED` | it failed at its ceiling, or at its input or output bound |
 
-**Shapes.** `pilot.NewShape` builds each shape's text for the check and the load. Shape S (`pilot.GenerateShapeS`): user text of the prefix `cs-<seed>-<index>`, where `<seed>` is the attempt seed and `<index>` the request's six-digit index, then a space and a synthetic ticket cut at the byte cap. Shape R (`pilot.GenerateShapeR`): the same prefix and one frozen instruction.
+A check whose responses report no model prints no `NOT CHARACTERIZED` line: where `target.reported_model` is recorded and no ceiling-check record of the route reports a model, `run` refuses the route under [What `run` refuses at start](#what-run-refuses-at-start).
+
+**Shapes.** `pilot.NewShape` builds each shape's text for the check and the load. Shape S (`pilot.GenerateShapeS`): user text of the prefix `cs-<seed>-<index>`, where `<seed>` is the attempt seed in a cell and the output ceiling in a ceiling check, and `<index>` the request's six-digit index, then a space and a synthetic ticket cut at the byte cap. Shape R (`pilot.GenerateShapeR`): the same prefix and one frozen instruction.
 
 #### What `ceiling-check` refuses
 
