@@ -57,7 +57,9 @@ writes the evidence SPEC-HOSTED §9 requires:
 Shape S is the request shape whose requests each carry a synthetic
 support ticket. A byte cap is the length in bytes each ticket is cut at,
 one value for the release. A cap is spent once a Shape S ceiling check
-that ran at that cap reports a prompt above the 1,200-token input bound.
+at that cap, with the outcome `ran` under
+[The ceiling check](ARCHITECTURE.md#the-ceiling-check), reports a
+prompt above the 1,200-token input bound.
 
 A release cell adds four more records:
 
