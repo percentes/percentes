@@ -106,8 +106,8 @@ give these settings in full:
 
 | Setting | Value |
 |---|---|
-| Binding rate | the highest rate, rounded down to 0.001 requests per second, at which the route's worst-case demand stays within every limit recorded for the account other than a confidential one, and within the route's liability cap (the most the route may commit to spend); the limit or cap that sets it is the route's binding limit |
-| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, 240 s each, requests at equal intervals, every step followed by 90 s with nothing sent |
+| Binding rate | the highest rate, rounded down to 0.001 requests per second, at which the route's worst-case demand stays within every limit recorded for the account other than a confidential one, and within the route's liability cap (the most the route may commit to spend); against the account's monthly spend limit and the liability cap, the demand counted is twelve cells and two re-runs, plus 100 probe requests, and against a prepaid account's auto-reload threshold (the balance at which the provider reloads it), the costliest cell. Where the provider documents a dimension with no value published or shown in the console, the operator either caps the rate at 0.5 requests per second or excludes the route, by a dated ruling made before the freeze (the commit that fixes the schedule); a cap's ruling is recorded in `target.unpublished_limits`. The limit or cap that sets the rate is the route's binding limit; a confidential limit is tested at that rate under [Routes with a confidential limit](#routes-with-a-confidential-limit). `schedule` refuses an account group (the routes recorded against one provider account or deployment) whose routes record different monthly spend limits, or whose liability caps sum above the lowest monthly spend limit they record |
+| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate (each rounded down to 0.001 requests per second), 240 s each, requests at equal intervals, every step followed by 90 s with nothing sent |
 | Cell | a 60 s warm-up, then one run of the ladder, together 28 minutes 30 seconds where all five steps run |
 | Frame | twelve cells per route: six UTC start slots (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00), each run once on a weekday and once on a weekend day, inside a committed window of at most 14 days |
 | Deadline and hard timeout | 30 s from intended dispatch splits completions into in time and late; 90 s from actual dispatch censors a request with no terminal event |
@@ -124,7 +124,7 @@ records.
 | `key create`, `key sum` | before the window, before `ledger create` | writes the release key to a new file only its owner can read; prints each named file's keyed hash |
 | `ledger create` | before the window | starts the admission ledger the routes share, with the liability caps of each route and of the release |
 | `ledger price` | before the window | records a route's list prices at the token bounds of its cells and of its ceiling check |
-| `ceiling-check` | before the window, one at a time within an account group (the routes recorded against one provider account or deployment) | sends a route's ten-request ceiling check and writes its record |
+| `ceiling-check` | before the window, one at a time within an account group | sends a route's ten-request ceiling check and writes its record |
 | `public-config` | before the freeze, after the ceiling checks | writes a route's configuration as published, each confidential limit's value replaced by `"[retained]"` |
 | `schedule` | before the window, after the ceiling checks | writes the committed schedule of every route from one master seed and the window's dates, and freezes each route's configuration, binding rate and binding limit |
 | `run` | from the first scheduled slot, one process per route | runs the route's cells over the window and writes each cell's evidence, manifest and report pair |
@@ -155,6 +155,13 @@ rates against its recorded limits and liability cap,
 refresh records and the ceiling-check snapshots. The configuration and
 the verdict name such a limit by its dimension, its source and the keyed hash of its
 retained copy.
+
+SPEC-HOSTED §3 excludes a route whose confidential limit fails at the
+binding rate, its page naming the limit by dimension, source and keyed
+hash. `run` refuses to start a route whose recorded value of that limit
+does not admit one of its step rates, and `pages` lists the route among
+the scheduled routes that ran no cell, giving its host group's ceiling
+choice as the reason and not naming the limit.
 
 A keyed hash here is an HMAC-SHA256 (a hash-based message authentication
 code built on SHA-256) under the release key: 32 random bytes that
