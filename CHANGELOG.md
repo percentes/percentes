@@ -1,6 +1,6 @@
 # Changes to the rules in SPEC.md
 
-Every change to a measurement or reporting rule in [SPEC.md](SPEC.md) since first publication, newest first. Section numbers (§) and symbols such as lambda_r, TTFT, TTR, ITL, SLO and G1 to G7 are SPEC.md's and are defined there. Changes to the hosted protocol are in the amendment log in §0 of [SPEC-HOSTED.md](SPEC-HOSTED.md).
+Every change to a measurement or reporting rule in [SPEC.md](SPEC.md) since first publication, newest first. Section numbers (§) and symbols are SPEC.md's and are defined there. Among them, lambda_r is the per-replica arrival rate, fixed at 0.65 of the measured single-replica capacity lambda_max. Without a subscript, lambda is the total offered rate: 2 lambda_r in the two-replica variants and in the single-replica reference run, and 1 x lambda_r under process kill. T_inject is the configured fault-injection instant, and q is a quantile level. TTFT and ITL are time to first token and inter-token latency, and TTR is time to recovery. The SLO (service-level objective) decides whether a request counts as good. G1 to G7 are the run-validity gates of §10, and AC4 is the §8 acceptance criterion for loss accounting. Other abbreviations: rps is requests per second, SSE is server-sent events (the streaming format) and RST is the TCP reset flag. Changes to the hosted protocol are in the amendment log in §0 of [SPEC-HOSTED.md](SPEC-HOSTED.md).
 
 Entries dated before 15 September 2026 were compiled on that date from the commit history of SPEC.md, which is the primary record; `git log -p -- SPEC.md` shows each change. Each entry states the rule as that change left it, so an entry a later change supersedes is history and the newest entry for a rule is the one in force. A clause marked "replaced" with a date was replaced by the entry under that date. Wording, structure, status lines and code are in the git log.
 
@@ -66,9 +66,10 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 ## 2026-09-06: six error classes
 
 - §3:
-  - An errored request carries exactly one of six classes by stage: `reset` or `connect` before a status; `status_429` or `status_other` on a delivered non-200 status (redirects are not followed, so a 3xx is a delivered status and takes `status_other`); `empty_stream`, `reset` or `malformed_stream` on a 200 stream.
+  - An errored request carries exactly one of six classes by stage: `reset` or `connect` before a status; `status_429` or `status_other` on a delivered non-200 status (redirects are not followed, so a 3xx is a delivered status and takes `status_other`); `empty_stream` (the [DONE] terminator with no prior content event), `reset` or `malformed_stream` (any other end before [DONE], a clean end included) on a 200 stream.
+  - Before this change one class, `http_status`, held every delivered non-200 status, 429 included.
   - Where tests overlap, precedence is deadline (censored), then reset, then the residual class of the stage.
-  - A delivered status is terminal even if the per-request deadline fires after it; failure time is the status arrival or the failing read; the error body is not read and the connection is closed (body and connection rule replaced 2026-11-16).
+  - A delivered non-200 status is terminal even if the per-request deadline fires after it; failure time is the status arrival or the failing read; the error body is not read and the connection is closed (body and connection rule replaced 2026-11-16).
 - §3: dispatched requests drain to their own deadline, so run end censors only an aborted run; a timeout after content events is censored and partial content never enters a latency histogram.
 - §6: the separate hosted protocol covers at minimum request rate, run duration, prompt set, endpoint and model selection, the temporal sampling frame, the treatment of HTTP 429 responses and any provider-specific admission-control signals beyond their §3 classification, and any hosted SLO.
 
@@ -78,7 +79,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 
 ## 2026-08-24: empty-stream error class
 
-- §3: a 200 stream that reaches the [DONE] terminator with no prior content event is errored (class `empty_stream`), counted in the window error rate and excluded from latency histograms; any other termination before [DONE] is `reset` or `malformed_stream`.
+- §3: a 200 stream that terminates with no content event is errored (class `empty_stream`), counted in the window error rate and excluded from latency histograms (empty-stream test replaced 2026-09-06).
 
 ## 2026-08-21: Phase 1 attribution and calibration
 
@@ -119,13 +120,13 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 - §3, §5: the fire anchor is the earlier of T_inject and the recorded actual fire time; TTR and the integrated goodput deficit are measured from it.
 - §3: an uncrossed quantile is reported as greater than the horizon, with the ceiling, when final incidence plus outstanding censored mass reaches q (ceiling replaced 2026-08-21), and otherwise as unattainable; censoring arises only from the pinned timeout or run end, the generator drains every scheduled request, and a run-end censoring inside the horizon marks an aborted run that is not published.
 - §3:
-  - Completion-incidence curves and crossing times are published as point estimates with n, and interval bands are required before any cross-provider or cross-stack comparison.
+  - Completion-incidence curves and crossing times are published as point estimates with n, the count of requests behind each estimate; interval bands are required before any cross-provider or cross-stack comparison.
   - ITL histograms are gaps between SSE content events, labelled inter-token only where a one-token-per-event invariant is verified for the pinned server and otherwise inter-chunk.
   - Completions up to 50 ms past the 30 s horizon stay on the curve and quantiles are claimed only inside it.
   - An inter-event gap below 1 microsecond is recorded as 1 microsecond.
 - §4, §10: baseline goodput over the pre-fault window must be at least 0.99; below that the calibration is redone and G6 fails the run.
 - §5:
-  - Single-replica equilibrium is ratio-of-sums SLO goodput from the fire anchor plus R (10 s) to the earlier of pre-fault recovery entry or 600 s.
+  - Single-replica equilibrium is ratio-of-sums SLO goodput from the fire anchor plus R, the 10 s goodput window, to the earlier of pre-fault recovery entry or 600 s.
   - A window shorter than R, or with zero goodput, is not estimable and TTR is not applicable.
   - Phase 1 adds one single-replica no-fault reference run per (model, config) at identical load, prompts and timeout, published beside the plateau estimates and used by no gate.
   - Under black-hole the reschedule, container-start, weight-load and CUDA-graph segments are not applicable, and replica-ready and traffic-restored are partition-heal segments measured from partition expiry.
