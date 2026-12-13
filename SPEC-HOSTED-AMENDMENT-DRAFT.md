@@ -12,10 +12,12 @@ HA2 would authorize one kind of run the protocol as written does not: two
 endpoints given the same task in six paired sessions, with the answers to
 the measured requests scored against frozen labels and the counts
 reported privately to the person who named the two endpoints. A pilot run
-is labelled as one. It
-enters no characterization (SPEC-HOSTED.md's word for one route's
-measurement), and HA2 would change nothing for a characterization under
-§1 to §9.
+is labelled as one. A characterization is SPEC-HOSTED.md's word for one
+route's measurement over its twelve scheduled cells, each a warm-up and
+five load steps; it publishes only where all twelve count inside one
+collection window of at most 14 days. A pilot run enters no
+characterization, and HA2 would change nothing for a characterization
+under §1 to §9.
 
 The `pilot` configuration profile and the `cmd/percentes-pilot` command
 that runs a pilot carry this draft's numbers. You need this text only to
@@ -47,9 +49,9 @@ admissible result.
 | Development cases | 24 further inputs, disjoint from the measured cases, used to build and check the prompt, the rubric and the scorer before freezing; they are never sent to either endpoint in a session |
 | Scoring cutoff | 10 s from intended dispatch, inclusive |
 | Pre-run probe | §5's probe, which gates the start: one request to an endpoint from the client host |
-| Transport classes | the outcome states and error classes of §5 |
-| G2 | §7's client-validity gate: the client machine was not the bottleneck |
-| Hosted-G6 | SPEC.md §6's completion gate, reported only: the fraction of scheduled requests completed within the 30 s client timeout, against 0.99 |
+| Transport classes | the outcome states and error classes of §5, with censoring at the 30 s client timeout below |
+| G2 | §7's client-validity gate: the client machine was not the bottleneck, judged per window; a failure makes that window client-invalid |
+| Hosted-G6 | SPEC.md §6's completion gate, reported only: the fraction of scheduled measured requests completed within the 30 s client timeout, against 0.99 |
 
 The scoring cutoff is a scoring threshold and leaves the SPEC.md §3
 deadline unchanged. That deadline is the client timeout, pinned at 30 s
@@ -158,8 +160,8 @@ or a failed G2 gate. An instrument-incompatible response blocks the
 affected task comparison until the client understands the contract; the
 attempt is retained as unscorable and is never a provider row.
 
-**§6 pins.** As §6, except the output ceiling, the input bound and the
-unique per-request prefixes, which §3 above replaces; plus the
+**§6 pins.** As §6, except the output ceiling, the fixed input length
+and the unique per-request prefixes, which §3 above replaces; plus the
 measured and development cases and their labels by hash, the warm-up
 request body, the rubric, the scorer, the scoring cutoff, the case
 permutation per session, the endpoint order per session, the generation
