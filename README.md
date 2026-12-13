@@ -186,9 +186,10 @@ lists the release commands and when each runs, with the operator rules
 for keys, confidential limits and the admission ledger (the file in
 which each request is reserved at its worst-case cost before it is
 sent). The operating rule for a confidential limit: never write its
-value, in any format, into a configuration comment, the operator file
-(the file that names a run's provider, account tier, client host and
-record files), a note, a URL or a file name.
+value, in any format, into any text you write other than its `value`
+field in the configuration. Such text includes a configuration comment,
+the operator file (the file that names a run's provider, account
+tier, client host and record files), a note, a URL and a file name.
 
 ## Code layout
 
