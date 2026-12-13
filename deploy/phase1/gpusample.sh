@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# One CSV row a second of the GPU's pstate, clocks, temperature, power
-# draw, utilization and active throttle reasons, to OUT (SPEC.md §6 and
-# §10 G5: GPU clock and power policy equal across replicas and runs). For
-# DURATION seconds when given, else until killed; killing the script
-# ends the sampling. The first query is checked before the loop.
+# A CSV header line and one row per GPU of pstate, clocks, temperature,
+# power draw, utilization and active throttle reasons, then the same rows
+# once a second, to OUT (SPEC.md §10: clock and throttle-reason counters,
+# reported beside G5). For DURATION seconds when given, else until
+# killed; killing the script ends the sampling. The first query is
+# checked before the loop.
 set -euo pipefail
 
 usage() { echo "usage: $0 OUT [DURATION_SECONDS]" >&2; exit 2; }
