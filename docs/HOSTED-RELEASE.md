@@ -4,7 +4,7 @@ This document is for an engineer who measures a provider's API with the instrume
 
 A route's measurement publishes as a characterization, with pooled figures, only with twelve counted cells (a cell is a warm-up and five load steps). A route with fewer publishes its cells labelled incomplete, and a release whose routes are all excluded still publishes its pages ([SPEC-HOSTED §9](../SPEC-HOSTED.md#9-required-artifacts-and-the-publication-rule)).
 
-Every hosted run writes the evidence its figures are recomputed from. A release runs from first command to published page through the commands in the table under [A release](#a-release), which gives when each runs.
+[What a hosted run writes](#what-a-hosted-run-writes) lists the evidence a hosted run's figures are recomputed from. A release runs from first command to published page through the commands in the table under [A release](#a-release), which gives when each runs.
 
 The protocol those commands carry out is [SPEC-HOSTED.md](../SPEC-HOSTED.md), and [ARCHITECTURE.md](ARCHITECTURE.md#the-release-runner) describes the code behind each command.
 
@@ -29,7 +29,7 @@ These rules keep every paid request inside the release's caps, and the value of 
 - Use one live admission ledger (the file in which each request is reserved at its worst-case cost before it is sent) for all release traffic. Do not run an independent copy or restore an older copy of the ledger file. Reconcile any recovery against the complete retained admission history before resuming.
 - Keep `cmd/naivesweep` off release accounts during a release's collection window (the dates committed with its schedule). It is a reconnaissance probe outside the instrument and admits nothing to a release's ledger, so a sweep on a paid account spends outside every release cap.
 
-## What every hosted run writes
+## What a hosted run writes
 
 A hosted target (`target.hosted: true`) is a provider's managed
 endpoint. SPEC-HOSTED.md pins what a hosted run sends and records. Two
@@ -44,15 +44,24 @@ Each profile refuses a value outside its pins. Hosted runs go through
 the admission ledger before it is sent; `percentes` and
 `percentes-campaign` refuse a hosted target. A run's report pair is
 `report.json`, the machine-readable report, and `report.txt`, its
-human-readable rendering, from one configuration. Every hosted run
-writes the evidence SPEC-HOSTED §9 requires:
+human-readable rendering, from one configuration. A hosted run writes
+the evidence SPEC-HOSTED §9 requires:
 
 - `attempts.jsonl`, one record per scheduled request;
-- the raw response frames, in a store outside the source tree;
+- the raw response frames, in a store outside the source tree; where the
+  route's recorded terms do not permit keeping the model's answers, the
+  store keeps the byte count of each 200 response body in place of its
+  frames;
 - the client clock offset, and the endpoint status at start and end;
 - the pre-run probe's record;
 - a manifest that hashes them all with the configuration, the operator's
   documentation records and the admission ledger's position.
+
+A pilot window (one endpoint's warm-up and measured requests in a pilot
+session) refused admission, or not started because the session had
+stopped, writes none of these. One blocked at its pre-run probe, or
+stopped after the probe and before its load started, keeps only its
+endpoint status at start, clock offset and probe record.
 
 Shape S is the request shape whose requests each carry a synthetic
 support ticket. A byte cap is the length in bytes each ticket is cut at,
@@ -71,15 +80,23 @@ A release cell adds four more records:
   Shape S, each other route's record given to `run` that spent a byte
   cap;
 - its dispatch series: dispatches per UTC second, in which a write
-  the client refused counts as a dispatch with no byte sent.
+  refused by the client's own write limit (its cap on request writes in
+  each window of the route's limits,
+  [SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned)) counts as a
+  dispatch with no byte sent.
+
+A release cell whose warm-up did not start, or that was interrupted
+before its outcome was decided, has an empty `attempts.jsonl` and can
+lack its probe, refresh and end records.
 
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model
 documentation read once more and compared with the last counted cell. A
 stopped route's process writes it when it next runs.
 
-The report pair is rendered from the manifest, `attempts.jsonl` and the
-configuration alone. Each cell's published files are one compressed
+A release cell's report pair is rendered from its manifest,
+`attempts.jsonl` and the configuration alone; a pilot window's manifest
+names no report pair. Each cell's published files are one compressed
 archive on a GitHub release of this repository, named
 `<route>-<cell>.tar.gz`. For example, `azure-weekend-08-a2.tar.gz` is
 the second attempt at a weekend 08:00 UTC cell. Given the release's
