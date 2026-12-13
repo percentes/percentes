@@ -132,7 +132,7 @@ records.
 | `pages` | after the window | writes the index page and each route's page from the cells' records and each route's window-close record |
 | `pack` | after every route's window-close record and the last `pages` run, before the notices | writes a route's evidence pack, the archive its notice carries |
 | `publish-check` | before publication | passes only once the release publication record, which holds each provider's notice and response, is complete and agrees with the cells, the evidence packs, the window-close records and the pages |
-| `rehearse` | before the freeze, on the client host | the acceptance run against five mock routes the command serves on loopback; writes `rehearsal.json`, which says whether the rehearsal is green |
+| `rehearse` | before the freeze, on the client host | the acceptance run against five mock routes the command serves on loopback; writes `rehearsal.json`, which says whether the rehearsal is green; at full length (`--scale 1`, the default), that file is the acceptance run's evidence, committed at the freeze |
 | `percentes --replay`, `percentes --check-release` | any time after a cell | render a cell's report pair again and compare it byte for byte; refuse a cell whose files, the unpublished frame store among them, are missing or differ from their recorded hashes |
 
 Each is a `percentes-release` subcommand unless it names another binary.

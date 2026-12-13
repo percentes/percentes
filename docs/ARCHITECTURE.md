@@ -1083,7 +1083,7 @@ Where a build's tree was modified, the manifest names the source diff by hash in
 
 ### The rehearsal
 
-The rehearsal is the acceptance run of SPEC-HOSTED §9, made on the client host before the freeze; its summary, `rehearsal.json`, is committed at the freeze.
+The rehearsal is the acceptance run of SPEC-HOSTED §9, made on the client host before the freeze; its summary, `rehearsal.json`, is committed at the freeze when the run is at full length (`--scale 1`, the default).
 
 `percentes-release rehearse` serves shaped mocks on `127.0.0.1` over TLS under one `mock.SelfSignedCert`, the only root the client trusts (`Hooks.RootCAs`). The routes come from `rehearsalRoutes` and the forms from `rehearsalForms`; `--anthropic-rpm` sets the `anthropic` route's requests-per-minute (RPM) limit from `rehearsalRPMs`.
 
@@ -1287,7 +1287,7 @@ SPEC-HOSTED.md defines the release protocol's terms under [Terms used below](../
 | Expected identifier, expected model | the model identifier each response's reported one is compared with: the requested one, or the one the model documentation names with it as one build (SPEC-HOSTED §2); the code takes `target.reported_model.name` where recorded, else `target.model_name` | `Target.ExpectedModel` |
 | Fire anchor | whichever comes first of T_inject and the recorded fire | `collect.FireAnchorNs` |
 | Frame store | the retained reads of each response body with their times, `frames.jsonl` under `--frames`; its frames are those reads, unrelated to a route's sampling frame | `evidence.WriteRunFrames` |
-| Freeze | the commit to the repository, before the collection window opens, of the schedule, each route's configuration as published, each host group's ceiling with its check records, each route's binding rate, the refresh command under `deploy/release/` and `rehearsal.json` | `scheduleCmd`, `publicConfigCmd`, `rehearseCmd` |
+| Freeze | the commit to the repository, before the collection window opens, of the schedule, each route's configuration as published, each host group's ceiling with its check records, each route's binding rate, the refresh command under `deploy/release/` and the `rehearsal.json` of a full-length rehearsal on the client host | `scheduleCmd`, `publicConfigCmd`, `rehearseCmd` |
 | Frozen line | the last ledger line the schedule read, by its count `ledger_lines` | `frozenEntries` |
 | G2 | the client-validity gate: the client machine was not the bottleneck; the G2 row under [Gates](#gates) gives its checks | `evaluateGates`, `validity.G2` |
 | Goodput | the fraction of scheduled requests meeting the §4 objective | `collect.Collect` |
