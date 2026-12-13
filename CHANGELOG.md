@@ -52,6 +52,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 - §5: the Phase 1 single-replica reference run is offered 2 lambda_r over the §1 warm-up and baseline durations.
 - §10: when the two calibration ramps agree within 10 percent of the larger value, lambda_max is the lower of the two.
 - §10: a ramp step's waiting-queue mean is taken only when at least 90 percent of the samples expected at the pinned cadence landed inside its measured portion; a step short of that is not judged and the procedure stops as an execution error recorded in the trace. G7 applies the same 90 percent threshold per replica over the baseline window, and a replica below it fails coverage.
+- §10: the proxy-validation tolerance, minimum event count and decision rule are pinned in a dated entry of this changelog before any spot-preemption comparison is published.
 
 ## 2026-09-14: G7 gauge pinned
 
@@ -93,7 +94,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
   - If the 2 rps coarse step fails, calibration is invalid and no lambda_max is recorded.
   - A third ramp decides by median when the two values differ by more than 10 percent of the larger.
   - Per-replica GPU clock and throttle-reason counters are recorded over the fault window beside G5.
-  - The proxy-validation tolerance, minimum event count and decision rule are pinned, dated and published here before any spot-preemption comparison is published.
+  - The proxy-validation tolerance, minimum event count and decision rule are pinned by a numbered amendment before any spot-preemption comparison is published (numbered-amendment rule replaced 2026-09-15).
 - §11: a cross-stack comparison requires the single-stack noise floor, a pre-registered two-sample minimum detectable effect and pointwise interval bands on the curves before any winner language.
 
 ## 2026-08-20: guard window, black-hole gates and capacity calibration
