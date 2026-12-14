@@ -45,7 +45,8 @@ not applicable.
 **Sampling over `ssh`.** The phases in the experiment profile
 (`warmup_s`, `baseline_s`, `fault_window_timeout_s` and `cooldown_s`)
 add up to 1020 s. Give `gpusample.sh` a duration longer than the run and
-background the `ssh` on the client:
+background the `ssh` on the client, replacing `GPU_HOST` with the GPU
+host's name or address:
 
 ```
 ssh ubuntu@GPU_HOST percentes/deploy/phase1/gpusample.sh gpu-samples.csv 1100 &
@@ -93,7 +94,7 @@ remote run needs this of the GPU host:
 
 For this variant the campaign writes the server log and the fingerprints
 itself, as `run-N-server.log`, `run-N-fingerprint-before.txt` and
-`run-N-fingerprint-after.txt`, in place of `serverlog.sh` and
-`fingerprint.sh`. The steps of a process-kill run are listed under
-[Process kill](../../docs/ARCHITECTURE.md#process-kill) in
+`run-N-fingerprint-after.txt` for run N, counted from 1, in place of
+`serverlog.sh` and `fingerprint.sh`. The steps of a process-kill run are
+listed under [Process kill](../../docs/ARCHITECTURE.md#process-kill) in
 docs/ARCHITECTURE.md.
