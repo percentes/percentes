@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The server log for a run window, with timestamps, to OUT: a Docker
 # container's log, or a pod's log through kubectl with the context named
-# (SPEC.md §5: the weight-load and CUDA-graph capture boundaries are
+# (SPEC.md §5: the weight-load and CUDA-graph capture times are
 # log-derived).
 set -euo pipefail
 
