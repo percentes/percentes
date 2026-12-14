@@ -35,7 +35,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 ## 2026-09-29: survivor cohort and recovery verdicts
 
 - §1: the clean-delete entry says each in-flight failure is recorded under its §3 error class.
-- §2: in the two receive-path checks, the client-side TTFT is compared with the server-side histogram read from the metric families kept per sample, and the loopback canary's event-time lag against the known schedule is reported as the bound on read-loop lag, the first-token and per-gap deviations beside it.
+- §2: in the two receive-path checks, the client-side TTFT is compared with the server-side histogram read from the metric families kept per sample where `target.ttft_histogram` names it, and the loopback canary's event-time lag against the known schedule is reported as the bound on read-loop lag, the first-token and per-gap deviations beside it.
 - §3: the survivor cohort is the fault-window requests attributed to the one replica that served the baseline beside the victim; survivor figures are computed over it, pooled fault-window figures carry pooled names, and no survivor figure is published without it.
 - §5: a hold is certified only when every one of its windows is observed in full.
   - A candidate whose hold is cut off by the end of the series is reported unobserved, a verdict separate from not recovered.
