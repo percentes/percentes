@@ -50,7 +50,7 @@ admissible result.
 | Scoring cutoff | 10 s from intended dispatch, inclusive |
 | Pre-run probe | §5's probe, which gates the start: one request to an endpoint from the client host |
 | Transport classes | the outcome states and error classes of §5, with censoring at the 30 s client timeout below |
-| G2 | §7's client-validity gate: the client machine was not the bottleneck, judged per window; a failure makes that window client-invalid |
+| G2 | §7's client-validity gate: the client machine was not the bottleneck, judged per window (§7 below); a failure makes that window client-invalid |
 | Hosted-G6 | SPEC.md §6's completion gate, reported only: the fraction of scheduled measured requests completed within the 30 s client timeout, against 0.99 |
 
 The scoring cutoff is a scoring threshold and leaves the SPEC.md §3
