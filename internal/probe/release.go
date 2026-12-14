@@ -518,7 +518,8 @@ const (
 	CheckStopped = "stopped"
 	// CheckRefused is a check a request refused (RefusedBy) that the
 	// start gate did not block. It may be repeated once at its ceiling
-	// after RepeatQuiet; a refused check that decides excludes the host
+	// after RepeatQuiet; a refused check that decides at a ceiling
+	// ChooseCeilingAt reaches, on a host it leaves in, excludes the host
 	// group.
 	CheckRefused = "refused"
 	// CheckRan is any other check: its pass and bounds decide.
