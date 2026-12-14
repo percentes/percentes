@@ -179,7 +179,7 @@ type releasePages struct {
 const checkRecordUsage = "a ceiling-check record sent on the ledger the schedule froze that no cell carries, such as an excluded route's (repeatable)"
 
 // cellFilesUsage is the --cell-files flag's usage line.
-const cellFilesUsage = "the https address the cell archives are downloaded from, with no trailing slash; each route page names each cell's archive as <address>/<route>-<cell>.tar.gz"
+const cellFilesUsage = "the https address the cell archives are downloaded from, with no trailing slash; each route page names the archive of each cell with a manifest as <address>/<route>-<cell>.tar.gz"
 
 // checkCellFiles refuses cmd's --cell-files value v unless it is "" or an
 // https URL with a host, no user, query or fragment, in the form
@@ -239,8 +239,8 @@ func cellArchives(base, route string, files []report.CellFile) []report.CellFile
 // hold one record of every ceiling-check admission on the ledger up to
 // the line sched froze (checkAdmitted), and no ceiling check may be
 // admitted on a route's account group after it (lateChecks). A route
-// page names each cell's archive at the address cellFiles, and none
-// where it is "" (cellArchives).
+// page names the archive of each cell with a manifest at the address
+// cellFiles, and none where it is "" (cellArchives).
 func buildPages(out, framesRoot string, sched *schedule.Schedule, sum, ledgerPath string, checkPaths []string, cfgs []*config.Config, key *releasekey.Key, cellFiles string) (*releasePages, error) {
 	given := map[string]bool{}
 	for _, cfg := range cfgs {
