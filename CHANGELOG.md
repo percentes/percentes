@@ -122,7 +122,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
 - §3:
   - Completion-incidence curves and crossing times are published as point estimates with n, the count of requests behind each estimate; interval bands are required before any cross-provider or cross-stack comparison.
   - ITL histograms are gaps between SSE content events, labelled inter-token only where a one-token-per-event invariant is verified for the pinned server and otherwise inter-chunk.
-  - Completions up to 50 ms past the 30 s horizon stay on the curve and quantiles are claimed only inside it.
+  - Completions up to 50 ms past the 30 s horizon stay on the curve and quantiles are claimed only inside it (horizon for a release replaced 2026-10-19).
   - An inter-event gap below 1 microsecond is recorded as 1 microsecond.
 - §4, §10: baseline goodput over the pre-fault window must be at least 0.99; below that the calibration is redone and G6 fails the run.
 - §5:
@@ -138,7 +138,7 @@ Entries dated before 15 September 2026 were compiled on that date from the commi
   - lambda_max is measured by pod IP before characterization: double from 2 rps, then steps of 10 percent.
   - 30 s settle and 120 s measured per step.
   - A step passes at goodput at least 99 percent, queue mean at most 1.0 and a clean client gate.
-  - The procedure runs twice with a median-deciding third ramp on more than 10 percent disagreement (percentage base replaced 2026-08-21).
+  - The procedure runs twice with a median-deciding third ramp on more than 10 percent disagreement (disagreement calculation replaced 2026-08-21).
   - The full trace is published.
   - lambda_r is frozen at 0.65 lambda_max until a §6 pin changes (recalibration trigger for process kill replaced 2026-10-02).
 - §8: AC4 also requires that no request intended in the baseline window is unresolved at actual fire, within the 50 ms maximum send skew.
