@@ -89,6 +89,12 @@ A release cell whose warm-up did not start, or that was interrupted
 before its outcome was decided, has an empty `attempts.jsonl` and can
 lack its probe, refresh and end records.
 
+A failed write of `status-end.json` leaves the end status out of a run's
+manifest whatever its outcome, as a failed write of `balance-end.json`
+leaves out a release cell's end balance. `percentes --check-release` and
+`pages` check an end record only where the manifest names it, so a
+counted cell can pass both without its end records.
+
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model
 documentation read once more and compared with the last counted cell. A

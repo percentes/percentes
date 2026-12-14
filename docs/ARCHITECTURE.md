@@ -466,7 +466,7 @@ In the commands below, DIR is a cell's directory, FILE after `--config` the conf
 - a build revision in the manifest, and a source diff named where the build's tree was modified;
 - the recorded hash and size, or keyed hash (`readRef`), of each file the manifest names in DIR: `artifacts` and the clock, status and balance records, though not the ceiling-check record copies that the manifest's `release` record names in `probes`;
 - for a release cell, the label against its gates, the ceiling-rule verdict (`admission.CheckPublished`), and each attempt's shape and ceiling, with its connection and write times in order after its dispatch (`recordProblems`);
-- for a release cell, the dispatch series, gap histograms, canary, balance records, no answer text, and the expected and reported models;
+- for a release cell, the dispatch series, gap histograms, canary, a start balance record, no answer text, and the expected and reported models;
 - the same hashes of the files in the cell's frame directory under ROOT: the frame store, the operator file copy, the record copies and the source diff;
 - where the configuration given differs from its published form, the retained `config.yaml` beside the frames, which must hold the configuration given byte for byte.
 
