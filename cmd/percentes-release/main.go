@@ -14,7 +14,8 @@
 // labelled manifest and report pair, also for a cell stopped or blocked
 // before its ladder. A missed cell, and one whose process ended or failed
 // during it, gets its labelled pair from what its directory holds when
-// the process next reads the route's records. A cell in which a response
+// the process next reads the route's records, unless the cell stopped or
+// its attempts file was already written. A cell in which a response
 // reported a model identifier other than the expected one is labelled
 // model_mismatch. A cell that does not count is re-run on its attempt 2
 // date within the route's two re-runs. After the last cell the refresh

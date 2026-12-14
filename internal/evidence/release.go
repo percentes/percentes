@@ -61,9 +61,9 @@ func WriteConfigCopy(dir string, cfg *config.Config) error {
 // release run, and the frame store with one line per attempt. A release
 // cell that does not count passes as a labelled record, which never
 // enters its route's frame (Manifest.Counted); one whose ladder never
-// started, and an interrupted one, has empty attempts and frame files,
-// and an interrupted cell's own dispatch series need not be final or
-// match its attempts file. Every file the manifest names must exist
+// started, and an interrupted one, must have empty attempts and frame
+// files, and an interrupted cell's own dispatch series need not be final
+// or match its attempts file. Every file the manifest names must exist
 // with the SHA-256 and size it records: the config, the attempts file,
 // the report pair and the clock, status and balance records in r.Dir, a
 // release run's start balance among them, and the frame store and the

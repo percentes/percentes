@@ -85,9 +85,14 @@ A release cell adds four more records:
   [SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned)) counts as a
   dispatch with no byte sent.
 
-A release cell whose warm-up did not start, or that was interrupted
-before its outcome was decided, has an empty `attempts.jsonl` and can
-lack its probe, refresh and end records.
+A release cell whose manifest records `ladder_started` false has an
+empty `attempts.jsonl`, as does a missed or interrupted cell that `run`
+labels. A stopped cell whose evidence was not all written, and a missed
+or interrupted cell that `run` has not labelled, can lack the file. A
+cell whose process ended, or whose evidence failed to write, between the
+writes of its `attempts.jsonl` and its manifest keeps the file as
+written. `run` does not label such a cell. Any of these cells can lack
+its probe, refresh and end records.
 
 A failed write of `status-end.json` leaves the end status out of a run's
 manifest whatever its outcome, as a failed write of `balance-end.json`
