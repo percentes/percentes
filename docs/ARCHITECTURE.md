@@ -897,12 +897,12 @@ A hold makes every start of `run` exit 3 until its acknowledgement file exists u
 | Hold | Marker under `--out` | Acknowledgement file under `--ack-dir` |
 |---|---|---|
 | a stopped cell with no stop marker | none | `resume-<route>-<label>-a<attempt>` |
-| an operator abort | `<route>/abort-<UTC time>.json` | `resume-<route>-abort-<UTC time>` |
+| an operator abort before or during a cell | `<route>/abort-<UTC time>.json` | `resume-<route>-abort-<UTC time>` |
 | a stop marker: a stopped cell whose record did not write | `<route>/stop-<label>-a<attempt>.json` | `resume-<route>-stop-<label>-a<attempt>` |
 
 `<label>` is the cell label, such as weekday-04, and `<attempt>` is 1 or 2. The part of the file name after `resume-<route>-` is the hold's `<id>`: `<label>-a<attempt>` for a stopped cell, and the marker's name without `.json` for a marker.
 
-After the last run, `route.windowClose` runs the refresh command once more, compares the records with the last counted cell (`report.CompareWindowClose`) and writes `<route>/window-close.json`; `route.finish` then exits 0 or 4.
+After the last run, `route.windowClose` runs the refresh command once more, compares the records with the last counted cell, if any (`report.CompareWindowClose`), and writes `<route>/window-close.json`; `route.finish` then exits 0 or 4.
 
 ### The ladder
 

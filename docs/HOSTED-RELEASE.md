@@ -102,8 +102,14 @@ counted cell can pass both without its end records.
 
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model
-documentation read once more and compared with the last counted cell. A
-stopped route's process writes it when it next runs.
+documentation read once more and compared with the last counted cell,
+where there is one. Where that read fails, `run` writes no record and
+exits 1, or 5 on SIGTERM, and its next start tries again. A stopped
+route's process writes the record when it next runs with no cell left.
+While a stopped cell, or an operator abort (SIGINT or SIGHUP) before or
+during a cell, lacks its [acknowledgement
+file](ARCHITECTURE.md#cell-outcomes-holds-and-the-window-close) under
+`--ack-dir`, `run` exits 3 at each start, before any cell or the record.
 
 A release cell's report pair is rendered from its manifest,
 `attempts.jsonl` and the configuration alone; a pilot window's manifest
