@@ -69,11 +69,17 @@ restart policy §6 pins. After a SIGKILL (signal 9, which a process cannot
 catch) sent from the host to the container's process 1, that policy
 starts the same container again in place.
 
-`percentes-campaign` runs on the client and needs `--container`, the
+`percentes-campaign` runs on the client with
+`--config configs/phase1-process-kill.yaml`. It needs `--container`, the
 container name that `pins.container.name` records, and `--probe-direct`,
-the replica's base URL. With `--ssh-target ubuntu@GPU_HOST` it runs its
-Docker commands and the kill on the GPU host over `ssh`, and without it
-on the client itself. A remote run needs this of the GPU host:
+the replica's base URL, which its readiness checks poll. The load and
+the metrics sampling go to the configuration's `target.base_url` and
+`target.metrics_urls`, the addresses of the 16 September 2026
+calibration; `--target` and `--metrics` replace them on the run day, and
+`campaign.json` records the replacement. With
+`--ssh-target ubuntu@GPU_HOST` it runs its Docker commands and the kill
+on the GPU host over `ssh`, and without it on the client itself. A
+remote run needs this of the GPU host:
 
 - its security rules admit port 22 (SSH) and the port of the replica's
   base URL (8000 in the supplied configuration) from the client's
