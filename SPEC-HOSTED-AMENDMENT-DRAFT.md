@@ -86,9 +86,9 @@ and the scorer are frozen by hash before either endpoint is called.
 
 **§1 target and comparison scope.** For a pilot, the complete request
 URL is configured per endpoint and recorded, and the harness appends
-nothing. A two-endpoint
-descriptive table is permitted: per pair, each endpoint's counts side by
-side and their difference; across pairs, the mean and range of the
+nothing. A two-endpoint descriptive table is permitted: per pair, each
+endpoint's counts side by side and, for a compatible, client-valid pair
+(§5 below), their difference; across pairs, the mean and range of those
 differences within each segment of the series (§6 below). The SPEC.md §3
 bar on comparison tables without interval bands stands for any ranked
 claim and any interval; a pilot table ranks nothing and carries no
@@ -179,17 +179,20 @@ answers by the scoring cutoff over all scheduled measured requests,
 numerator and denominator shown.
 
 **§8 reporting.** The report shows, per pair: the headline for each
-endpoint and the difference; task correctness by the 30 s deadline;
-schema failures, refusals and length limits; the status and error
-classes; time to first visible content and completed-answer latency as
-distributions labelled client-observed and conditional on their cohort,
-with excluded outcomes beside them; billed usage where the response
-carries it; chunk counts labelled as chunks. Across pairs it shows the
-mean and range of the differences within each segment. With the table
-it shows the class counts of the frozen labels and, per endpoint per
-pair, the matrix of the scored answer label against the frozen label
-over that pair's measured requests, so a majority-class answer is
-visible.
+endpoint and, for a compatible, client-valid pair, the difference
+between the headline numerators (the endpoint the pilot configuration
+lists first minus the other, whatever the run order); task correctness
+by the 30 s deadline; schema failures, refusals and length limits; the
+status and error classes; time to first visible content and
+completed-answer latency as distributions labelled client-observed and
+conditional on their cohort, with excluded outcomes beside them; billed
+usage where the response carries it; chunk counts labelled as chunks.
+Across pairs it shows the mean and range of the differences within each
+segment. With the table it shows the class counts of the frozen labels
+and, per endpoint per pair, the matrix of the scored answer label
+against the frozen label over that pair's measured requests, with a
+`none` column for a request with no parsed answer label, so a
+majority-class answer is visible.
 
 **§9 artifacts.** As §9, plus a manifest carrying the hashes and roles
 above, the permutations and orders, the pre-run probe results, and the
