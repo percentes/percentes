@@ -178,9 +178,14 @@ retained copy.
 SPEC-HOSTED §3 excludes a route whose confidential limit fails at the
 binding rate, its page naming the limit by dimension, source and keyed
 hash. `run` refuses to start a route whose recorded value of that limit
-does not admit one of its step rates, and `pages` lists the route among
-the scheduled routes that ran no cell, giving its host group's ceiling
-choice as the reason and not naming the limit.
+does not admit one of its step rates: it names on standard error, by its
+dimension alone, the first limit in `target.limits` that refuses that
+step, and writes no file. `pages` then lists the route as excluded where
+its host group's ceiling-check records exclude it, and otherwise among
+the scheduled routes that ran no cell, with the ceiling choice as the
+reason. Neither the page nor the index names the limit, though §3
+requires the page to. `publish-check` refuses a page that differs from
+the one `pages` writes.
 
 A keyed hash here is an HMAC-SHA256 (a hash-based message authentication
 code built on SHA-256) under the release key: 32 random bytes that
