@@ -95,10 +95,10 @@
 // Exit codes: 0 = the route's runs are over and every cell counts, or
 // the ceiling check passed with the input and output bounds and run
 // accepts the model ids it reported, or ceiling-check --recover settled
-// a check; 2 = the ceiling check failed, was refused or blocked, stopped
-// on an interruption or at a request that reached no connection, or
-// reported a model id on which run refuses the route, or a Go panic or
-// fatal error in any command;
+// a check or installed a record; 2 = the ceiling check failed, was
+// refused or blocked, stopped on an interruption or at a request that
+// reached no connection, or reported a model id on which run refuses the
+// route, or a Go panic or fatal error in any command;
 // 3 = the route stopped (a ledger refusal, a documented billing refusal,
 // a clock offset above the pinned bound, limits read at a cell's start
 // that no longer admit the route's steps at its newest recorded price, a

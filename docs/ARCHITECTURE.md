@@ -677,7 +677,7 @@ The last three rows apply only to a stream with no undecodable or dropped event.
 
 An in-band error of a type that `target.error_docs` does not map to 429 or 500 to 599 refuses nothing: it fails the check (`ceilingFail`), as an undecodable or dropped event does. A documented billing refusal, by status or in-band, blocks the start, and the record is `stopped`.
 
-Once the check is admitted, `ceiling-check` exits 2 on each outcome [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 instead where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
+Once the check is admitted, `ceiling-check` exits 0 or 2 on the outcomes [the subcommand table](#the-release-runner) lists (`checkOutcome`). It exits 1 instead where the record, or what it withholds under `--frames`, does not write (`writeCheck`), or the ledger does not settle the admission (`sendCeiling`); a record that did not write goes to standard error.
 
 `checkOutcome` prints each exit-2 outcome on a line starting `<route>: ` and one of the words below. A `NOT CHARACTERIZED` line can come before one of the others.
 
@@ -723,7 +723,9 @@ A check whose responses report no model prints no `NOT CHARACTERIZED` line: wher
 | the route, or its account group, has a ceiling check the ledger has not settled | `Ledger.AdmitCeilingCheck` |
 | the ledger holds no price at the check's token bounds, or the check's ten requests would take the route's or the release's projected liability over its cap; the ledger records a refused line | `Ledger.AdmitCeilingCheck` |
 
-With `--recover` it refuses, sending nothing, where another process holds the route's lock, the ceiling or byte cap on an unsettled admission's line differs from `--config` and `--byte-cap`, or no check of the route is unsettled (`recoverChecks`). With `--recover`, the table's rows through `ledgerChecks` apply and the later rows do not; it also exits 1 where the ledger's state or an interrupted record does not read.
+A check whose record did not write prints the record on standard error, and `--recover --record FILE` installs it from FILE whether or not its admission is settled. Plain `--recover` writes an interrupted record, with the outcome `stopped`, for each unsettled admission of the route that has no record under `--out`, and settles that admission at its whole reservation; `--record` then refuses the printed record as a second record of that admission, so `--recover --record` has to come before any plain `--recover`.
+
+Plain `--recover` refuses, sending nothing, where another process holds the route's lock, the ceiling or byte cap on an unsettled admission's line differs from `--config` and `--byte-cap`, or no check of the route is unsettled (`recoverChecks`). With `--recover`, the table's rows through `ledgerChecks` apply and the later rows do not; it also exits 1 where the ledger's state or an interrupted record does not read.
 
 With `--record` it refuses, in this order, a record that does not read or decode, a route whose lock another process holds, a record of another route, ledger or shape, one whose line admits no ceiling check of the route or already has a record, one at another ceiling or byte cap, and one `ReleaseRecord.Verify` refuses (`installRecord`). Each refusal exits 1, as does a record write or a settlement that fails in either mode.
 
