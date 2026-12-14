@@ -36,10 +36,10 @@ var windowSlackS = big.NewRat(1, 10)
 // Plan is the traffic the ceiling rule tests a route with: one cell's
 // warm-up requests and measured requests per step, the cells in the
 // edition with re-runs and the probe requests. Attempts are the route's
-// cell attempts in the frozen schedule and ChecksUTC the send times of
-// the ceiling-check requests on the route's account; a daily limit takes
-// both over each reset day. With exact counts, a cell's counts are the
-// largest of any cell's.
+// cell attempts in the frozen schedule and ChecksUTC the admission time
+// of each ceiling-check request reserved for a scheduled route on the
+// route's account group; a daily limit takes both over each reset day.
+// With exact counts, a cell's counts are the largest of any cell's.
 type Plan struct {
 	WarmupRequests int         `json:"warmup_requests"`
 	StepRequests   []int       `json:"step_requests"`

@@ -473,7 +473,7 @@ func scheduledAttempts(sched *schedule.Schedule, route string) []admission.Attem
 	return out
 }
 
-// checkTimes are the send times the ledger entries record for the
+// checkTimes are the times the ledger entries record for the
 // ceiling-check requests on route's account group in sched, each probe
 // admission's reserved requests at its time: the group's routes, or the
 // route alone where it names none.

@@ -640,7 +640,7 @@ Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step
 |---|---|
 | public rate, token or spend-window limit | the requests it admits in each evaluation window (`evaluation_windows_s`), over W + 0.1 s, with W the window's length, adding the hard timeout to the divisor where marked `output_at_generation` |
 | concurrency limit | the limit over the hard timeout |
-| daily limit | for each reset day in its `reset_zone` that holds an attempt: the rate at which the day's attempts and its ceiling-check requests fit within the limit. Each attempt counts as one cell at nominal counts plus one probe request, and each check request counts at the highest ceiling the shape permits. The term is the least rate over those days (`rule.dailyRate`). An attempt's interval runs from `ReleaseStartTolerance` (15 minutes) before its scheduled start until that tolerance and one cell length after it. A day holds every first attempt whose interval touches it and at most `ReleaseReruns` (2) re-runs |
+| daily limit | for each reset day in its `reset_zone` that holds an attempt: the rate at which the day's attempts and its ceiling-check requests fit within the limit. Each attempt counts as one cell at nominal counts plus one probe request. The day's check requests are the ten that each ceiling-check admission of a scheduled route on the route's account group reserves, dated by its ledger line (`checkTimes`) and counted at the route's input bound and the highest ceiling its shape permits. On a token limit, a check of a route with a larger shape therefore counts fewer tokens here than at its own bounds. SPEC-HOSTED §3 counts each request sent, on the day it was sent. A check admitted before a reset that sends after it counts here only on the earlier day. The term is the least rate over those days (`rule.dailyRate`). An attempt's interval runs from `ReleaseStartTolerance` (15 minutes) before its scheduled start until that tolerance and one cell length after it. A day holds every first attempt whose interval touches it and at most `ReleaseReruns` (2) re-runs |
 | spend per month, route cap | the rate at which `ReleaseCells` (12) cells and `ReleaseReruns` (2) re-runs at nominal counts, with `ReleaseProbeAllowance` (100) probe requests, cost no more than the limit (`rule.capRate`) |
 | auto-reload threshold | the rate at which one cell at nominal counts costs no more than the threshold |
 | `target.unpublished_limits` entry | 0.5 requests per second |
@@ -648,7 +648,7 @@ Nominal counts are a cell's requests per unit rate: `warmup_s` × the first step
 
 `ExpectedPlan` gives the count rule: floor(r·T) requests in a T-second segment at rate r.
 
-`CeilingRule` then tests each step on integer counts, over the cell up to that step: the largest warm-up count plus the largest count of each step through it, over every attempt in the frozen schedule (`exactPlan`). The cap and reload tests of a step use that cell. The daily test counts each of a reset day's attempts as that cell plus one probe request, and adds the day's check requests.
+`CeilingRule` then tests each step on integer counts, over the cell up to that step: the largest warm-up count plus the largest count of each step through it, over every attempt in the frozen schedule (`exactPlan`). The cap and reload tests of a step use that cell. The daily test covers every reset day with an attempt or a check request: it counts each of the day's attempts as that cell plus one probe request, and adds the day's check requests.
 
 #### The ceiling check
 
