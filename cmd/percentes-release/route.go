@@ -1152,8 +1152,9 @@ func (r *route) hasAttempt2(label string) bool {
 // it even when its evidence then failed to write. An operator abort
 // writes its marker at the signal, naming the cell in progress or the
 // run the loop waits for (abortHold), or when that cell or the wait ends,
-// and stops the route; one that ends the loop with no run left stops it
-// before the window close, with no marker. SIGTERM writes no marker and
+// and stops the route, also where no marker write succeeds, then held
+// only by a cell it stopped; one that comes before the window close with
+// no run left stops it, with no marker. SIGTERM writes no marker and
 // ends the loop with exitTerminated before the next label, wait, cell or
 // window close, or once the cell in progress ends unless it stopped the
 // route. A wait that ends for another cause is an execution error. Each
@@ -1254,9 +1255,9 @@ func (r *route) loop(ctx context.Context) (int, error) {
 // cellEnded prints the outcome of next's cell, rec, which ended with
 // err, and returns loop's exit code, with done false where the loop goes
 // on. From here until the loop names the next run, an abort names none.
-// An operator abort during the cell stops the route, held by its marker,
-// which is written now where the signal's write failed; SIGTERM ends the
-// loop with exitTerminated, or exitStopped where the cell stopped.
+// An operator abort during the cell stops the route, held by its marker
+// where a write succeeds, at the signal or now; SIGTERM ends the loop
+// with exitTerminated, or exitStopped where the cell stopped.
 func (r *route) cellEnded(ctx context.Context, hold *abortHold, next schedule.Run, rec *cellRecord, err error) (int, bool, error) {
 	cause := context.Cause(ctx)
 	aborted := errors.Is(cause, loadgen.ErrOperatorAbort)

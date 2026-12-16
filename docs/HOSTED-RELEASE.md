@@ -124,6 +124,11 @@ While a stopped cell, or an operator abort (SIGINT or SIGHUP) before or
 during a cell, lacks its [acknowledgement
 file](ARCHITECTURE.md#cell-outcomes-holds-and-the-window-close) under
 `--ack-dir`, `run` exits 3 at each start, before any cell or the record.
+`run` records an abort in a marker, `<route>/abort-<UTC time>.json`
+under `--out`. Where the abort came during a cell or the wait for one
+and no write of that marker succeeds, `run` exits 3, printing
+`<route>: abort marker not written:` and the error. A later start then
+exits 3 only for a cell the abort stopped.
 
 A release cell's report pair is rendered from its manifest,
 `attempts.jsonl` and the configuration alone; a pilot window's manifest

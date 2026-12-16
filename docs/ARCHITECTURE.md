@@ -835,7 +835,7 @@ With `--record` it refuses, in this order, a record that does not read or decode
 | a cell that `route.state` finds unlabelled does not label | `labelCell` |
 | no run is left: an operator abort stops the route before the window close (exit 3), or the window close fails | `route.windowClose` |
 | a run whose start passed more than `StartTolerance` ago has a `missed` record that does not write | `route.writeNew` |
-| an operator abort comes during the wait for the next run, and `run` writes an abort marker (exit 3); the wait ends on any other error (exit 1) | `abortHold.write`, `waitUntil` |
+| an operator abort comes during the wait for the next run, and `run` writes an abort marker, or prints that it did not (exit 3); the wait ends on any other error (exit 1) | `abortHold.write`, `waitUntil` |
 
 Like `run`, `pages` reads the ceiling-check records, and [its table](#pages) lists its refusals.
 
@@ -849,7 +849,7 @@ Like `run`, `pages` reads the ceiling-check records, and [its table](#pages) lis
 2. Read the cell records (`route.state`), recovering the label of a cell left running; exit 3 while a hold has no acknowledgement file (`route.holds`).
 3. Label each unlabelled cell, writing its labelled manifest and report pair from what its directory holds (`labelCell`).
 4. Record as `missed`, with no command run, a run whose start passed more than `StartTolerance` (15 minutes) ago.
-5. Wait for the next run's start; an operator abort in the wait writes an abort marker and exits 3.
+5. Wait for the next run's start; an operator abort in the wait writes an abort marker, or prints that it did not, and exits 3.
 6. Run the cell (`runCell`), then go back to step 2. After the last run, write the window-close record (the route's limits and model documentation read once more) and exit (`route.windowClose`, `route.finish`).
 
 `runCell` (`cmd/percentes-release/cell.go`):
@@ -889,7 +889,7 @@ Each cell ends with one of the outcomes below; the holds and the window close fo
 | `model_mismatch` | a response reported another model |
 | `blocked` | an operator-record, refresh, balance, clock-reading, repeated-price or probe-status block before the warm-up |
 | `stopped` | a route stop, or an operator abort before the outcome was decided; `run` exits 3 |
-| `interrupted` | the process ended, SIGTERM came, or an execution error ended the cell before its manifest was written, where the cell had not stopped; the next start labels it (`labelCell`) unless its `attempts.jsonl` was written |
+| `interrupted` | the process ended, SIGTERM came, or an execution error ended the cell before its manifest was written, where the cell had not stopped; a later start labels it (`labelCell`) once every hold has its acknowledgement file, unless its `attempts.jsonl` was written |
 | `missed` | the start or the ladder epoch was more than 15 minutes late |
 
 The labels are `CellCounted` to `CellInterrupted` in `internal/evidence/cell.go`. Every outcome but `counted` takes the re-run: each attempt 1 that did not count is re-run on its attempt 2 date while the route has fewer than two re-runs. The cell's JSON records go through `evidence.ReplaceFile`, so a crash leaves the old file or the new one.
@@ -899,10 +899,12 @@ A hold makes every start of `run` exit 3 until its acknowledgement file exists u
 | Hold | Marker under `--out` | Acknowledgement file under `--ack-dir` |
 |---|---|---|
 | a stopped cell with no stop marker | none | `resume-<route>-<label>-a<attempt>` |
-| an operator abort before or during a cell | `<route>/abort-<UTC time>.json` | `resume-<route>-abort-<UTC time>` |
+| an operator abort before or during a cell, where its marker is written | `<route>/abort-<UTC time>.json` | `resume-<route>-abort-<UTC time>` |
 | a stop marker: a stopped cell whose record did not write | `<route>/stop-<label>-a<attempt>.json` | `resume-<route>-stop-<label>-a<attempt>` |
 
 `<label>` is the cell label, such as weekday-04, and `<attempt>` is 1 or 2. The part of the file name after `resume-<route>-` is the hold's `<id>`: `<label>-a<attempt>` for a stopped cell, and the marker's name without `.json` for a marker.
+
+Where an operator abort came during a cell or the wait for the next run and no write of its marker succeeds, `run` exits 3, printing `<route>: abort marker not written: <error>`. That abort then holds later starts only through a cell it stopped.
 
 After the last run, `route.windowClose` runs the refresh command once more, compares the records with the last counted cell, if any (`report.CompareWindowClose`), and writes `<route>/window-close.json`; `route.finish` then exits 0 or 4.
 
