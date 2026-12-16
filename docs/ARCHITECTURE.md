@@ -947,7 +947,7 @@ The transport's idle pool holds 2 × the top step's rate × the hard timeout, pl
 | Hosted-G6, throughput | in-time over scheduled against `PinnedBaselineGoodputMin` (0.99), and over the requests that were not `connect` or `reset` errors; completions per second over `release.ladder.step_s` | `cellTable`, `pool` (G6); `throughput` |
 | Incidence curve and quantiles | Wilson band; quantiles in the SPEC.md §3 form, refused beyond the hard timeout | `curve`, `incidence` |
 | Distributions | failure timing, TTFT, whole answer, by connection reuse, content events, tokens, prompt tokens, gap histogram | `signals`, `distribution`, `promptTokens` |
-| `status_429` records | 30 s bins and each refusal's rate-limit and `Retry-After` headers and documented meaning (`status_429`, `warmup_status_429`, `dispatch_to_write`) | `segment`, `refusalDoc` |
+| `status_429` records | 30 s bins and each refusal's rate-limit and `Retry-After` headers and documented meaning, matched on the error code or type `attempts.jsonl` records, which holds no error code on a route with a confidential limit (`status_429`, `warmup_status_429`, `dispatch_to_write`) | `segment`, `refusalDoc` |
 
 | Route-page addition | Content | Code |
 |---|---|---|

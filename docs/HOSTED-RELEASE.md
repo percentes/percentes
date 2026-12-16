@@ -244,6 +244,14 @@ attempts file carry each in-band error object as a stand-in with its
 keyed hash. The frame store and `probe-retained.json` keep the texts;
 [Operator rules](#operator-rules) gives the cases where neither does.
 
+On such a route `attempts.jsonl` also leaves out each response's error
+code and status string, so a route page prints neither beside a 429,
+though SPEC-HOSTED §5 has it print both. The frame store keeps them. A
+route page gives a 429 the documented meaning of a `target.error_docs`
+entry at status 429 whose `type` is the error code or error type
+`attempts.jsonl` records. On such a route a 429 whose code alone matches
+an entry therefore publishes as an unclassified 429.
+
 Each cell's manifest names the frame store, the operator file and its
 records by keyed hash, with no byte count, and the route's window-close
 record names the operator file and its records the same way; the
