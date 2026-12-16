@@ -892,7 +892,7 @@ Each cell ends with one of the outcomes below; the holds and the window close fo
 | `interrupted` | the process ended or an execution error ended the cell before its manifest was written, where the cell was not stopped, or SIGTERM came before the ladder's end, where it was neither stopped nor blocked; a later start labels it (`labelCell`) once every hold has its acknowledgement file, unless its `attempts.jsonl` was written |
 | `missed` | the start or the ladder epoch was more than 15 minutes late |
 
-The labels are `CellCounted` to `CellInterrupted` in `internal/evidence/cell.go`. Every outcome but `counted` takes the re-run: each attempt 1 that did not count is re-run on its attempt 2 date while the route has fewer than two re-runs. The cell's JSON records go through `evidence.ReplaceFile`, so a crash leaves the old file or the new one.
+The labels are `CellCounted` to `CellInterrupted` in `internal/evidence/cell.go`. Every outcome but `counted` takes the re-run: of a route's attempt 1 runs that did not count, the first two in start order are each re-run on their attempt 2 date (`route.state`). The cell's JSON records go through `evidence.ReplaceFile`, so a crash leaves the old file or the new one.
 
 A hold makes every start of `run` exit 3 until its acknowledgement file exists under `--ack-dir` (`route.holds`, `route.ackFile`, `cmd/percentes-release/hold.go`); `run` prints a line naming that file for each hold.
 
