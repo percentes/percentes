@@ -101,7 +101,17 @@ A failed write of `status-end.json` leaves the end status out of a run's
 manifest whatever its outcome, as a failed write of `balance-end.json`
 leaves out a release cell's end balance. `percentes --check-release` and
 `pages` check an end record only where the manifest names it, so a
-counted cell can pass both without its end records.
+counted cell can pass both without its end records. `run` prints nothing
+when either write fails. Before `pages`, count each manifest's end
+records, with OUT the directory given to `run` as `--out`:
+
+```
+grep -c -E '"(status|balance)_end"' OUT/*/*/manifest.json
+```
+
+A count below 2 marks a manifest that lacks an end record. No flag of
+`pages`, `pack` or `publish-check` leaves out a counted cell that lacks
+one.
 
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model

@@ -1079,6 +1079,8 @@ The last column of [the evidence files table](#the-evidence-files) gives each fi
 | `artifacts` | `attempts.jsonl`, `refresh.json`, `probe.json`, `dispatch.json`, `report.json`, `report.txt` |
 | `release.probes` | the `ceiling-probe-<route>-<ceiling>-<ledger line>.json` copies |
 
+A failed write of `status-end.json` or `balance-end.json` leaves its field out of the cell's manifest, and the cell keeps its outcome. [What a hosted run writes](HOSTED-RELEASE.md#what-a-hosted-run-writes) gives the check that finds such a cell.
+
 The manifest also names files that stay retained. `frames` names the frame store. `operator` and `records` name the operator file and its records, whose copies `Operator.WriteCopies` writes beside the frames as `operator.json` and `records/`. Where the route has a confidential limit, these three carry `hmac_sha256` and no `bytes`. `ledger` gives the admission ledger's hash, size and line count; no release command writes the ledger into the published set.
 
 Where a build's tree was modified, the manifest names the source diff by hash in `source.diff`, and that hash publishes with the manifest. The diff itself is retained: its copy is among the record copies beside the frames, where `percentes --check-release` checks it (SPEC-HOSTED §9). `cell.json` is a working record the manifest does not name; its outcome reaches the published set through the manifest's `release` record.
