@@ -65,7 +65,9 @@ A pilot window (one endpoint's warm-up and measured requests in a pilot
 session) refused admission, or not started because the session had
 stopped, writes none of these. One blocked at its pre-run probe, or
 stopped after the probe and before its load started, keeps only its
-endpoint status at start, clock offset and probe record.
+endpoint status at start, clock offset and probe record. One whose frame
+store fails to write still writes its attempts file and a manifest that
+names no frame store.
 
 Shape S is the request shape whose requests each carry a synthetic
 support ticket. A byte cap is the length in bytes each ticket is cut at,
