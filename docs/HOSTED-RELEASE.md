@@ -132,8 +132,8 @@ exits 3 only for a cell the abort stopped.
 
 A release cell's report pair is rendered from its manifest,
 `attempts.jsonl` and the configuration alone; a pilot window's manifest
-names no report pair. Each cell's published files are one compressed
-archive on a GitHub release of this repository, named
+names no report pair. The published files of each cell with a manifest
+are one compressed archive on a GitHub release of this repository, named
 `<route>-<cell>.tar.gz`. For example, `azure-weekend-08-a2.tar.gz` is
 the second attempt at a weekend 08:00 UTC cell. Given the release's
 download address with `--cell-files`, `percentes-release pages` writes

@@ -1070,7 +1070,7 @@ With `--write-page` it writes `publication.md` and `publication.json` (`Publicat
 
 ### What is published and what is retained
 
-The last column of [the evidence files table](#the-evidence-files) gives each file's status: published with the release, or retained by the operator and unpublished. A release publishes the pages, each route's evidence pack, each `window-close.json` and the files in the table below, which a cell manifest names (SPEC-HOSTED §9). Each cell's files go out as one compressed archive, `<route>-<cell>.tar.gz`, where `<cell>` is the cell's directory name. The archive is attached to a GitHub release of this repository and named on its route's page.
+The last column of [the evidence files table](#the-evidence-files) gives each file's status: published with the release, or retained by the operator and unpublished. A release publishes the pages, each route's evidence pack, each `window-close.json` and the files in the table below, which a cell manifest names (SPEC-HOSTED §9). The files of each cell with a manifest go out as one compressed archive, `<route>-<cell>.tar.gz`, where `<cell>` is the cell's directory name. The archive is attached to a GitHub release of this repository and named on its route's page.
 
 | Manifest field | File |
 |---|---|
@@ -1085,7 +1085,7 @@ A failed write of `status-end.json` or `balance-end.json` leaves its field out o
 
 The manifest also names files that stay retained. `frames` names the frame store. `operator` and `records` name the operator file and its records, whose copies `Operator.WriteCopies` writes beside the frames as `operator.json` and `records/`. Where the route has a confidential limit, these three carry `hmac_sha256` and no `bytes`. `ledger` gives the admission ledger's hash, size and line count; no release command writes the ledger into the published set.
 
-Where a build's tree was modified, the manifest names the source diff by hash in `source.diff`, and that hash publishes with the manifest. The diff itself is retained: its copy is among the record copies beside the frames, where `percentes --check-release` checks it (SPEC-HOSTED §9). `cell.json` is a working record the manifest does not name; its outcome reaches the published set through the manifest's `release` record.
+Where a build's tree was modified, the manifest names the source diff by hash in `source.diff`, and that hash publishes with the manifest. The diff itself is retained: its copy is among the record copies beside the frames, where `percentes --check-release` checks it (SPEC-HOSTED §9). `cell.json` is a working record the manifest does not name; its outcome reaches the published set through the manifest's `release` record. For a stopped attempt with no manifest, `pages` reads the reasons and billing refusals it publishes from `cell.json`.
 
 ### The end-to-end test
 
