@@ -609,7 +609,7 @@ func ceilingChoice(cfg *config.Config, configs map[string]*config.Target, files 
 // the schedule froze, are given, the records must hold one record of each
 // ceiling-check admission there of a host (checkAdmitted). Where
 // excluding is set, a model fault in this route's own records
-// (probe.ModelFault) excludes the host group as not characterized;
+// (probe.ModelFault) excludes this route as not characterized;
 // otherwise it is refused.
 func ceilingChoiceFor(cfg *config.Config, configs map[string]*config.Target, files []string, byteCap int, ledger string, entries []admission.Entry, excluding bool) (probe.CeilingChoice, map[string][]byte, []*probe.ReleaseRecord, error) {
 	var none probe.CeilingChoice
