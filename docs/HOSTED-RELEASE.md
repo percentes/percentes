@@ -96,7 +96,9 @@ or interrupted cell that `run` has not labelled, can lack the file. A
 cell whose process ended, or whose evidence failed to write, between the
 writes of its `attempts.jsonl` and its manifest keeps the file as
 written. `run` does not label such a cell. Any of these cells can lack
-its probe, refresh and end records.
+its probe, refresh and end records. An interrupted cell that `run`
+labels at a later start has its end status and balance read at that
+start.
 
 A failed write of `status-end.json` leaves the end status out of a run's
 manifest whatever its outcome, as a failed write of `balance-end.json`
