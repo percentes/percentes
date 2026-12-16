@@ -17,10 +17,11 @@ import (
 
 // Cell outcomes (SPEC-HOSTED HA3 point 16). A counted cell enters its
 // route's frame; a cell with any other outcome is a labelled record that
-// never does. A missed cell never started. An interrupted cell's process
-// ended or failed before its evidence was written: its requests went with
-// the process, so its attempts file and frame store are empty, and its
-// own dispatch series is the running one as last written. A
+// never does. A missed cell did not start its ladder. An interrupted
+// cell's process ended or failed before all its evidence was written. A
+// missed or interrupted cell labelled after the fact has an empty
+// attempts file and frame store, and its own dispatch series is the one
+// its directory holds, or an empty one where it holds none. A
 // model_mismatch cell had a response whose reported model identifier
 // differs from the expected one (SPEC-HOSTED §2 reported identifier).
 const (
@@ -46,7 +47,9 @@ type Cell struct {
 	// Outcome and Reasons are the cell's label: why it does not count, or
 	// where the backoff rule ended a counted cell's ladder. LadderStarted
 	// is false for a cell stopped, blocked or missed before its ladder,
-	// whose attempts file and frame store are empty.
+	// and for an interrupted one labelled after the fact whose records
+	// hold no ladder epoch or dispatch; such a cell's attempts file and
+	// frame store are empty.
 	Outcome       string   `json:"outcome"`
 	Reasons       []string `json:"reasons,omitempty"`
 	LadderStarted bool     `json:"ladder_started"`

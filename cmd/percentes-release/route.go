@@ -1087,8 +1087,7 @@ func (r *route) probeRecordBilling(dir string) (*routeStop, error) {
 
 // unlabelled reports whether the record is of a cell that may have no
 // manifest: a missed or interrupted cell, which a manifest labels after
-// the fact, or a stopped one whose evidence failed to write, which keeps
-// its run record alone.
+// the fact, or a stopped one whose record carries an error.
 func (c *cellRecord) unlabelled() bool {
 	return c.Outcome == outcomeMissed || c.Outcome == outcomeInterrupted || c.Outcome == outcomeStopped && c.Error != ""
 }
