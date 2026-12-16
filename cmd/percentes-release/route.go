@@ -601,8 +601,8 @@ func ceilingChoice(cfg *config.Config, configs map[string]*config.Target, files 
 // routes that spend a byte cap (probe.Spent), each sent on ledger and
 // re-derived from its requests; it refuses byteCap above a spent cap,
 // and a host's record at a byte cap other than byteCap unless it was
-// stopped or the cap is spent and above byteCap, where the record
-// decides nothing (probe.ChooseCeilingAt). A host's record is verified
+// stopped or the cap is spent and above byteCap, where the record is not
+// a deciding record (probe.ChooseCeilingAt). A host's record is verified
 // under its route's configuration (frozenVerify). A host's repeat of a
 // refused check must start at least probe.RepeatQuiet of the host's
 // target after the refused check's end. Where entries, the ledger lines

@@ -36,7 +36,7 @@ type routeExclusion struct {
 // from: its file name as a cell carries it, SHA-256, route, ceiling,
 // Shape S byte cap, admission line and outcome
 // (probe.ReleaseRecord.Outcome); Superseded marks a record at a spent
-// byte cap above the release's, which decides nothing.
+// byte cap above the release's, which is not a deciding record.
 type exclusionRecord struct {
 	Name       string `json:"name"`
 	SHA256     string `json:"sha256"`
