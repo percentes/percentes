@@ -33,9 +33,10 @@ A pilot is two endpoints (provider, model identifier, account tier each),
 one task, six paired sessions on distinct dates, one client host, and one
 report to the person who named the two endpoints. Its rows describe those
 sessions. It publishes no winner, no grade, no interval claim, no 99th
-percentile, and no figure across pairs other than the mean and range of
-the per-pair differences. A tied or inconsistent table is an
-admissible result.
+percentile, and no figure across pairs other than the pair counts and,
+within each segment of the series (§6 below), the mean and range of the
+per-pair differences. A tied or inconsistent table is an admissible
+result.
 
 **Terms.**
 
@@ -192,9 +193,10 @@ status and error classes; time to first visible content and
 completed-answer latency as distributions labelled client-observed and
 conditional on their cohort, with excluded outcomes beside them; billed
 usage where the response carries it; chunk counts labelled as chunks.
-Across pairs it shows the mean and range of the differences within each
-segment. With the table it shows the class counts of the frozen labels
-and, per endpoint per pair, the matrix of the scored answer label
+Across pairs it shows each segment's count of compatible, client-valid
+pairs and, for a segment with any, the mean and range of their
+differences. With the table it shows the class counts of the frozen
+labels and, per endpoint per pair, the matrix of the scored answer label
 against the frozen label over that pair's measured requests, with a
 `none` column for a request with no parsed answer label, so a
 majority-class answer is visible.
