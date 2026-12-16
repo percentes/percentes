@@ -2,8 +2,8 @@
 # A CSV header line and one row per GPU of pstate, clocks, temperature,
 # power draw, utilization and active throttle reasons, then the same rows
 # once a second, to OUT (SPEC.md §10: clock and throttle-reason counters,
-# reported beside G5). For DURATION seconds when given, else until
-# killed. The first query is checked before the loop.
+# reported beside G5). The repeated rows stop after DURATION seconds
+# when given, else when the script is killed.
 set -euo pipefail
 
 usage() { echo "usage: $0 OUT [DURATION_SECONDS]" >&2; exit 2; }
