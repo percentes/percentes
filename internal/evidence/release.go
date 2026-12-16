@@ -63,14 +63,16 @@ func WriteConfigCopy(dir string, cfg *config.Config) error {
 // enters its route's frame (Manifest.Counted); one whose ladder never
 // started, and an interrupted one, must have empty attempts and frame
 // files, and an interrupted cell's own dispatch series need not be final
-// or match its attempts file. Every file the manifest names must exist
-// with the SHA-256 and size it records: the config, the attempts file,
-// the report pair and the clock, status and balance records in r.Dir, a
-// release run's start balance among them, and the frame store and the
-// operator copies in the run's frame directory. On a target with a
-// confidential limit the frame store, the operator file and its records
-// must be keyed, with the HMAC-SHA256 under r.Key the manifest records,
-// and elsewhere none may be. r.Config is the file as
+// or match its attempts file. Every file the manifest names, other
+// than the admission ledger and the ceiling-check record copies in
+// Release.Probes, must exist with the SHA-256 and size the manifest
+// records: the config as published, the attempts file, the report pair
+// and the clock, status and balance records in r.Dir, a release run's
+// start balance among them, and the frame store and the operator
+// copies in the run's frame directory. On a target with a confidential
+// limit the frame store, the operator file and its records must be
+// keyed, with the HMAC-SHA256 under r.Key the manifest records, and
+// elsewhere none may be. r.Config is the file as
 // loaded: the manifest names the file as published
 // (config.Config.Published), a release cell's ceiling-rule verdict must
 // be the one published from r.Config's limits
