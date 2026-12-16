@@ -38,7 +38,7 @@ const (
 	UnknownTermination Class = "unknown_termination"
 	// InstrumentIncompatible: a response the client does not understand,
 	// as flagged by the caller or shown by a finish reason the rule does
-	// not name. Unscorable; never a provider row.
+	// not name. Unscorable; counted in its own class.
 	InstrumentIncompatible Class = "instrument_incompatible"
 )
 
