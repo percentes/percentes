@@ -478,9 +478,10 @@ type Hooks struct {
 
 // Run executes the full scheduled load against cfg.Target.EndpointURL,
 // or cfg.Target.BaseURL plus /v1/chat/completions when that is empty.
-// It returns when every scheduled request has reached a terminal state
-// (which can be up to the client timeout after the last dispatch), and
-// for a release run once the last attempted step's drain has ended.
+// It returns once every request it dispatched has reached a terminal
+// state (which can be up to the client timeout after the last dispatch),
+// and for a release run that ctx did not stop, once the last attempted
+// step's drain has ended.
 func Run(ctx context.Context, cfg *config.Config, hooks *Hooks) (*Result, error) {
 	return run(ctx, cfg, hooks, evaluateGates)
 }
