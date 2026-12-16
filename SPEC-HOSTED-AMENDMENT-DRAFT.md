@@ -144,8 +144,9 @@ pilot, on the reserve date of the replaced session's day type, for a
 session whose window was client-invalid, with the replaced session's
 endpoint order, both attempts retained. Fewer than six
 compatible, client-valid pairs after that replacement labels the pilot
-incomplete, with the actual pair count and every unmatched window shown.
-No adverse endpoint result is re-run.
+incomplete, with the actual pair count shown and each pair that is not
+compatible or not client-valid listed with its reasons. No adverse
+endpoint result is re-run.
 
 **§5 outcomes.** The transport classes apply unchanged. Task outcomes are
 recorded beside them per request: correct and complete by the scoring
@@ -158,7 +159,11 @@ poorly; a window is client-invalid only on independent evidence: a missed
 dispatch, a process failure, a wrong recorded configuration, a tripwire,
 or a failed G2 gate. An instrument-incompatible response blocks the
 affected task comparison until the client understands the contract; the
-attempt is retained as unscorable and is never a provider row.
+attempt is retained as unscorable and counts in its window as
+instrument-incompatible. A pair is compatible when both of its windows
+ran with no instrument-incompatible response and their measured requests
+carry the same frozen labels in the same order. A pair is client-valid
+when neither of its windows is client-invalid.
 
 **§6 pins.** As §6, except the output ceiling, the fixed input length
 and the unique per-request prefixes, which §3 above replaces; plus the
@@ -170,8 +175,8 @@ per request. A change in reported identity, or in whether the provider
 applies a pinned generation setting, inside the series splits the series
 at the first session where it was observed: each segment reports its own
 pairs, the mean and range of differences are computed within a segment,
-and a pilot with no segment of six pairs is labelled incomplete with the
-per-segment pair counts shown.
+and a pilot with no segment of six compatible, client-valid pairs is
+labelled incomplete with the per-segment pair counts shown.
 
 **§7 validity.** G2 applies per window, run-failing for that window.
 Hosted-G6 is reported per window. The headline is correct, complete
