@@ -831,7 +831,7 @@ With `--record` it refuses, in this order, a record that does not read or decode
 
 | `run` ends when | Checked by |
 |---|---|
-| SIGTERM comes before a label or the window close, during the window close, or during the wait for the next run (exit 5) | `route.endTerminated` |
+| SIGTERM comes before a label or the window close, during a window close that then fails or during the wait for the next run (exit 5), or during a cell, once the cell ends (exit 5, or 3 where the cell stopped) | `route.endTerminated`, `route.cellEnded` |
 | a cell that `route.state` finds unlabelled does not label | `labelCell` |
 | no run is left: an operator abort stops the route before the window close (exit 3), or the window close fails | `route.windowClose` |
 | a run whose start passed more than `StartTolerance` ago has a `missed` record that does not write | `route.writeNew` |
@@ -889,7 +889,7 @@ Each cell ends with one of the outcomes below; the holds and the window close fo
 | `model_mismatch` | a response reported another model |
 | `blocked` | an operator-record, refresh, balance, clock-reading, repeated-price or probe-status block before the warm-up |
 | `stopped` | a route stop, or an operator abort before the outcome was decided; `run` exits 3 |
-| `interrupted` | the process ended, SIGTERM came, or an execution error ended the cell before its manifest was written, where the cell had not stopped; a later start labels it (`labelCell`) once every hold has its acknowledgement file, unless its `attempts.jsonl` was written |
+| `interrupted` | the process ended or an execution error ended the cell before its manifest was written, where the cell was not stopped, or SIGTERM came before the ladder's end, where it was neither stopped nor blocked; a later start labels it (`labelCell`) once every hold has its acknowledgement file, unless its `attempts.jsonl` was written |
 | `missed` | the start or the ladder epoch was more than 15 minutes late |
 
 The labels are `CellCounted` to `CellInterrupted` in `internal/evidence/cell.go`. Every outcome but `counted` takes the re-run: each attempt 1 that did not count is re-run on its attempt 2 date while the route has fewer than two re-runs. The cell's JSON records go through `evidence.ReplaceFile`, so a crash leaves the old file or the new one.
