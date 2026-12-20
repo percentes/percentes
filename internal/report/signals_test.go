@@ -333,6 +333,137 @@ func TestStepTablesSignalsPooled(t *testing.T) {
 	}
 }
 
+// aheadCell is signalsCell with two of step 1's reused completions (TTFT
+// 400 and 500 ms) and one of its status_429 responses on connections
+// opened ahead.
+func aheadCell(label string) CellRecords {
+	c := signalsCell(label)
+	for i := range c.Records {
+		r := &c.Records[i]
+		if r.Step != 1 {
+			continue
+		}
+		ttft := r.FirstTokNs - r.IntendedNs
+		if (r.Outcome == loadgen.OutcomeCompleted && (ttft == 400*ms || ttft == 500*ms)) || r.RetryAfter == "10" {
+			r.ConnReused, r.ConnAhead = false, true
+			r.ConnSetupStartNs, r.ConnSetupEndNs, r.ConnAcquiredNs = -900*ms, -400*ms, r.DispatchNs
+		}
+	}
+	return c
+}
+
+// Completions on connections opened ahead form a third group by
+// connection in the cells and the pooled step that hold one; a cell with
+// none keeps two groups. The headline distributions and the curve count
+// every group.
+func TestStepTablesSignalsConnectionsAhead(t *testing.T) {
+	cfg, v := stepsConfig(t)
+	var cells, plain []CellRecords
+	for i := 0; i < 12; i++ {
+		label := fmt.Sprintf("cell-%02d", i)
+		plain = append(plain, signalsCell(label))
+		if i < 4 {
+			cells = append(cells, aheadCell(label))
+		} else {
+			cells = append(cells, signalsCell(label))
+		}
+	}
+	st, err := NewStepTables(cfg, v, cells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref, err := NewStepTables(cfg, v, plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := func(n int, p50, p90 int64) Quantiles { return Quantiles{N: n, P50Ns: p50 * ms, P90Ns: p90 * ms} }
+	withAhead := []ConnLatency{
+		{ConnDialled, q(1, 200, 200), q(1, 1000, 1000)},
+		{ConnReused, q(3, 600, 1000), q(3, 1500, 31000)},
+		{ConnAhead, q(2, 400, 500), q(2, 900, 1200)},
+	}
+	without := []ConnLatency{
+		{ConnDialled, q(1, 200, 200), q(1, 1000, 1000)},
+		{ConnReused, q(5, 500, 1000), q(5, 1200, 31000)},
+	}
+	pooled := []ConnLatency{
+		{ConnDialled, q(12, 200, 200), q(12, 1000, 1000)},
+		{ConnReused, q(52, 500, 1000), q(52, 1200, 31000)},
+		{ConnAhead, q(8, 400, 500), q(8, 900, 1200)},
+	}
+	sum := func(ls []ConnLatency) (ttft, whole int) {
+		for _, l := range ls {
+			ttft, whole = ttft+l.TTFT.N, whole+l.WholeAnswer.N
+		}
+		return ttft, whole
+	}
+	check := func(name string, sig, refSig *Signals, lastCount int, want []ConnLatency) {
+		t.Helper()
+		if !slices.Equal(sig.Latency, want) {
+			t.Errorf("%s: latency %+v, want %+v", name, sig.Latency, want)
+		}
+		if ttft, whole := sum(sig.Latency); sig.TTFT.N != ttft || sig.WholeAnswer.N != whole || lastCount != whole {
+			t.Errorf("%s: TTFT n %d, whole answer n %d and curve count %d, groups' sum %d and %d", name, sig.TTFT.N, sig.WholeAnswer.N, lastCount, ttft, whole)
+		}
+		a, _ := json.Marshal([]Distribution{sig.TTFT, sig.WholeAnswer})
+		b, _ := json.Marshal([]Distribution{refSig.TTFT, refSig.WholeAnswer})
+		if string(a) != string(b) {
+			t.Errorf("%s: headline distributions %s, want %s as with no connection opened ahead", name, a, b)
+		}
+	}
+	for i, c := range st.Cells {
+		s, r := c.Steps[0], ref.Cells[i].Steps[0]
+		want := without
+		if i < 4 {
+			want = withAhead
+		}
+		check(c.Cell, s.Signals, r.Signals, s.Curve[len(s.Curve)-1].Count, want)
+		if !slices.Equal(s.Curve, r.Curve) {
+			t.Errorf("%s: curve %+v, want %+v", c.Cell, s.Curve, r.Curve)
+		}
+		if i >= 4 {
+			a, _ := json.Marshal(s.Signals)
+			b, _ := json.Marshal(r.Signals)
+			if string(a) != string(b) {
+				t.Errorf("%s: signals %s, want %s", c.Cell, a, b)
+			}
+		}
+	}
+	p, pr := st.Pooled[0], ref.Pooled[0]
+	check("pooled", p.Signals, pr.Signals, p.Curve[len(p.Curve)-1].Count, pooled)
+	if !slices.Equal(p.Curve, pr.Curve) {
+		t.Errorf("pooled curve %+v, want %+v", p.Curve, pr.Curve)
+	}
+	if l := p.Signals.Failures[0]; l.Class != loadgen.ErrStatus429 || l.N != 36 {
+		t.Errorf("pooled failure timing %+v", l)
+	}
+
+	text := st.Text()
+	reused5 := "    reused   TTFT n 5, median 500.0 ms, 90th percentile 1000.0 ms; whole answer n 5, median 1200.0 ms, 90th percentile 31000.0 ms\n"
+	for _, frag := range []string{
+		"    dialled  TTFT n 1, median 200.0 ms, 90th percentile 200.0 ms; whole answer n 1, median 1000.0 ms, 90th percentile 1000.0 ms\n" +
+			"    reused   TTFT n 3, median 600.0 ms, 90th percentile 1000.0 ms; whole answer n 3, median 1500.0 ms, 90th percentile 31000.0 ms\n" +
+			"    ahead    TTFT n 2, median 400.0 ms, 90th percentile 500.0 ms; whole answer n 2, median 900.0 ms, 90th percentile 1200.0 ms\n" +
+			"    errors and censored above 5% of scheduled: read with the incidence curve\n",
+		reused5 + "    errors and censored above 5% of scheduled: read with the incidence curve\n",
+		"    reused   TTFT n 52, median 500.0 ms, 90th percentile 1000.0 ms; whole answer n 52, median 1200.0 ms, 90th percentile 31000.0 ms\n" +
+			"    ahead    TTFT n 8, median 400.0 ms, 90th percentile 500.0 ms; whole answer n 8, median 900.0 ms, 90th percentile 1200.0 ms\n",
+	} {
+		if !strings.Contains(text, frag) {
+			t.Errorf("text lacks %q:\n%s", frag, text)
+		}
+	}
+	if n := strings.Count(text, "    ahead    TTFT"); n != 5 {
+		t.Errorf("ahead row printed %d times, want 5 (four cells and the pooled step)", n)
+	}
+	if n := strings.Count(text, reused5); n != 8 {
+		t.Errorf("two-group cell rows printed %d times, want 8", n)
+	}
+	if text := ref.Text(); strings.Contains(text, "ahead") {
+		t.Errorf("text with no connection opened ahead names one:\n%s", text)
+	}
+}
+
 // A completion or error whose times cannot give a duration from intended
 // dispatch is refused.
 func TestStepTablesTimeRefusals(t *testing.T) {

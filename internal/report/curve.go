@@ -37,7 +37,7 @@ type PooledCurvePoint struct {
 // completionTimes are a step's completion times from intended dispatch,
 // in time and late, ascending.
 func completionTimes(t *stepTally) []int64 {
-	xs := append(slices.Clone(t.done[0]), t.done[1]...)
+	xs := allConns(t.done)
 	slices.Sort(xs)
 	return xs
 }

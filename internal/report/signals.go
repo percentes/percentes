@@ -46,11 +46,24 @@ func inBandLabel(streamError string) string {
 const (
 	ConnDialled = "dialled"
 	ConnReused  = "reused"
+	ConnAhead   = "ahead"
 )
+
+// connLabels are the connection labels in the order timing keeps them.
+var connLabels = [...]string{ConnDialled, ConnReused, ConnAhead}
+
+// allConns joins a step's durations on every kind of connection.
+func allConns(byConn [len(connLabels)][]int64) []int64 {
+	var out []int64
+	for _, xs := range byConn {
+		out = append(out, xs...)
+	}
+	return out
+}
 
 // timing keeps a step's durations from intended dispatch, in
 // nanoseconds: per error class to the failure signal, and per
-// connection (0 dialled, 1 reused) to the first content event and to the
+// connection (in connLabels order) to the first content event and to the
 // whole answer. retry counts the status_429 responses per Retry-After
 // value. events holds each completion's content events, and tokens and
 // reasoning its provider-reported completion and reasoning tokens where
@@ -62,7 +75,7 @@ const (
 // and gaps the inter-chunk gaps per bin of evidence.GapEdgesUs.
 type timing struct {
 	failure                       map[string][]int64
-	ttft, done                    [2][]int64
+	ttft, done                    [len(connLabels)][]int64
 	retry                         map[string]int
 	events, tokens, reasoning     []int
 	erroredEvents, censoredEvents []int
@@ -96,7 +109,10 @@ func (t *timing) add(line string, r *evidence.Record, horizonUs int64) error {
 			return fmt.Errorf("completed with intended_ns %d, first_token_ns %d and done_ns %d", r.IntendedNs, r.FirstTokNs, r.DoneNs)
 		}
 		c := 0
-		if r.ConnReused {
+		switch {
+		case r.ConnAhead:
+			c = 2
+		case r.ConnReused:
 			c = 1
 		}
 		t.ttft[c] = append(t.ttft[c], r.FirstTokNs-r.IntendedNs)
@@ -213,7 +229,8 @@ type RetryAfterValue struct {
 }
 
 // Signals is a step's failure timing per error class with events; its
-// completion latency over every completion and by connection; its
+// completion latency over every completion and by connection, with an
+// ahead row only where a completion was on a connection opened ahead; its
 // completion length as content events, provider-reported completion
 // tokens and reasoning tokens; the content events of its errored and of
 // its censored requests; its provider-reported prompt tokens over the
@@ -264,8 +281,8 @@ func signals(ts []*stepTally, scheduled int, retryRecorded bool) *Signals {
 		}
 	}
 	s.ConditionalCaveat = float64(failed) > conditionalLimit*float64(scheduled)
-	s.TTFT = distribution(cat(func(t *stepTally) []int64 { return append(slices.Clone(t.ttft[0]), t.ttft[1]...) }))
-	s.WholeAnswer = distribution(cat(func(t *stepTally) []int64 { return append(slices.Clone(t.done[0]), t.done[1]...) }))
+	s.TTFT = distribution(cat(func(t *stepTally) []int64 { return allConns(t.ttft) }))
+	s.WholeAnswer = distribution(cat(func(t *stepTally) []int64 { return allConns(t.done) }))
 	catInts := func(f func(*stepTally) []int) []int {
 		var out []int
 		for _, t := range ts {
@@ -287,12 +304,16 @@ func signals(ts []*stepTally, scheduled int, retryRecorded bool) *Signals {
 	}
 	s.PromptTokens = counts(catInts(func(t *stepTally) []int { return t.prompt }), sent)
 	s.Gaps = gapsOf(ts)
-	for c, conn := range []string{ConnDialled, ConnReused} {
-		s.Latency = append(s.Latency, ConnLatency{
+	for c, conn := range connLabels {
+		l := ConnLatency{
 			Conn:        conn,
 			TTFT:        quantiles(cat(func(t *stepTally) []int64 { return t.ttft[c] })),
 			WholeAnswer: quantiles(cat(func(t *stepTally) []int64 { return t.done[c] })),
-		})
+		}
+		if conn == ConnAhead && l.WholeAnswer.N == 0 {
+			continue
+		}
+		s.Latency = append(s.Latency, l)
 	}
 	limited := 0
 	values := map[string]int{}
