@@ -178,6 +178,17 @@ func TestReleaseRefusals(t *testing.T) {
 		{"ip family 5", func(c *Config) { c.Target.IPFamily = 5 }, "target.ip_family: 4 or 6, or absent, got 5"},
 		{"ip family -4", func(c *Config) { c.Target.IPFamily = -4 }, "target.ip_family: 4 or 6, or absent, got -4"},
 		{"ip family 46", func(c *Config) { c.Target.IPFamily = 46 }, "target.ip_family: 4 or 6, or absent, got 46"},
+		{"connections ahead 1", func(c *Config) { c.Load.ConnectionsAhead = 1 }, "load.connections_ahead: pinned 4 where set under the release profile (SPEC-HOSTED HA5), got 1"},
+		{"connections ahead 8", func(c *Config) { c.Load.ConnectionsAhead = 8 }, "load.connections_ahead: pinned 4 where set under the release profile (SPEC-HOSTED HA5), got 8"},
+		{"connections ahead -4", func(c *Config) { c.Load.ConnectionsAhead = -4 }, "load.connections_ahead: pinned 4 where set under the release profile (SPEC-HOSTED HA5), got -4"},
+		{"connections ahead over http", func(c *Config) {
+			c.Load.ConnectionsAhead = 4
+			c.Target.EndpointURL = "http://127.0.0.1:8080/v1/chat/completions"
+		}, "load.connections_ahead: set only on a hosted target whose endpoint_url is https"},
+		{"connections ahead, target not hosted", func(c *Config) {
+			c.Load.ConnectionsAhead = 4
+			c.Target.Hosted = false
+		}, "load.connections_ahead: set only on a hosted target whose endpoint_url is https"},
 		{"shape name", func(c *Config) { c.Release.Shape.Name = "L" }, "release.shape.name: must be one of [\"S\" \"R\"]"},
 		{"input bound", func(c *Config) { c.Release.Shape.InputBoundTokens = 8000 }, "release.shape.input_bound_tokens: pinned 1200 for Shape S"},
 		{"Shape S at the Shape R bound", func(c *Config) { c.Release.Shape.InputBoundTokens = 128 }, "release.shape.input_bound_tokens: pinned 1200 for Shape S"},
@@ -1039,5 +1050,89 @@ func TestRelease1ConfigsCarryNoIPFamily(t *testing.T) {
 		if bytes.Contains(y, []byte("ip_family")) || bytes.Contains(j, []byte("ip_family")) {
 			t.Errorf("%s: marshalled with an ip_family key", p)
 		}
+	}
+}
+
+// connections_ahead loads as 0 or 4 under the release profile, over an
+// https endpoint with the scheme in either case.
+func TestReleaseConnectionsAheadLoads(t *testing.T) {
+	raw, err := os.ReadFile(releaseRef)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const line = "\n  connections: 32           # pinned (HA3 point 5)\n"
+	for _, ahead := range []int{0, PinnedReleaseConnectionsAhead} {
+		b := bytes.Replace(raw, []byte(line), []byte(fmt.Sprintf("%s  connections_ahead: %d\n", line, ahead)), 1)
+		if bytes.Equal(b, raw) {
+			t.Fatal("no load.connections line in the release reference")
+		}
+		c, err := Parse(b)
+		if err != nil {
+			t.Errorf("connections_ahead %d: %v", ahead, err)
+			continue
+		}
+		if c.Load.ConnectionsAhead != ahead {
+			t.Errorf("connections_ahead %d: loaded %d", ahead, c.Load.ConnectionsAhead)
+		}
+	}
+	c := loadRef(t, releaseRef)
+	c.Load.ConnectionsAhead = PinnedReleaseConnectionsAhead
+	c.Target.EndpointURL = "HTTPS" + strings.TrimPrefix(c.Target.EndpointURL, "https")
+	if err := c.Validate(); err != nil {
+		t.Errorf("connections_ahead %d over %s: %v", PinnedReleaseConnectionsAhead, c.Target.EndpointURL, err)
+	}
+}
+
+// load.connections_ahead refuses to load under every other profile.
+func TestConnectionsAheadRefusedElsewhere(t *testing.T) {
+	for _, ref := range []string{acRef, experimentRef, processKillRef, processKillMock, pilotRef} {
+		for _, ahead := range []int{1, PinnedReleaseConnectionsAhead, -1} {
+			c := loadRef(t, ref)
+			c.Load.ConnectionsAhead = ahead
+			want := fmt.Sprintf("load.connections_ahead: set under the release profile only, got %d", ahead)
+			if err := c.Validate(); err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("%s: connections_ahead %d: got %v", ref, ahead, err)
+			}
+		}
+	}
+}
+
+// Release 1's configurations load with no connections opened ahead and
+// marshal with no connections_ahead key; the release reference marshals
+// with the key only where it is set.
+func TestRelease1ConfigsCarryNoConnectionsAhead(t *testing.T) {
+	paths, err := filepath.Glob("../../configs/release1/*.yaml")
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("release 1 configurations: %v, %v", paths, err)
+	}
+	marshal := func(c *Config) (y, j []byte) {
+		y, err := yaml.Marshal(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		j, err = json.Marshal(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return y, j
+	}
+	for _, p := range paths {
+		c := loadRef(t, p)
+		if c.Load.ConnectionsAhead != 0 {
+			t.Errorf("%s: connections_ahead %d", p, c.Load.ConnectionsAhead)
+		}
+		if y, j := marshal(c); bytes.Contains(y, []byte("connections_ahead")) || bytes.Contains(j, []byte("connections_ahead")) {
+			t.Errorf("%s: marshalled with a connections_ahead key", p)
+		}
+	}
+	c := loadRef(t, releaseRef)
+	y0, j0 := marshal(c)
+	c.Load.ConnectionsAhead = PinnedReleaseConnectionsAhead
+	y4, j4 := marshal(c)
+	if want := bytes.Replace(y0, []byte("    connections: 32\n"), []byte("    connections: 32\n    connections_ahead: 4\n"), 1); !bytes.Equal(y4, want) || bytes.Equal(y4, y0) {
+		t.Errorf("YAML with connections_ahead 4 differs from the YAML without it by more than the one line")
+	}
+	if want := bytes.Replace(j0, []byte(`"connections":32}`), []byte(`"connections":32,"connections_ahead":4}`), 1); !bytes.Equal(j4, want) || bytes.Equal(j4, j0) {
+		t.Errorf("JSON with connections_ahead 4 differs from the JSON without it by more than the one key")
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"net/url"
 	"reflect"
 	"regexp"
 	"slices"
@@ -505,6 +506,13 @@ func (c *Config) validateRelease(v *validator) {
 	}
 	if l.Connections != PinnedReleaseConnections {
 		v.errf("load.connections: pinned %d under the release profile (SPEC-HOSTED HA3 point 5), got %d", PinnedReleaseConnections, l.Connections)
+	}
+	if l.ConnectionsAhead != 0 {
+		if l.ConnectionsAhead != PinnedReleaseConnectionsAhead {
+			v.errf("load.connections_ahead: pinned %d where set under the release profile (SPEC-HOSTED HA5), got %d", PinnedReleaseConnectionsAhead, l.ConnectionsAhead)
+		} else if u, err := url.Parse(c.Target.EndpointURL); !c.Target.Hosted || err != nil || u.Scheme != "https" {
+			v.errf("load.connections_ahead: set only on a hosted target whose endpoint_url is https")
+		}
 	}
 
 	if c.Client.HTTPTimeoutS != PinnedReleaseHardTimeoutS {
@@ -1199,6 +1207,14 @@ func refuseReleaseFields(v *validator, field string, t *Target) {
 	if t.Adapter != "" || len(t.Limits) > 0 || len(t.UnpublishedLimits) > 0 || len(t.RetainedHeaders) > 0 || t.Naming != nil || len(t.StatusDocs) > 0 || len(t.ErrorDocs) > 0 ||
 		len(t.BillingRefusals) > 0 || t.BalanceUnavailable != nil || t.Retention != nil || t.ReportedModel != nil || t.IPFamily != 0 {
 		v.errf("%s: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention, reported_model and ip_family are set on the release profile's target only", field)
+	}
+}
+
+// refuseConnectionsAhead refuses load.connections_ahead outside the
+// release profile.
+func refuseConnectionsAhead(v *validator, l *Load) {
+	if l.ConnectionsAhead != 0 {
+		v.errf("load.connections_ahead: set under the release profile only, got %d", l.ConnectionsAhead)
 	}
 }
 

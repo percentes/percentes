@@ -175,6 +175,11 @@ const (
 	PinnedReleaseHardTimeoutS   = 90
 	PinnedReleaseConnections    = 32
 
+	// SPEC-HOSTED HA5: four connections opened ahead on a route that
+	// declares them, each replaced once held for 30 s.
+	PinnedReleaseConnectionsAhead = 4
+	PinnedReleaseAheadMaxAgeS     = 30
+
 	// SPEC-HOSTED HA3 point 6: the rate a route runs at most under a
 	// ruling on a documented dimension with no published value.
 	PinnedReleaseUnpublishedCapRPS = 0.5
@@ -295,6 +300,10 @@ type Load struct {
 	// count) added to the demand-driven pool, which is uncapped per §1
 	// (internal/loadgen provisions 2 × rate × 30 s).
 	Connections int `yaml:"connections" json:"connections"`
+	// ConnectionsAhead is the number of TLS connections held open to the
+	// target with no request written on them, for requests to take
+	// (SPEC-HOSTED HA5); absent (0) holds none.
+	ConnectionsAhead int `yaml:"connections_ahead,omitempty" json:"connections_ahead,omitempty"`
 }
 
 // Client pins client behavior and placement (§2, §6).

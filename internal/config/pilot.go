@@ -162,6 +162,7 @@ func (c *Config) validatePilot(v *validator) {
 	if l.Connections != PinnedPilotConnections {
 		v.errf("load.connections: pinned %d under the pilot profile (SPEC-HOSTED §3), got %d", PinnedPilotConnections, l.Connections)
 	}
+	refuseConnectionsAhead(v, &l)
 
 	c.validateClient(v)
 	c.validateHistogram(v)

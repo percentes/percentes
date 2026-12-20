@@ -163,6 +163,7 @@ func (c *Config) validateLoad(v *validator) {
 	if minConns := PinnedConnMultiplier * c.Target.Replicas; c.Load.Connections < minConns {
 		v.errf("load.connections: must be >= %d (4 x %d replicas, §6), got %d", minConns, c.Target.Replicas, c.Load.Connections)
 	}
+	refuseConnectionsAhead(v, &c.Load)
 }
 
 func (c *Config) validateClient(v *validator) {
