@@ -1,12 +1,17 @@
 package config
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 const releaseRef = "../../configs/release.reference.yaml"
@@ -170,6 +175,9 @@ func TestReleaseRefusals(t *testing.T) {
 		{"warm-up", func(c *Config) { c.Release.Ladder.WarmupS = 30 }, "release.ladder.warmup_s: pinned 60"},
 		{"step window 480", func(c *Config) { c.Release.Ladder.StepS = 480 }, "release.ladder.step_s: pinned 240"},
 		{"drain", func(c *Config) { c.Release.Ladder.DrainS = 30 }, "release.ladder.drain_s: pinned 90"},
+		{"ip family 5", func(c *Config) { c.Target.IPFamily = 5 }, "target.ip_family: 4 or 6, or absent, got 5"},
+		{"ip family -4", func(c *Config) { c.Target.IPFamily = -4 }, "target.ip_family: 4 or 6, or absent, got -4"},
+		{"ip family 46", func(c *Config) { c.Target.IPFamily = 46 }, "target.ip_family: 4 or 6, or absent, got 46"},
 		{"shape name", func(c *Config) { c.Release.Shape.Name = "L" }, "release.shape.name: must be one of [\"S\" \"R\"]"},
 		{"input bound", func(c *Config) { c.Release.Shape.InputBoundTokens = 8000 }, "release.shape.input_bound_tokens: pinned 1200 for Shape S"},
 		{"Shape S at the Shape R bound", func(c *Config) { c.Release.Shape.InputBoundTokens = 128 }, "release.shape.input_bound_tokens: pinned 1200 for Shape S"},
@@ -934,17 +942,18 @@ func TestReleaseFieldsRefusedElsewhere(t *testing.T) {
 		func(t *Target) {
 			t.ReportedModel = &ReportedModel{Name: "m-2026-10-01", Source: "models.html", Retrieved: "2026-10-12", SHA256: strings.Repeat("0", 64)}
 		},
+		func(t *Target) { t.IPFamily = 4 },
 	} {
 		for _, ref := range []string{acRef, experimentRef} {
 			c := loadRef(t, ref)
 			f(&c.Target)
-			if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "target: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention and reported_model are set on the release profile's target only") {
+			if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "target: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention, reported_model and ip_family are set on the release profile's target only") {
 				t.Errorf("%s: got %v", ref, err)
 			}
 		}
 		p := loadRef(t, pilotRef)
 		f(&p.Pilot.Targets[1])
-		if err := p.Validate(); err == nil || !strings.Contains(err.Error(), "pilot.targets[1]: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention and reported_model are set on the release profile's target only") {
+		if err := p.Validate(); err == nil || !strings.Contains(err.Error(), "pilot.targets[1]: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention, reported_model and ip_family are set on the release profile's target only") {
 			t.Errorf("pilot: got %v", err)
 		}
 	}
@@ -981,6 +990,54 @@ func TestBillingRefusalMatches(t *testing.T) {
 	} {
 		if got := tc.b.Matches(tc.status, body); got != tc.want {
 			t.Errorf("%+v on %d: %v, want %v", tc.b, tc.status, got, tc.want)
+		}
+	}
+}
+
+// ip_family loads as 0, 4 or 6 on the release profile's target.
+func TestReleaseIPFamilyLoads(t *testing.T) {
+	raw, err := os.ReadFile(releaseRef)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, family := range []int{0, 4, 6} {
+		b := bytes.Replace(raw, []byte("\n  adapter: chat_completions\n"), []byte(fmt.Sprintf("\n  adapter: chat_completions\n  ip_family: %d\n", family)), 1)
+		if bytes.Equal(b, raw) {
+			t.Fatal("no target.adapter line in the release reference")
+		}
+		c, err := Parse(b)
+		if err != nil {
+			t.Errorf("ip_family %d: %v", family, err)
+			continue
+		}
+		if c.Target.IPFamily != family {
+			t.Errorf("ip_family %d: loaded %d", family, c.Target.IPFamily)
+		}
+	}
+}
+
+// Release 1's configurations load with no address family and marshal with
+// no ip_family key.
+func TestRelease1ConfigsCarryNoIPFamily(t *testing.T) {
+	paths, err := filepath.Glob("../../configs/release1/*.yaml")
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("release 1 configurations: %v, %v", paths, err)
+	}
+	for _, p := range paths {
+		c := loadRef(t, p)
+		if c.Target.IPFamily != 0 {
+			t.Errorf("%s: ip_family %d", p, c.Target.IPFamily)
+		}
+		y, err := yaml.Marshal(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		j, err := json.Marshal(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Contains(y, []byte("ip_family")) || bytes.Contains(j, []byte("ip_family")) {
+			t.Errorf("%s: marshalled with an ip_family key", p)
 		}
 	}
 }

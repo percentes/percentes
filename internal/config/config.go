@@ -451,6 +451,9 @@ type Target struct {
 	// Adapter is the streaming request shape: AdapterChatCompletions or
 	// AdapterMessages (SPEC-HOSTED HA3 point 2).
 	Adapter string `yaml:"adapter,omitempty" json:"adapter,omitempty"`
+	// IPFamily is the one address family every connection to the target
+	// dials, 4 (IPv4) or 6 (IPv6); absent (0) dials either.
+	IPFamily int `yaml:"ip_family,omitempty" json:"ip_family,omitempty"`
 	// Limits records every limit the ceiling rule reads for the route
 	// (SPEC-HOSTED HA3 point 6).
 	Limits []Limit `yaml:"limits,omitempty" json:"limits,omitempty"`

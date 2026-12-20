@@ -657,6 +657,9 @@ func (c *Config) validateReleaseTarget(v *validator, t *Target) {
 	if !slices.Contains(adapters, t.Adapter) {
 		v.errf("%s.adapter: must be one of %q, got %q", field, adapters, t.Adapter)
 	}
+	if t.IPFamily != 0 && t.IPFamily != 4 && t.IPFamily != 6 {
+		v.errf("%s.ip_family: 4 or 6, or absent, got %d", field, t.IPFamily)
+	}
 	validateTargetRequest(v, field, ProfileRelease, t)
 	if t.Body != "" && CheckLiteralBody(t.Body) == nil && c.Release != nil && slices.Contains(adapters, t.Adapter) {
 		if err := checkReleaseBody(t.Body, t.Adapter, c.Release.Shape.CeilingTokens); err != nil {
@@ -1194,8 +1197,8 @@ func validateConfidentialRetention(v *validator, field string, t *Target) {
 // outside the release profile.
 func refuseReleaseFields(v *validator, field string, t *Target) {
 	if t.Adapter != "" || len(t.Limits) > 0 || len(t.UnpublishedLimits) > 0 || len(t.RetainedHeaders) > 0 || t.Naming != nil || len(t.StatusDocs) > 0 || len(t.ErrorDocs) > 0 ||
-		len(t.BillingRefusals) > 0 || t.BalanceUnavailable != nil || t.Retention != nil || t.ReportedModel != nil {
-		v.errf("%s: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention and reported_model are set on the release profile's target only", field)
+		len(t.BillingRefusals) > 0 || t.BalanceUnavailable != nil || t.Retention != nil || t.ReportedModel != nil || t.IPFamily != 0 {
+		v.errf("%s: adapter, limits, unpublished_limits, retained_headers, naming, status_docs, error_docs, billing_refusals, balance_unavailable, retention, reported_model and ip_family are set on the release profile's target only", field)
 	}
 }
 
