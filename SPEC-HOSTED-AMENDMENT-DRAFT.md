@@ -3,10 +3,10 @@
 Status: drafted 26 September 2026 and not adopted.
 
 [SPEC-HOSTED.md](SPEC-HOSTED.md) is the protocol for measuring a
-provider's hosted endpoint. Its hosted amendments 1, 3 and 4 (HA1, HA3
-and HA4) are adopted and written into its §1 to §9. This file is hosted
-amendment 2 (HA2). None of its text is a rule until an adoption line with
-a date enters the SPEC-HOSTED.md amendment log (§0).
+provider's hosted endpoint. Its hosted amendments 1, 3, 4 and 5 (HA1,
+HA3, HA4 and HA5) are adopted and written into its §1 to §9. This file is
+hosted amendment 2 (HA2). None of its text is a rule until an adoption
+line with a date enters the SPEC-HOSTED.md amendment log (§0).
 
 HA2 would authorize one kind of run the protocol as written does not: two
 endpoints given the same task in six paired sessions, with the answers to
