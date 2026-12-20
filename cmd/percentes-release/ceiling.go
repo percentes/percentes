@@ -43,10 +43,10 @@ import (
 // limit with a file source needs --snapshots, and every retained copy
 // there must match its recorded hash before the check is admitted
 // (probe.CheckSnapshots). The record is written before the admission is
-// settled; where the write fails the admission is settled at the
-// requests sent, and the record goes to standard error after the
-// outcome line. Where the record is written and what it withholds is
-// not, the error names the record's path.
+// settled; where the write fails, the settlement at the requests sent is
+// still tried, and where printRecord can, the record goes to standard
+// error after the outcome line. Where the record is written and what it
+// withholds is not, the error names the record's path.
 //
 // Every earlier ceiling check of the route on the ledger must have its
 // record under --out (ledgerChecks), each verified under the route's
@@ -286,8 +286,8 @@ func checkStepRPS(cfg *config.Config, entries []admission.Entry) (float64, error
 // ceilings send different texts. It holds the route's lock on the ledger
 // (admission.Ledger.LockRoute) throughout. It admits nothing once ctx has
 // ended. Where write or the settlement fails it returns the record with
-// write's error and the settlement's state; a failed write still settles
-// the admission.
+// write's error and the settlement's state; the settlement is tried after
+// a failed write too.
 func sendCeiling(ctx context.Context, ledger *admission.Ledger, cfg *config.Config, shape pilot.Shape, snapshots string, byteCap int, key *releasekey.Key, stepRPS float64, roots *x509.CertPool, write func(*probe.ReleaseRecord) error) (*probe.ReleaseRecord, error) {
 	owner, err := ledger.LockRoute(cfg.Target.Name)
 	if err != nil {
