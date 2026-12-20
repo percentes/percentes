@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 // WriteObservation records the socket write that completes a
@@ -109,6 +110,9 @@ type observedConn struct {
 	net.Conn
 	writeMu sync.Mutex
 	current atomic.Pointer[WriteObservation]
+	// setupStart and setupEnd are when the set-up of a connection opened
+	// ahead of its request began and ended; zero on any other connection.
+	setupStart, setupEnd time.Time
 }
 
 func (c *observedConn) Close() error {
@@ -140,8 +144,9 @@ func (c *observedConn) Write(p []byte) (int, error) {
 
 // instrumentWrites dials every plain and TLS connection of tr as an
 // observedConn. TLS handshake records are written below the observation.
-// A family of 4 or 6 narrows "tcp" to "tcp4" or "tcp6".
-func instrumentWrites(tr *http.Transport, family int) {
+// A family of 4 or 6 narrows "tcp" to "tcp4" or "tcp6". The TLS dial
+// first takes a connection that ahead holds for the address.
+func instrumentWrites(tr *http.Transport, family int, ahead *aheadPool) {
 	dialer := new(net.Dialer)
 	tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		c, err := dialer.DialContext(ctx, familyNetwork(network, family), addr)
@@ -151,37 +156,50 @@ func instrumentWrites(tr *http.Transport, family int) {
 		return &observedConn{Conn: c}, nil
 	}
 	tr.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		raw, err := dialer.DialContext(ctx, familyNetwork(network, family), addr)
+		if c := ahead.take(addr); c != nil {
+			return c, nil
+		}
+		conn, err := dialTLS(ctx, dialer, tr.TLSClientConfig, familyNetwork(network, family), addr, httptrace.ContextClientTrace(ctx))
 		if err != nil {
 			return nil, err
 		}
-		cfg := tr.TLSClientConfig.Clone()
-		if cfg == nil {
-			cfg = &tls.Config{}
-		}
-		if cfg.ServerName == "" {
-			if cfg.ServerName, _, err = net.SplitHostPort(addr); err != nil {
-				_ = raw.Close()
-				return nil, err
-			}
-		}
-		conn := tls.Client(raw, cfg)
-		trace := httptrace.ContextClientTrace(ctx)
-		if trace != nil && trace.TLSHandshakeStart != nil {
-			trace.TLSHandshakeStart()
-		}
-		if err := conn.HandshakeContext(ctx); err != nil {
-			_ = raw.Close()
-			if trace != nil && trace.TLSHandshakeDone != nil {
-				trace.TLSHandshakeDone(tls.ConnectionState{}, err)
-			}
-			return nil, err
-		}
-		if trace != nil && trace.TLSHandshakeDone != nil {
-			trace.TLSHandshakeDone(conn.ConnectionState(), nil)
-		}
 		return &observedConn{Conn: conn}, nil
 	}
+}
+
+// dialTLS dials addr and completes a TLS handshake under a clone of base,
+// reporting the handshake to trace when it is not nil. The connection is
+// a nil interface when the error is not nil.
+func dialTLS(ctx context.Context, dialer *net.Dialer, base *tls.Config, network, addr string, trace *httptrace.ClientTrace) (net.Conn, error) {
+	raw, err := dialer.DialContext(ctx, network, addr)
+	if err != nil {
+		return nil, err
+	}
+	cfg := base.Clone()
+	if cfg == nil {
+		cfg = &tls.Config{}
+	}
+	if cfg.ServerName == "" {
+		if cfg.ServerName, _, err = net.SplitHostPort(addr); err != nil {
+			_ = raw.Close()
+			return nil, err
+		}
+	}
+	conn := tls.Client(raw, cfg)
+	if trace != nil && trace.TLSHandshakeStart != nil {
+		trace.TLSHandshakeStart()
+	}
+	if err := conn.HandshakeContext(ctx); err != nil {
+		_ = raw.Close()
+		if trace != nil && trace.TLSHandshakeDone != nil {
+			trace.TLSHandshakeDone(tls.ConnectionState{}, err)
+		}
+		return nil, err
+	}
+	if trace != nil && trace.TLSHandshakeDone != nil {
+		trace.TLSHandshakeDone(conn.ConnectionState(), nil)
+	}
+	return conn, nil
 }
 
 // familyNetwork is network narrowed to family's address family.

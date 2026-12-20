@@ -853,6 +853,12 @@ func interruption(cause error, stopNs int64, requests []Request) *Interruption {
 // request's last byte (WatchWrite). A family of 4 or 6 dials only that
 // address family (target.ip_family); 0 dials either.
 func NewTransport(provision int, roots *x509.CertPool, family int) *http.Transport {
+	return newTransport(provision, roots, family, nil)
+}
+
+// newTransport is NewTransport whose TLS dial first takes a connection
+// that ahead holds for the address; a nil ahead holds none.
+func newTransport(provision int, roots *x509.CertPool, family int, ahead *aheadPool) *http.Transport {
 	tr := &http.Transport{
 		ForceAttemptHTTP2:   false,
 		TLSNextProto:        map[string]func(string, *tls.Conn) http.RoundTripper{},
@@ -861,12 +867,19 @@ func NewTransport(provision int, roots *x509.CertPool, family int) *http.Transpo
 		MaxConnsPerHost:     0, // never throttle dispatch on connection count
 		IdleConnTimeout:     90 * time.Second,
 		DisableCompression:  true,
+		TLSClientConfig:     tlsClientConfig(roots),
 	}
-	if roots != nil {
-		tr.TLSClientConfig = &tls.Config{RootCAs: roots}
-	}
-	instrumentWrites(tr, family)
+	instrumentWrites(tr, family, ahead)
 	return tr
+}
+
+// tlsClientConfig is the TLS configuration a transport dials under: nil,
+// which verifies against the system roots, where roots is nil.
+func tlsClientConfig(roots *x509.CertPool) *tls.Config {
+	if roots == nil {
+		return nil
+	}
+	return &tls.Config{RootCAs: roots}
 }
 
 // checkProtocols fails a hosted run in which any response arrived over
