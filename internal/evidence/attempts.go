@@ -66,6 +66,13 @@ type Record struct {
 	ErrText    string              `json:"err_text,omitempty"`
 	PeerAddr   string              `json:"peer_addr,omitempty"`
 	ConnReused bool                `json:"conn_reused,omitempty"`
+	// ConnAhead says the request's connection was opened ahead and taken
+	// for it (SPEC-HOSTED HA5). ConnSetupStartNs and ConnSetupEndNs are
+	// when that connection's set-up began and ended, negative before the
+	// run epoch.
+	ConnAhead        bool  `json:"conn_ahead,omitempty"`
+	ConnSetupStartNs int64 `json:"conn_setup_start_ns,omitempty"`
+	ConnSetupEndNs   int64 `json:"conn_setup_end_ns,omitempty"`
 	// ConnAcquiredNs and WroteRequestNs are when the request's connection
 	// was acquired and the request written in full; absent where it did
 	// not happen, never zero.
@@ -188,6 +195,9 @@ func record(r *loadgen.Request, cfg *config.Config, key *releasekey.Key) Record 
 		ErrText:           r.ErrText,
 		PeerAddr:          r.PeerAddr,
 		ConnReused:        r.ConnReused,
+		ConnAhead:         r.ConnAhead,
+		ConnSetupStartNs:  r.ConnSetupStartNs,
+		ConnSetupEndNs:    r.ConnSetupEndNs,
 		ConnAcquiredNs:    r.ConnAcquiredNs,
 		WroteRequestNs:    r.WroteRequestNs,
 		WriteDenied:       r.WriteDenied,
@@ -340,6 +350,9 @@ func (rec *Record) Request() loadgen.Request {
 		Headers:           rec.Headers,
 		PeerAddr:          rec.PeerAddr,
 		ConnReused:        rec.ConnReused,
+		ConnAhead:         rec.ConnAhead,
+		ConnSetupStartNs:  rec.ConnSetupStartNs,
+		ConnSetupEndNs:    rec.ConnSetupEndNs,
 		ConnAcquiredNs:    rec.ConnAcquiredNs,
 		WroteRequestNs:    rec.WroteRequestNs,
 		WriteDenied:       rec.WriteDenied,

@@ -107,6 +107,10 @@ type Manifest struct {
 	// Gates are the G2 and G6 results; a release cell's are per ladder
 	// step (releaseGates).
 	Gates []validity.Gate `json:"gates,omitempty"`
+	// ConnectionsAhead is the record of a release cell's connections
+	// opened ahead (SPEC-HOSTED HA5), for a cell whose ladder ran on a
+	// route that declares them.
+	ConnectionsAhead *loadgen.AheadRecord `json:"connections_ahead,omitempty"`
 	// Replay is what the report pair reads beside the config and the
 	// attempts file; absent for a run that ended in an error and for a
 	// release cell, whose pair reads its cell record.
@@ -327,6 +331,9 @@ func NewManifest(in ManifestInput) (*Manifest, error) {
 		if in.Release.Outcome == CellInterrupted && len(res.Requests) > 0 {
 			return nil, fmt.Errorf("evidence: an interrupted release cell has %d requests", len(res.Requests))
 		}
+		if res.ConnectionsAhead != nil && (!in.Release.LadderStarted || in.Release.Outcome == CellInterrupted) {
+			return nil, errors.New("evidence: a release cell with no ladder result has a record of connections opened ahead")
+		}
 	}
 	published, err := cfg.Published()
 	if err != nil {
@@ -353,6 +360,7 @@ func NewManifest(in ManifestInput) (*Manifest, error) {
 		Gates:          gates,
 		Replay:         in.Replay,
 	}
+	m.ConnectionsAhead = res.ConnectionsAhead
 	for _, r := range records {
 		if r.Kind == RecordSourceDiff {
 			ref := r.FileRef

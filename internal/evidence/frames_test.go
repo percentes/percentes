@@ -461,12 +461,20 @@ func TestErrorFieldsAndWriteTimes(t *testing.T) {
 
 // The check refuses a release attempt whose shape or ceiling is not the
 // configuration's, and connection and write times out of order with the
-// dispatch; a cell record whose shape or account group is not the
-// configuration's; and billing refusals in a cell the route did not stop.
+// dispatch; an attempt on a connection opened ahead that is also reused
+// or whose set-up times are out of order with the acquisition, and
+// set-up times on any other attempt; a cell record whose shape or
+// account group is not the configuration's; and billing refusals in a
+// cell the route did not stop.
 func TestRecordAndGroupProblems(t *testing.T) {
 	cfg := releaseCfg(t)
 	ok := Record{Index: 0, Shape: config.ShapeS, CeilingTokens: 512, DispatchNs: 10, ConnAcquiredNs: 12, WroteRequestNs: 13}
-	if p := recordProblems(cfg, []Record{ok, {Index: 1, Shape: config.ShapeS, CeilingTokens: 512}}); p != nil {
+	ahead := func(start, end int64) Record {
+		r := ok
+		r.ConnAhead, r.ConnSetupStartNs, r.ConnSetupEndNs = true, start, end
+		return r
+	}
+	if p := recordProblems(cfg, []Record{ok, {Index: 1, Shape: config.ShapeS, CeilingTokens: 512}, ahead(-900, -400), ahead(3, 12), ahead(0, 0), ahead(-5, 0)}); p != nil {
 		t.Fatalf("problems %q", p)
 	}
 	for _, tc := range []struct {
@@ -480,6 +488,12 @@ func TestRecordAndGroupProblems(t *testing.T) {
 		{"connection never dispatched", func(r *Record) { r.DispatchNs = 0 }, "before its dispatch at 0 ns"},
 		{"written before the connection", func(r *Record) { r.WroteRequestNs = 11 }, "was written at 11 ns, before its connection at 12 ns"},
 		{"written with no connection", func(r *Record) { r.ConnAcquiredNs = 0 }, "was written at 13 ns, before its connection at 0 ns"},
+		{"set-up times with no connection opened ahead", func(r *Record) { r.ConnSetupStartNs, r.ConnSetupEndNs = -900, -400 }, "attempt 0 has set-up times and no connection opened ahead"},
+		{"a set-up end with no connection opened ahead", func(r *Record) { r.ConnSetupEndNs = 11 }, "attempt 0 has set-up times and no connection opened ahead"},
+		{"opened ahead and reused", func(r *Record) { *r = ahead(-900, -400); r.ConnReused = true }, "attempt 0 is on a connection both opened ahead and reused"},
+		{"set-up ended before it started", func(r *Record) { *r = ahead(-400, -900) }, "has a connection set-up that ended at -900 ns, before its start at -400 ns"},
+		{"acquired before the set-up ended", func(r *Record) { *r = ahead(3, 13) }, "acquired its connection at 12 ns, before its set-up ended at 13 ns"},
+		{"opened ahead with no connection time", func(r *Record) { *r = ahead(-900, -400); r.ConnAcquiredNs, r.WroteRequestNs = 0, 0 }, "attempt 0 is on a connection opened ahead with no connection time"},
 	} {
 		r := ok
 		tc.edit(&r)

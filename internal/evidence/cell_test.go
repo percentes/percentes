@@ -633,8 +633,8 @@ func TestManifestReleaseGates(t *testing.T) {
 // A labelled release cell passes the check and does not count; one whose
 // ladder never started, and an interrupted one, passes with empty
 // attempts and frame files. The check refuses a label that disagrees with
-// the manifest, and attempts in a cell whose ladder never started or that
-// was interrupted.
+// the manifest, and attempts or a record of connections opened ahead in
+// a cell whose ladder never started or that was interrupted.
 func TestCheckReleaseLabelledCell(t *testing.T) {
 	put := func(t *testing.T, dir, name string, b []byte) FileRef {
 		t.Helper()
@@ -738,6 +738,35 @@ func TestCheckReleaseLabelledCell(t *testing.T) {
 	r.write(t)
 	if _, err := r.check(); err == nil || !strings.Contains(err.Error(), AttemptsFile+": 3 attempts in an interrupted cell") {
 		t.Errorf("attempts in an interrupted cell: %v", err)
+	}
+
+	// A cell whose ladder ran passes with a record of connections opened
+	// ahead; one whose ladder never started, and an interrupted one, is
+	// refused with it.
+	const noLadder = "connections_ahead: a record in a cell with no ladder result"
+	r = labelled(t, true)
+	r.m.ConnectionsAhead = &loadgen.AheadRecord{Started: 5, Taken: 1}
+	r.write(t)
+	if m, err := r.check(); err != nil || !reflect.DeepEqual(m.ConnectionsAhead, r.m.ConnectionsAhead) {
+		t.Errorf("stopped cell with a record of connections opened ahead: %v", err)
+	}
+	r = labelled(t, false)
+	r.m.ConnectionsAhead = &loadgen.AheadRecord{Started: 4}
+	r.write(t)
+	if _, err := r.check(); err == nil || !strings.Contains(err.Error(), noLadder) {
+		t.Errorf("connections opened ahead with no ladder: %v", err)
+	}
+	c = withDispatch(r.m.Release, 3)
+	c.Dispatch.Sources[0].Final = false
+	c.Outcome, c.LadderStarted, c.RecordsComplete = CellInterrupted, true, false
+	r.write(t)
+	if _, err := r.check(); err == nil || !strings.Contains(err.Error(), noLadder) {
+		t.Errorf("connections opened ahead in an interrupted cell: %v", err)
+	}
+	r.m.ConnectionsAhead = nil
+	r.write(t)
+	if _, err := r.check(); err != nil {
+		t.Errorf("interrupted cell with no record of connections opened ahead: %v", err)
 	}
 }
 

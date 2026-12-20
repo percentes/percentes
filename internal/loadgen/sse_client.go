@@ -70,6 +70,7 @@ func (g *gen) execute(r *Request) bool {
 			}
 			observation.Store(watchRelease(info.Conn, len(payload), g.now, g.writeWindows, writePermitWaitNs))
 			r.PeerAddr, r.ConnReused, r.ConnAcquiredNs = info.Conn.RemoteAddr().String(), info.Reused, g.now()
+			r.ConnAhead, r.ConnSetupStartNs, r.ConnSetupEndNs = g.openedAhead(info)
 			// Each further connection for this request is a further send.
 			if conns++; conns > 1 {
 				g.trip.send(g.now(), r.Step)
@@ -630,6 +631,18 @@ func (g *gen) roundTrip(req *http.Request) (*http.Response, error) {
 		rt = http.DefaultTransport
 	}
 	return rt.RoundTrip(req)
+}
+
+// openedAhead reports whether info's connection was opened ahead and
+// taken for this request, with its set-up's start and end as offsets
+// from the run epoch. A connection the transport's idle pool has held
+// arrives marked reused and is not reported.
+func (g *gen) openedAhead(info httptrace.GotConnInfo) (ahead bool, startNs, endNs int64) {
+	c, ok := info.Conn.(*observedConn)
+	if !ok || info.Reused || c.setupEnd.IsZero() {
+		return false, 0, 0
+	}
+	return true, c.setupStart.Sub(g.epoch).Nanoseconds(), c.setupEnd.Sub(g.epoch).Nanoseconds()
 }
 
 // newRequest attaches the fixed headers. The key is added only when

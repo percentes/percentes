@@ -340,7 +340,10 @@ func (c *Cell) groupProblems(cfg *config.Config) []string {
 // recordProblems reports every way a release cell's attempts disagree
 // with the route's configuration: each record's shape and ceiling, and
 // connection and write times that fall before the dispatch or the
-// connection they follow.
+// connection they follow. It also reports a record on a connection
+// opened ahead that is marked reused, or whose set-up ended before its
+// start or after the connection's acquisition, and set-up times on any
+// other record.
 func recordProblems(cfg *config.Config, recs []Record) []string {
 	var problems []string
 	fail := func(format string, a ...any) {
@@ -359,6 +362,19 @@ func recordProblems(cfg *config.Config, recs []Record) []string {
 			fail("attempt %d acquired its connection at %d ns, before its dispatch at %d ns", r.Index, r.ConnAcquiredNs, r.DispatchNs)
 		case r.WroteRequestNs > 0 && (r.ConnAcquiredNs == 0 || r.WroteRequestNs < r.ConnAcquiredNs):
 			fail("attempt %d was written at %d ns, before its connection at %d ns", r.Index, r.WroteRequestNs, r.ConnAcquiredNs)
+		}
+		switch {
+		case !r.ConnAhead && (r.ConnSetupStartNs != 0 || r.ConnSetupEndNs != 0):
+			fail("attempt %d has set-up times and no connection opened ahead", r.Index)
+		case !r.ConnAhead:
+		case r.ConnReused:
+			fail("attempt %d is on a connection both opened ahead and reused", r.Index)
+		case r.ConnSetupEndNs < r.ConnSetupStartNs:
+			fail("attempt %d has a connection set-up that ended at %d ns, before its start at %d ns", r.Index, r.ConnSetupEndNs, r.ConnSetupStartNs)
+		case r.ConnAcquiredNs == 0:
+			fail("attempt %d is on a connection opened ahead with no connection time", r.Index)
+		case r.ConnAcquiredNs < r.ConnSetupEndNs:
+			fail("attempt %d acquired its connection at %d ns, before its set-up ended at %d ns", r.Index, r.ConnAcquiredNs, r.ConnSetupEndNs)
 		}
 	}
 	return problems

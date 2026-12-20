@@ -133,6 +133,13 @@ type Request struct {
 	// ("" = none obtained); ConnReused says it came from the idle pool.
 	PeerAddr   string `json:"peer_addr,omitempty"`
 	ConnReused bool   `json:"conn_reused,omitempty"`
+	// ConnAhead says the request's connection was opened ahead and taken
+	// for it (SPEC-HOSTED HA5). ConnSetupStartNs and ConnSetupEndNs are
+	// when that connection's set-up began and ended, negative before the
+	// run epoch.
+	ConnAhead        bool  `json:"conn_ahead,omitempty"`
+	ConnSetupStartNs int64 `json:"conn_setup_start_ns,omitempty"`
+	ConnSetupEndNs   int64 `json:"conn_setup_end_ns,omitempty"`
 	// ConnAcquiredNs is when the connection that carried the request was
 	// acquired and WroteRequestNs when the socket accepted its last byte;
 	// zero where it did not happen.
@@ -215,6 +222,36 @@ type Result struct {
 
 	// Ladder is set for a release run only.
 	Ladder *LadderRecord `json:"ladder,omitempty"`
+
+	// ConnectionsAhead is set for a run that held connections opened
+	// ahead.
+	ConnectionsAhead *AheadRecord `json:"connections_ahead,omitempty"`
+}
+
+// AheadRecord counts a run's connections opened ahead (SPEC-HOSTED HA5):
+// the set-ups started and failed, and the held connections discarded on
+// the server's close, a byte or an error, those replaced at their maximum
+// age, those a request took and those discarded at a take because the
+// slot's read did not end within aheadTakeWait. Stopped is set where a
+// fault in the client stopped them inside the run. Failures are the first
+// failed set-ups, up to aheadFailureLimit.
+type AheadRecord struct {
+	Started      int            `json:"started"`
+	Failed       int            `json:"failed"`
+	ServerClosed int            `json:"server_closed"`
+	Aged         int            `json:"aged"`
+	Taken        int            `json:"taken"`
+	Unanswered   int            `json:"unanswered"`
+	Stopped      bool           `json:"stopped"`
+	Failures     []AheadFailure `json:"failures,omitempty"`
+}
+
+// AheadFailure is one failed set-up: when it failed, as a nanosecond
+// offset from the run epoch, negative before it, and its error text as
+// redact.ErrorText gives it.
+type AheadFailure struct {
+	AtNs    int64  `json:"at_ns"`
+	ErrText string `json:"err_text"`
 }
 
 // Tripwires are the local dispatch checks of a pilot (SPEC-HOSTED HA2

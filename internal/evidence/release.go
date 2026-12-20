@@ -62,8 +62,9 @@ func WriteConfigCopy(dir string, cfg *config.Config) error {
 // cell that does not count passes as a labelled record, which never
 // enters its route's frame (Manifest.Counted); one whose ladder never
 // started, and an interrupted one, must have empty attempts and frame
-// files, and an interrupted cell's own dispatch series need not be final
-// or match its attempts file. Every file the manifest names, other
+// files and no record of connections opened ahead, and an interrupted
+// cell's own dispatch series need not be final or match its attempts
+// file. Every file the manifest names, other
 // than the admission ledger and the ceiling-check record copies in
 // Release.Probes, must exist with the SHA-256 and size the manifest
 // records: the config as published, the attempts file, the report pair
@@ -78,7 +79,8 @@ func WriteConfigCopy(dir string, cfg *config.Config) error {
 // be the one published from r.Config's limits
 // (admission.CheckPublished), its shape and account group and each
 // attempt's shape and ceiling must be r.Config's, each attempt's
-// connection and write times must follow its dispatch in order
+// connection and write times must follow its dispatch in order and the
+// set-up of a connection opened ahead precede its acquisition
 // (recordProblems), and where the two files differ the run's
 // frame directory keeps r.Config as ConfigCopyFile. Otherwise it
 // returns an error naming every missing item and every mismatch.
@@ -235,6 +237,9 @@ func CheckRelease(r Release) (*Manifest, error) {
 			}
 			if c.Outcome == CellInterrupted && len(recs) > 0 {
 				fail("%s: %d attempts in an interrupted cell", AttemptsFile, len(recs))
+			}
+			if m.ConnectionsAhead != nil && (!c.LadderStarted || c.Outcome == CellInterrupted) {
+				fail("connections_ahead: a record in a cell with no ladder result")
 			}
 			for _, p := range c.dispatchProblems() {
 				fail("cell record: %s", p)
