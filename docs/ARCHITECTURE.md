@@ -918,7 +918,7 @@ Each release connection is an `observedConn` (`instrumentWrites`), which takes a
 
 A write that some window W does not admit waits for a permit for at most `writePermitWaitNs` (`PinnedSendSkewMaxMs`, 50 ms) from its first attempt (`tryReserve`). It is refused at once where the next permit would come after that bound, and on waking if it wakes after the bound, whether or not a permit is free.
 
-The transport's idle pool holds 2 × the top step's rate × the hard timeout, plus `load.connections` (`Config.ReleaseConnectionProvision`).
+The transport's idle pool holds 2 × the top step's rate × the hard timeout, plus `load.connections` (`Config.ReleaseConnectionProvision`). Where `target.ip_family` is 4 or 6, `NewTransport` dials only IPv4 (Internet Protocol version 4) or only IPv6 (Internet Protocol version 6) addresses (`familyNetwork`), and the probe and the ceiling check build their transports for the same family.
 
 ### The cell's files and report
 

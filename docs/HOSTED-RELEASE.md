@@ -174,6 +174,10 @@ give these settings in full:
 | Retries | none; `Retry-After` is never honoured, and a release configuration must record it under `target.response_headers` |
 | Retention | the frame store keeps the model's answers, unpublished, for 12 months, and only where the route's recorded terms permit it (`target.retention`); otherwise it counts their bytes and keeps none |
 
+A route may also set `target.ip_family` to 4 or 6; it then dials IPv4
+(Internet Protocol version 4) or IPv6 (Internet Protocol version 6)
+addresses alone, for its probe and ceiling check as well as its cells.
+
 Against a daily limit, the demand is counted on each reset day, a
 calendar day in the time zone the limit records (`reset_zone`). Each
 first attempt whose span touches the day counts as one cell plus one
