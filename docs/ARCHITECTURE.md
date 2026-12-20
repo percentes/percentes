@@ -834,7 +834,7 @@ With `--record` it refuses, in this order, a record that does not read or decode
 
 | `run` ends when | Checked by |
 |---|---|
-| SIGTERM comes before a label or the window close, during a window close that then fails or during the wait for the next run (exit 5), or during a cell, once the cell ends (exit 5, or 3 where the cell stopped) | `route.endTerminated`, `route.cellEnded` |
+| SIGTERM comes before a label or the window close, during a window close that then fails or during the wait for the next run (exit 5), or during a cell, once the cell ends (exit 5, or 3 where the cell stopped; exit 1 where the write of `cell.json` at the cell's start failed) | `route.endTerminated`, `route.cellEnded` |
 | a cell that `route.state` finds unlabelled does not label | `labelCell` |
 | no run is left: an operator abort stops the route before the window close (exit 3), or the window close fails | `route.windowClose` |
 | a run whose start passed more than `StartTolerance` ago has a `missed` record that does not write | `route.writeNew` |
