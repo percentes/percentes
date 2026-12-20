@@ -452,6 +452,8 @@ A pilot compares two endpoints on one task over six paired sessions on distinct 
 | Session schedule from a master seed, re-derived and compared | `pilot.NewSchedule` |
 | Paired pilot report | `report.GeneratePilot`; no command calls it |
 
+`session` writes the time from the first window's drain to the second window's start as `gap_s` in `session.json`; over five minutes it sets `gap_exceeded` and exits 2, and both windows keep their validity. A reserve, the schedule's spare session for each day type (weekday and weekend), may replace a session of its day type that did not run, or one that kept a window that did not start or is client-invalid (`replacement`). `report.GeneratePilot` reads neither gap field and splits the series of sessions only where an endpoint's reported model identifiers change.
+
 ### Replay and the completeness check
 
 In the commands below, DIR is a cell's directory, FILE after `--config` the configuration as loaded (on a route with no confidential limit, the same bytes as the configuration as published), OUT an output directory other than DIR, whose report pair is overwritten, ROOT the `--frames` root and KEY the release key file.
