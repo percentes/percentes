@@ -204,11 +204,11 @@ The fire anchor is whichever comes first of T_inject and the recorded fire (`col
 
 ## One request, from schedule to outcome
 
-A request passes through `internal/loadgen` from its scheduled time to its §3 outcome; outside a release, `internal/collect` assigns it to a report window. The steps below follow it in that order, and the table after them gives the six error classes an errored request can carry.
+A request passes through `internal/loadgen` from its scheduled time to dispatch and, once dispatched, to its §3 outcome; outside a release, `internal/collect` assigns it to a report window. The steps below follow it in that order, and the table after them gives the six error classes an errored request can carry.
 
 1. **Schedule.** `loadgen.BuildSchedule` (self-hosted) or `loadgen.BuildLadder` (release) fixes every intended dispatch time t_i before the run (`internal/loadgen/schedule.go`).
-2. **Pacer.** One goroutine (a Go lightweight thread) sleeps until t_i − 10 ms (`spawnLeadNs`), spawns request i's worker and moves to request i + 1 (`internal/loadgen/loadgen.go`).
-3. **Worker.** The worker sleeps on its own timer (`gen.sleep`) until t_i − 1.5 ms (`spinNs`), spins on the clock to t_i and calls `gen.execute`. A worker that starts 1.5 ms or less before t_i skips the timer, and one that starts after t_i calls `gen.execute` at once.
+2. **Pacer.** One goroutine (a Go lightweight thread) sleeps until t_i − 10 ms (`spawnLeadNs`), spawns request i's worker and moves to request i + 1 (`internal/loadgen/loadgen.go`). Once the run has stopped it spawns no further worker.
+3. **Worker.** The worker sleeps on its own timer (`gen.sleep`) until t_i − 1.5 ms (`spinNs`), spins on the clock to t_i and calls `gen.execute`. A worker that starts 1.5 ms or less before t_i skips the timer, and one that starts after t_i calls `gen.execute` at once. A worker whose timer the stop cuts short does not call `gen.execute`.
 
    ![The pacer and worker timing for one request, including a late pacer wake-up that still dispatches at t_i](diagrams/pacer-timing.drawio.svg)
 
