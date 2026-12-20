@@ -5,8 +5,9 @@
 // stream-abort, silent-hang and slow-reload-on-reschedule. A silent hang
 // sends no Transmission Control Protocol (TCP) reset (RST). NewShaped
 // serves the hosted-provider stream form a Shape describes, StartTLS
-// serves over Transport Layer Security (TLS), and SetRateLimit refuses
-// requests above a rate with 429.
+// serves over Transport Layer Security (TLS), SetRateLimit refuses
+// requests above a rate with 429, and CloseRequestless closes a
+// connection on which no request arrives in time.
 //
 // The data plane is /v1/chat/completions (or, for a Messages Shape,
 // /v1/messages and /anthropic/v1/messages) and /health. /admin and /metrics
@@ -42,8 +43,9 @@ type Server struct {
 	listener net.Listener
 	done     chan struct{}
 
-	reqCounter atomic.Int64
-	limit      rateLimit
+	reqCounter  atomic.Int64
+	limit       rateLimit
+	requestless time.Duration
 
 	registry      *prometheus.Registry
 	requestsTotal *prometheus.CounterVec
@@ -83,6 +85,12 @@ func New(cfg config.Mock) *Server {
 	s.registry.MustRegister(s.requestsTotal, s.tokensTotal, s.activeStreams, s.faultsFired, s.requestsWaiting)
 	return s
 }
+
+// CloseRequestless makes a server started after it close each
+// connection on which no request has arrived within d of its accept, or
+// of its TLS handshake where it is served over TLS; 0, the default,
+// closes none. A connection that has carried a request is left open.
+func (s *Server) CloseRequestless(d time.Duration) { s.requestless = d }
 
 // Start listens on cfg.ListenAddr, anchors the monotonic clock, arms the
 // config-scripted fault schedule, and serves in the background.
@@ -135,10 +143,12 @@ func (s *Server) listen(tc *tls.Config) error {
 	mux.HandleFunc("/admin/faults", s.handleAdminFaults)
 	mux.Handle("/metrics", promhttp.HandlerFor(s.registry, promhttp.HandlerOpts{}))
 
-	// No server-side timeouts: streams may legitimately outlive any fixed
-	// budget, and silent-hang must be able to hold connections open
-	// indefinitely without the server FIN/RST-ing them.
-	s.httpSrv = &http.Server{Handler: mux}
+	// No server-side timeouts but the header timeout CloseRequestless
+	// sets, which Go's server starts for a later request only at its first
+	// byte: streams may legitimately outlive any fixed budget, and
+	// silent-hang must be able to hold connections open indefinitely
+	// without the server FIN/RST-ing them.
+	s.httpSrv = &http.Server{Handler: mux, ReadHeaderTimeout: s.requestless}
 	go s.httpSrv.Serve(l) //nolint:errcheck // ErrServerClosed on shutdown
 	return nil
 }

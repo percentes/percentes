@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -28,25 +29,27 @@ var gateReason = regexp.MustCompile(`^(outcome client_invalid: client-validity g
 
 // shortRehearsal scales the rehearsal to shortLadder's ladder and CPU
 // window, a 2 s hard timeout, ceiling checks with no spacing, the
-// end-to-end test's offset minute and short mock streams whose reasoning
-// still outruns Shape R's 16-token ceiling. editRoute, where not nil,
-// edits each route once it is built.
+// end-to-end test's offset minute, short mock streams whose reasoning
+// still outruns Shape R's 16-token ceiling, and a 2 s close of a
+// connection that sends no request. editRoute, where not nil, edits each
+// route once it is built.
 func shortRehearsal(t *testing.T, editRoute func(*route)) {
 	t.Helper()
 	orig := settingsAt
 	settingsAt = func(int) rehearsalSettings {
 		return rehearsalSettings{
-			ladder:     config.Ladder{StepFractions: []float64{2, 4, 8, 16, 32}, WarmupS: 1, StepS: 2, DrainS: 1},
-			bindingRPS: 1,
-			cpuWindowS: 1,
-			timeoutS:   2,
-			checkPace:  1e6,
-			minute:     e2eMinute,
-			ttft:       config.LatencyDist{Distribution: "fixed", FixedMs: 5},
-			itl:        config.LatencyDist{Distribution: "fixed", FixedMs: 1},
-			reasoning:  20,
-			answer:     e2eAnswer,
-			editRoute:  editRoute,
+			ladder:      config.Ladder{StepFractions: []float64{2, 4, 8, 16, 32}, WarmupS: 1, StepS: 2, DrainS: 1},
+			bindingRPS:  1,
+			cpuWindowS:  1,
+			timeoutS:    2,
+			checkPace:   1e6,
+			minute:      e2eMinute,
+			ttft:        config.LatencyDist{Distribution: "fixed", FixedMs: 5},
+			itl:         config.LatencyDist{Distribution: "fixed", FixedMs: 1},
+			reasoning:   20,
+			answer:      e2eAnswer,
+			requestless: 2 * time.Second,
+			editRoute:   editRoute,
 		}
 	}
 	t.Cleanup(func() { settingsAt = orig })
@@ -110,6 +113,45 @@ func TestRehearsalRoutesSolve(t *testing.T) {
 	}
 }
 
+// azure-R alone declares connections opened ahead, four, and gemini alone
+// an address family, IPv4, on which every mock listens; each route's
+// configuration carries them and validates. The azure mock alone, which
+// serves azure-R, closes a connection that sends no request, after 20 s
+// at every scale, and a rehearsal with another close is not the
+// full-length form.
+func TestRehearsalRouteConnections(t *testing.T) {
+	want := map[string][2]int{"azure-R": {config.PinnedReleaseConnectionsAhead, 0}, "gemini": {0, 4}}
+	cfgs := rehearsalConfigs(t)
+	for i, cfg := range cfgs {
+		sp := &rehearsalRoutes[i]
+		if got := [2]int{cfg.Load.ConnectionsAhead, cfg.Target.IPFamily}; got != want[sp.name] || got != [2]int{sp.connectionsAhead, sp.ipFamily} {
+			t.Errorf("%s: connections_ahead and ip_family %v, want %v", sp.name, got, want[sp.name])
+		}
+	}
+	if ip := net.ParseIP(rehearsalHost); ip == nil || ip.To4() == nil {
+		t.Errorf("mocks listen on %s, not an IPv4 address", rehearsalHost)
+	}
+	for _, scale := range []int{1, 4} {
+		h := &rehearsalRun{specs: rehearsalRoutes, set: settingsAt(scale)}
+		for _, f := range rehearsalForms {
+			want := time.Duration(0)
+			if f.name == "azure" {
+				want = 20 * time.Second
+			}
+			if got := h.requestless(f.name); got != want {
+				t.Errorf("scale %d: the %s mock closes a request-less connection after %v, want %v", scale, f.name, got, want)
+			}
+		}
+	}
+	s := settingsAt(1)
+	if !s.fullLength() {
+		t.Error("scale 1 is not the full-length form")
+	}
+	if s.requestless = 2 * time.Second; s.fullLength() {
+		t.Error("a 2 s close is the full-length form")
+	}
+}
+
 // rehearsalConfigs are the rehearsal routes at their chosen ceilings.
 func rehearsalConfigs(t *testing.T) []*config.Config {
 	t.Helper()
@@ -137,8 +179,11 @@ func rehearsalConfigs(t *testing.T) []*config.Config {
 // loses reads comparison unresolved. Step 3 runs one step at 1.5 times
 // the rate, and step 4 a cell whose top step the throttle and
 // silent-hang faults hit, each reading the host's resources. Step 5
-// excludes anthropic at 16 and moves gemini to 1,024. The rehearsal
-// is green, and exits 0, when every step is. On a loaded host, under the
+// excludes anthropic at 16 and moves gemini to 1,024. Each azure-R cell,
+// in steps 1 and 2, holds connections opened ahead, some of which its
+// mock closes for sending no request, and no other route's cell holds
+// any; step 1's manifests are checked. The rehearsal is green, and
+// exits 0, when every step is. On a loaded host, under the
 // race detector above all, the client-validity gate can fail: a cell it
 // alone made client-invalid must still pass the completeness check, keep
 // its tripwires and resources within bounds, and is logged with the
@@ -194,6 +239,9 @@ func rehearseChecked(t *testing.T, editRoute func(*route), retries int) {
 		raw, err := os.ReadFile(p)
 		if err != nil || fi.Mode().Perm() != 0o600 || keyValue.Match(raw) || !strings.Contains(string(raw), keyEnv(formOf(sp.form))) {
 			t.Errorf("%s: replay input mode %v, %v", sp.name, fi.Mode().Perm(), err)
+		}
+		if cfg, err := config.Parse(raw); err != nil || cfg.Load.ConnectionsAhead != sp.connectionsAhead || cfg.Target.IPFamily != sp.ipFamily {
+			t.Errorf("%s: replay input %v, want connections_ahead %d and ip_family %d", sp.name, err, sp.connectionsAhead, sp.ipFamily)
 		}
 	}
 	if d := sum.Disk; d == nil || len(d.Routes) != len(rehearsalRoutes) || len(d.Missing) > 0 || d.Attempts != rehearsalAttemptsPerWindow || d.FreeOutput == 0 || d.FreeFrames == 0 {
@@ -281,8 +329,17 @@ func rehearseChecked(t *testing.T, editRoute func(*route), retries int) {
 			t.Errorf("%s: completeness %q, manifest %v, replay %q", rr.Route, rr.Completeness, rr.Manifest, rr.Replay)
 			continue
 		}
-		if ref, err := evidence.HashFile(filepath.Join(in.out, filepath.FromSlash(rr.Dir), evidence.ManifestFile), evidence.ManifestFile); err != nil || ref != *rr.Manifest {
+		mp := filepath.Join(in.out, filepath.FromSlash(rr.Dir), evidence.ManifestFile)
+		if ref, err := evidence.HashFile(mp, evidence.ManifestFile); err != nil || ref != *rr.Manifest {
 			t.Errorf("%s: manifest %+v, summary %+v, %v", rr.Route, ref, *rr.Manifest, err)
+		}
+		m, err := evidence.ReadManifest(mp)
+		if err != nil {
+			t.Errorf("%s: %v", rr.Route, err)
+			continue
+		}
+		if c := m.ConnectionsAhead; (c != nil) != (sp.connectionsAhead > 0) || c != nil && (c.Started < sp.connectionsAhead || c.Failed != 0 || c.ServerClosed == 0 || c.Stopped) {
+			t.Errorf("%s: connections opened ahead %+v, declared %d: want at least that many started, none failed, some closed by the mock and no stop", rr.Route, c, sp.connectionsAhead)
 		}
 	}
 	var mins []int

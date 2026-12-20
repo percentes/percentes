@@ -96,7 +96,8 @@ func formOf(name string) *mockForm {
 // mockRoute is one release route as the rehearsal runs it: its name, the
 // form of the mock that serves it, its request shape and declared
 // fallback, account group, route cap and list prices in US dollars per
-// million tokens in and out, and the limits its configuration records.
+// million tokens in and out, the limits its configuration records, and
+// its load.connections_ahead and target.ip_family, 0 where it sets none.
 // Under them the binding-rate rule gives the release route's binding
 // rate at the ceiling the route's check chooses, ceiling: rps over
 // binding in its window windowS, where rps is set; where it is 0 the
@@ -110,13 +111,15 @@ type mockRoute struct {
 	ceiling           int
 	binding           string
 	windowS, rps      float64
+	connectionsAhead  int
+	ipFamily          int
 }
 
 func declares(b bool) *bool { return &b }
 
 // rehearsalRoutes are the release's five routes: anthropic, azure and
 // azure-R on one deployment, gemini and baseten, with the release's
-// limits, caps and prices.
+// limits, caps, prices, connections opened ahead and address families.
 var rehearsalRoutes = []mockRoute{
 	{name: "anthropic", form: "anthropic", shape: config.ShapeR, fallback: declares(false), group: "anthropic", routeUSD: "860", priceIn: "2", priceOut: "10",
 		limits: func() []config.Limit {
@@ -131,7 +134,7 @@ var rehearsalRoutes = []mockRoute{
 	{name: "azure", form: "azure", shape: config.ShapeS, group: "azure", routeUSD: "280", priceIn: "2", priceOut: "10", limits: azureLimits,
 		ceiling: 512, binding: config.LimitTPM, windowS: 60, rps: 0.972},
 	{name: "azure-R", form: "azure", shape: config.ShapeR, fallback: declares(true), group: "azure", routeUSD: "120", priceIn: "2", priceOut: "10", limits: azureLimits,
-		ceiling: 256, binding: config.LimitRPM, windowS: 1, rps: 3.636},
+		ceiling: 256, binding: config.LimitRPM, windowS: 1, rps: 3.636, connectionsAhead: config.PinnedReleaseConnectionsAhead},
 	{name: "gemini", form: "gemini", shape: config.ShapeS, group: "gemini", routeUSD: "132.03", priceIn: "0.75", priceOut: "3.75",
 		limits: func() []config.Limit {
 			return []config.Limit{
@@ -142,7 +145,7 @@ var rehearsalRoutes = []mockRoute{
 				{Dimension: config.LimitSpendMonth, Value: 200.52, OperatorSet: true},
 				{Dimension: config.LimitReloadThreshold, Value: 10.69, OperatorSet: true},
 			}
-		}, ceiling: 512},
+		}, ceiling: 512, ipFamily: 4},
 	{name: "baseten", form: "baseten", shape: config.ShapeS, group: "baseten", routeUSD: "25", priceIn: "0.10", priceOut: "0.50",
 		limits: func() []config.Limit {
 			return []config.Limit{
@@ -211,13 +214,15 @@ type mockStream struct {
 
 // startMock serves form f on a loopback port, over TLS under cert where
 // it is set, paced by ttft and itl, with key accepted in the form's
-// credential header alone.
-func (f *mockForm) startMock(seed int64, ttft, itl config.LatencyDist, st mockStream, key string, cert *tls.Certificate) (*mock.Server, error) {
+// credential header alone, closing a connection that sends no request
+// within requestless where that is not 0.
+func (f *mockForm) startMock(seed int64, ttft, itl config.LatencyDist, st mockStream, key string, cert *tls.Certificate, requestless time.Duration) (*mock.Server, error) {
 	sh := mock.Shape{Messages: f.adapter == config.AdapterMessages, ReasoningKey: f.reasoningKey, Answer: st.answer, Key: key, AuthHeader: f.auth}
 	if f.reasoningKey != "" || sh.Messages {
 		sh.ReasoningTokens = st.reasoning
 	}
 	s := mock.NewShaped(config.Mock{ListenAddr: rehearsalHost + ":0", Seed: seed, TTFT: ttft, ITL: itl}, sh)
+	s.CloseRequestless(requestless)
 	start := s.Start
 	if cert != nil {
 		start = func() error { return s.StartTLS(*cert) }
@@ -245,6 +250,7 @@ func routeConfig(ref []byte, sp *mockRoute, f *mockForm, ceiling int, endpoint, 
 	tg := &cfg.Target
 	tg.Name, tg.Adapter, tg.AuthHeader, tg.Body, tg.ModelName = sp.name, f.adapter, f.auth, f.body(ceiling), "mock-model"
 	tg.EndpointURL, tg.APIKeyEnv = endpoint, keyEnv
+	tg.IPFamily = sp.ipFamily
 	tg.ResponseShape = nil
 	if f.reasoningKey != "" {
 		tg.ResponseShape = &config.ResponseShape{Reasoning: []string{f.reasoningKey}}
@@ -260,6 +266,7 @@ func routeConfig(ref []byte, sp *mockRoute, f *mockForm, ceiling int, endpoint, 
 	cfg.Release.Caps.RouteUSD = sp.routeUSD
 	cfg.Release.AccountGroup = sp.group
 	cfg.Release.OtherHosts = nil
+	cfg.Load.ConnectionsAhead = sp.connectionsAhead
 	b, err := yaml.Marshal(cfg)
 	if err != nil {
 		return nil, err
@@ -392,6 +399,11 @@ var rehearsalAnswer = strings.Repeat("The customer reports a duplicate charge an
 // ceiling holds and fewer than its 1,024-token fallback.
 var checkAnswer = strings.Repeat("The customer asks for a refund. ", 65)
 
+// rehearsalRequestless is how long a mock serving a route with
+// connections opened ahead leaves open a connection that sends no
+// request (SPEC-HOSTED HA5).
+const rehearsalRequestless = 20 * time.Second
+
 // rehearsalOverload is the multiple of the anthropic route's top rate
 // step 3 runs one step at.
 const rehearsalOverload = 1.5
@@ -400,34 +412,36 @@ const rehearsalOverload = 1.5
 // binding rate its steps are fractions of where set, each route's frozen
 // one where 0, the client-validity CPU window, the hard timeout, the
 // multiple of its paced rate a ceiling check is sent at, one minute of a
-// route's offset, the mocks' streams and, in a test alone, an edit of each
-// route once it is built.
+// route's offset, the mocks' streams, how long a mock serving a route
+// with connections opened ahead leaves a request-less connection open
+// and, in a test alone, an edit of each route once it is built.
 type rehearsalSettings struct {
-	ladder     config.Ladder
-	bindingRPS float64
-	cpuWindowS int
-	timeoutS   int
-	checkPace  float64
-	minute     time.Duration
-	ttft, itl  config.LatencyDist
-	reasoning  int
-	answer     string
-	editRoute  func(*route)
+	ladder      config.Ladder
+	bindingRPS  float64
+	cpuWindowS  int
+	timeoutS    int
+	checkPace   float64
+	minute      time.Duration
+	ttft, itl   config.LatencyDist
+	reasoning   int
+	answer      string
+	requestless time.Duration
+	editRoute   func(*route)
 }
 
 // fullLength reports whether s is the pinned ladder at each route's
-// frozen binding rate, hard timeout and check pacing, and real offsets,
-// with no route edited.
+// frozen binding rate, hard timeout and check pacing, real offsets and
+// the mocks' 20 s close, with no route edited.
 func (s *rehearsalSettings) fullLength() bool {
 	l := s.ladder
 	return slices.Equal(l.StepFractions, config.PinnedReleaseStepFractions) && l.WarmupS == config.PinnedReleaseWarmupS && l.StepS == config.PinnedReleaseStepS &&
 		l.DrainS == config.PinnedReleaseDrainS && s.bindingRPS == 0 && s.cpuWindowS == config.PinnedCPUWindowS && s.timeoutS == config.PinnedReleaseHardTimeoutS &&
-		s.checkPace == 1 && s.minute == time.Minute && s.editRoute == nil
+		s.checkPace == 1 && s.minute == time.Minute && s.requestless == rehearsalRequestless && s.editRoute == nil
 }
 
 // settingsAt is the pinned ladder, the ceiling checks' pacing and the
-// full-length mock streams with every duration but the CPU window and the
-// hard timeout divided by scale; tests replace it.
+// full-length mock streams with every duration but the CPU window, the
+// hard timeout and the mocks' close divided by scale; tests replace it.
 var settingsAt = func(scale int) rehearsalSettings {
 	k := float64(scale)
 	div := func(d config.LatencyDist) config.LatencyDist {
@@ -437,14 +451,15 @@ var settingsAt = func(scale int) rehearsalSettings {
 	return rehearsalSettings{
 		ladder: config.Ladder{StepFractions: slices.Clone(config.PinnedReleaseStepFractions), WarmupS: config.PinnedReleaseWarmupS / k,
 			StepS: config.PinnedReleaseStepS / k, DrainS: config.PinnedReleaseDrainS / k},
-		cpuWindowS: config.PinnedCPUWindowS,
-		timeoutS:   config.PinnedReleaseHardTimeoutS,
-		checkPace:  k,
-		minute:     time.Minute / time.Duration(scale),
-		ttft:       div(rehearsalTTFT),
-		itl:        div(rehearsalITL),
-		reasoning:  rehearsalReasoning,
-		answer:     rehearsalAnswer,
+		cpuWindowS:  config.PinnedCPUWindowS,
+		timeoutS:    config.PinnedReleaseHardTimeoutS,
+		checkPace:   k,
+		minute:      time.Minute / time.Duration(scale),
+		ttft:        div(rehearsalTTFT),
+		itl:         div(rehearsalITL),
+		reasoning:   rehearsalReasoning,
+		answer:      rehearsalAnswer,
+		requestless: rehearsalRequestless,
 	}
 }
 
@@ -857,8 +872,8 @@ func maps1(m map[string]int, key string, n int) bool {
 }
 
 // startMocks starts a mock of each form streams names, seeded from seed
-// on, its key set in the form's variable, and returns their addresses by
-// form.
+// on, its key set in the form's variable and closing request-less
+// connections as requestless gives, and returns their addresses by form.
 func (h *rehearsalRun) startMocks(streams map[string]mockStream, seed int64) (map[string]string, error) {
 	addrs := map[string]string{}
 	for i := range rehearsalForms {
@@ -871,7 +886,7 @@ func (h *rehearsalRun) startMocks(streams map[string]mockStream, seed int64) (ma
 		if err != nil {
 			return nil, err
 		}
-		s, err := f.startMock(seed+int64(i), h.set.ttft, h.set.itl, st, key, &h.cert)
+		s, err := f.startMock(seed+int64(i), h.set.ttft, h.set.itl, st, key, &h.cert, h.requestless(f.name))
 		if err != nil {
 			return nil, err
 		}
@@ -887,6 +902,18 @@ func (h *rehearsalRun) startMocks(streams map[string]mockStream, seed int64) (ma
 		}
 	}
 	return addrs, nil
+}
+
+// requestless is how long form's mock leaves open a connection that
+// sends no request: the settings' close where a route it serves declares
+// connections opened ahead, and otherwise 0, for no close.
+func (h *rehearsalRun) requestless(form string) time.Duration {
+	for i := range h.specs {
+		if h.specs[i].form == form && h.specs[i].connectionsAhead > 0 {
+			return h.set.requestless
+		}
+	}
+	return 0
 }
 
 // keyEnv is the variable holding the key of form f's mock.

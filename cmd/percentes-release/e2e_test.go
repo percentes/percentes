@@ -64,7 +64,7 @@ func (f *mockForm) reasons() bool { return f.reasoningKey != "" || f.adapter == 
 func startE2E(t *testing.T, f *mockForm) *mock.Server {
 	t.Helper()
 	s, err := f.startMock(1, config.LatencyDist{Distribution: "fixed", FixedMs: 20}, config.LatencyDist{Distribution: "fixed", FixedMs: 1},
-		mockStream{e2eReasoning, e2eAnswer}, e2eKey(f), nil)
+		mockStream{e2eReasoning, e2eAnswer}, e2eKey(f), nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
