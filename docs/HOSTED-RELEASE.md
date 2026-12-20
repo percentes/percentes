@@ -126,12 +126,12 @@ when either write fails. Before `pages`, count each manifest's end
 records, with OUT the directory given to `run` as `--out`:
 
 ```
-grep -c -E '"(status|balance)_end"' OUT/*/*/manifest.json
+grep -c -E '^  "(status|balance)_end":' OUT/*/*/manifest.json
 ```
 
-A count below 2 marks a manifest that lacks an end record. No flag of
-`pages`, `pack` or `publish-check` leaves out a counted cell that lacks
-one.
+A count below 2 marks a manifest that lacks an end record. A missed cell
+that never began has no end record and counts 0. No flag of `pages`,
+`pack` or `publish-check` leaves out a counted cell that lacks one.
 
 Once no cell is left, the route's process writes the route's
 window-close record, `window-close.json`: the limits and model
