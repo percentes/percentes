@@ -486,9 +486,9 @@ func releaseCapCheck(cfg *config.Config, all map[int]priorCheck, spent map[int]*
 // moves the group there (fallbackCheck), or where one of the route's
 // checks there decides (probe.Decisive): one that was not stopped and not
 // refused, or a repeat of a refused one. A Shape S check at a spent cap
-// above byteCap decides nothing. A refused check is repeated once, and no
-// check follows a refused one at the ceiling before probe.RepeatQuiet
-// after its end.
+// above byteCap is not a deciding record. A refused check is repeated
+// once, and no check follows a refused one at the ceiling before
+// probe.RepeatQuiet after its end.
 func repeatCheck(cfg *config.Config, all map[int]priorCheck, spent map[int]*probe.ReleaseRecord, byteCap int, now time.Time) error {
 	name, ceiling := cfg.Target.Name, cfg.Release.Shape.CeilingTokens
 	prior := routeChecks(all, name)
@@ -625,7 +625,7 @@ func wholeSecond(t time.Time) string {
 }
 
 // supersededAt reports whether r is a Shape S record at a byte cap spent
-// (probe.Spent) above byteCap, which decides nothing.
+// (probe.Spent) above byteCap, which is not a deciding record.
 func supersededAt(r *probe.ReleaseRecord, spent map[int]*probe.ReleaseRecord, byteCap int) bool {
 	return r.Shape == config.ShapeS && spent[r.ByteCap] != nil && r.ByteCap > byteCap
 }
