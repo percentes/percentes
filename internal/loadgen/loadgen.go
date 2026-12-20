@@ -323,7 +323,7 @@ var (
 	ErrLedgerCap     = errors.New("ledger cap reached")
 )
 
-// ErrLateEpoch is Run's error, with nothing sent, for an epoch after
+// ErrLateEpoch is Run's error, with no request sent, for an epoch after
 // Hooks.LatestEpoch.
 var ErrLateEpoch = errors.New("ladder epoch exceeds its start tolerance")
 
@@ -487,7 +487,7 @@ func (g *gen) now() int64 { return time.Since(g.epoch).Nanoseconds() }
 // Hooks are optional run-lifecycle callbacks and run settings.
 type Hooks struct {
 	// LatestEpoch, when set, is the last permitted start of a release
-	// ladder; a later epoch returns ErrLateEpoch with nothing sent.
+	// ladder; a later epoch returns ErrLateEpoch with no request sent.
 	LatestEpoch time.Time
 	// WriteAllowances are the requests the target's limits admit in each
 	// evaluation window, by its length in seconds; a release run's
@@ -518,7 +518,10 @@ type Hooks struct {
 // It returns once every request it dispatched has reached a terminal
 // state (which can be up to the client timeout after the last dispatch),
 // and for a release run that ctx did not stop, once the last attempted
-// step's drain has ended.
+// step's drain has ended. A release run whose cfg sets
+// load.connections_ahead holds up to that many connections opened ahead
+// to the endpoint (SPEC-HOSTED HA5), from before its epoch until it
+// returns.
 func Run(ctx context.Context, cfg *config.Config, hooks *Hooks) (*Result, error) {
 	return run(ctx, cfg, hooks, evaluateGates)
 }
@@ -567,8 +570,6 @@ func run(ctx context.Context, cfg *config.Config, hooks *Hooks, gates gateFunc) 
 	if hooks != nil {
 		roots = hooks.RootCAs
 	}
-	transport := NewTransport(provision, roots, cfg.Target.IPFamily)
-	defer transport.CloseIdleConnections()
 	model := RequestedModel(cfg)
 	var apiKey string
 	if cfg.Target.APIKeyEnv != "" {
@@ -578,6 +579,13 @@ func run(ctx context.Context, cfg *config.Config, hooks *Hooks, gates gateFunc) 
 			return nil, fmt.Errorf("loadgen: hosted target: environment variable %s is empty", cfg.Target.APIKeyEnv)
 		}
 	}
+	ahead, err := runAheadPool(cfg, ladder, roots)
+	if err != nil {
+		return nil, err
+	}
+	transport := newTransport(provision, roots, cfg.Target.IPFamily, ahead)
+	defer transport.CloseIdleConnections()
+	defer ahead.close()
 	g := &gen{
 		cfg:        cfg,
 		client:     &http.Client{Transport: transport},
@@ -689,6 +697,9 @@ func run(ctx context.Context, cfg *config.Config, hooks *Hooks, gates gateFunc) 
 		aborted, gcMon = g.runLadder(ctx, ladder, requests, res.Ladder, pace, cpuMon)
 	}
 	wg.Wait()
+	// The pool's counts are final once it has closed.
+	ahead.close()
+	res.ConnectionsAhead = ahead.record(g.epoch)
 
 	cpuSamples := cpuMon.stopAndCollect(g)
 	gcLoMs, gcHiMs := gcMon.stopAndP99Ms()

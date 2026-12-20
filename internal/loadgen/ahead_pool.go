@@ -3,12 +3,18 @@ package loadgen
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
+	"fmt"
 	"net"
+	"net/url"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
+	"github.com/percentes/percentes/internal/config"
 	"github.com/percentes/percentes/internal/redact"
 )
 
@@ -101,6 +107,41 @@ func newAheadPool(addr string, slots int, maxAge, timeout time.Duration, tlsConf
 	return startAheadPool(addr, slots, maxAge, timeout, func(ctx context.Context) (net.Conn, error) {
 		return dialTLS(ctx, dialer, tlsConfig, familyNetwork("tcp", family), addr, nil)
 	})
+}
+
+// runAheadPool starts the pool a ladder run of cfg holds:
+// load.connections_ahead connections to the endpoint, each replaced at
+// the pinned maximum age and set up within the client timeout. It
+// returns nil where cfg declares none or the run has no ladder.
+func runAheadPool(cfg *config.Config, ladder *Ladder, roots *x509.CertPool) (*aheadPool, error) {
+	n := cfg.Load.ConnectionsAhead
+	if n <= 0 || ladder == nil {
+		return nil, nil
+	}
+	addr, err := aheadAddr(endpointURL(cfg))
+	if err != nil {
+		return nil, fmt.Errorf("loadgen: load.connections_ahead: %w", err)
+	}
+	return newAheadPool(addr, n, config.PinnedReleaseAheadMaxAgeS*time.Second, clientTimeout(cfg), tlsClientConfig(roots), cfg.Target.IPFamily), nil
+}
+
+// aheadAddr is the host and port of an https URL as the transport hands
+// them to DialTLSContext: the host as written, with port 443 where the
+// URL names none. net/http converts a host that is not ASCII, so such a
+// URL is refused.
+func aheadAddr(rawURL string) (string, error) {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return "", errors.New("the endpoint URL does not parse")
+	}
+	host, port := u.Hostname(), u.Port()
+	if u.Scheme != "https" || host == "" || strings.ContainsFunc(host, func(r rune) bool { return r >= utf8.RuneSelf }) {
+		return "", errors.New("the endpoint is not an https URL with an ASCII host")
+	}
+	if port == "" {
+		port = "443"
+	}
+	return net.JoinHostPort(host, port), nil
 }
 
 // startAheadPool starts a pool whose set-ups call dial.
@@ -398,6 +439,20 @@ func (p *aheadPool) counts() aheadCounts {
 	c.failures = append([]aheadFailure(nil), c.failures...)
 	c.stopped = p.off.Load()
 	return c
+}
+
+// record is the pool's counts as a run's result carries them, each
+// failure's time an offset from epoch; nil for a nil pool.
+func (p *aheadPool) record(epoch time.Time) *AheadRecord {
+	if p == nil {
+		return nil
+	}
+	c := p.counts()
+	rec := &AheadRecord{Started: c.started, Failed: c.failed, ServerClosed: c.serverClosed, Aged: c.aged, Taken: c.taken, Unanswered: c.unanswered, Stopped: c.stopped}
+	for _, f := range c.failures {
+		rec.Failures = append(rec.Failures, AheadFailure{AtNs: f.at.Sub(epoch).Nanoseconds(), ErrText: f.text})
+	}
+	return rec
 }
 
 // shut cancels the set-ups in progress and closes the held connections.

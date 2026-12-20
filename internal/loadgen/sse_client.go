@@ -645,15 +645,19 @@ func (g *gen) openedAhead(info httptrace.GotConnInfo) (ahead bool, startNs, endN
 	return true, c.setupStart.Sub(g.epoch).Nanoseconds(), c.setupEnd.Sub(g.epoch).Nanoseconds()
 }
 
+// endpointURL is the URL every request of a run is sent to.
+func endpointURL(cfg *config.Config) string {
+	if cfg.Target.EndpointURL != "" {
+		return cfg.Target.EndpointURL
+	}
+	return cfg.Target.BaseURL + "/v1/chat/completions"
+}
+
 // newRequest attaches the fixed headers. The key is added only when
 // resolved (hosted targets), in the one header the target names; it
 // exists nowhere but that header.
 func (g *gen) newRequest(ctx context.Context, body string) (*http.Request, error) {
-	endpoint := g.cfg.Target.EndpointURL
-	if endpoint == "" {
-		endpoint = g.cfg.Target.BaseURL + "/v1/chat/completions"
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader([]byte(body)))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpointURL(g.cfg), bytes.NewReader([]byte(body)))
 	if err != nil {
 		return nil, err
 	}
