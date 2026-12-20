@@ -1156,7 +1156,7 @@ func (r *route) hasAttempt2(label string) bool {
 // writes its marker at the signal, naming the cell in progress or the
 // run the loop waits for (abortHold), or when that cell or the wait ends,
 // and stops the route, also where no marker write succeeds, then held
-// only by a cell it stopped; one that comes before the window close with
+// only by a stopped cell; one that comes before the window close with
 // no run left stops it, with no marker. SIGTERM writes no marker and
 // ends the loop with exitTerminated before the next label, wait, cell or
 // window close, or once the cell in progress ends unless it stopped the

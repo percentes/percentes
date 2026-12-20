@@ -146,8 +146,11 @@ file](ARCHITECTURE.md#cell-outcomes-holds-and-the-window-close) under
 `run` records an abort in a marker, `<route>/abort-<UTC time>.json`
 under `--out`. Where the abort came during a cell or the wait for one
 and no write of that marker succeeds, `run` exits 3, printing
-`<route>: abort marker not written:` and the error. A later start then
-exits 3 only for a cell the abort stopped.
+`<route>: abort marker not written:` and the error. The abort then needs
+no acknowledgement file of its own: a later start exits 3 only for a
+stopped cell, whatever stopped it. An abort that comes before the window
+close with no cell left exits 3 with no marker and needs no
+acknowledgement file.
 
 A release cell's report pair is rendered from its manifest,
 `attempts.jsonl` and the configuration alone; a pilot window's manifest
