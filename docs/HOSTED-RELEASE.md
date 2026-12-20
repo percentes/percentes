@@ -91,6 +91,20 @@ A release cell adds four more records:
   [SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned)) counts as a
   dispatch with no byte sent.
 
+Connections opened ahead are Transport Layer Security (TLS) connections
+that the client opens before a request needs one, on a route whose
+configuration sets `load.connections_ahead`
+([SPEC-HOSTED §3](../SPEC-HOSTED.md#3-load-profile-pinned)). On such a
+route the manifest of a cell whose ladder ran carries a
+`connections_ahead` block: the set-ups (each a dial and its TLS
+handshake) started and failed (`started`, `failed`), the held
+connections the client discarded on the server's close, a byte or an
+error (`server_closed`), those replaced at 30 s (`aged`), those a
+request took (`taken`) and those the client closed because its read of
+them did not end within the 5 ms a request waited for it (`unanswered`),
+whether a fault in the client stopped them (`stopped`), and the time and
+error text of the first 32 failed set-ups (`failures`).
+
 A release cell whose manifest records `ladder_started` false has an
 empty `attempts.jsonl`, as does a missed or interrupted cell that `run`
 labels. A stopped cell whose evidence was not all written, and a missed
@@ -166,13 +180,14 @@ give these settings in full:
 | Setting | Value |
 |---|---|
 | Binding rate | the highest rate, rounded down to 0.001 requests per second, at which the route's worst-case demand stays within every limit recorded for the account other than a confidential one, and within the route's liability cap (the most the route may commit to spend); against the account's monthly spend limit and the liability cap, the demand counted is twelve cells and two re-runs, plus 100 probe requests, all at the output ceiling the ceiling check chose, and against a prepaid account's auto-reload threshold (the balance at which the provider reloads it), the costliest cell. Where the provider documents a dimension with no value published or shown in the console, the operator either caps the rate at 0.5 requests per second or excludes the route, by a dated ruling made before the freeze (the commit that fixes the schedule); a cap's ruling is recorded in `target.unpublished_limits`. The limit or cap that sets the rate is the route's binding limit; a confidential limit is tested at that rate under [Routes with a confidential limit](#routes-with-a-confidential-limit). `schedule` refuses an account group (the routes recorded against one provider account or deployment) whose routes record different monthly spend limits, or whose liability caps sum above the lowest monthly spend limit they record |
-| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate (each rounded down to 0.001 requests per second), 240 s each, requests at equal intervals, every step followed by 90 s with nothing sent |
+| Ladder | five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate (each rounded down to 0.001 requests per second), 240 s each, requests at equal intervals, every step followed by 90 s with no request sent |
 | Cell | a 60 s warm-up, then one run of the ladder, together 28 minutes 30 seconds where all five steps run |
 | Frame | twelve cells per route: six UTC start slots (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00), each run once on a weekday and once on a weekend day, the weekend cells on at least one Saturday and one Sunday, inside a committed window of at most 14 days. Of a route's cells whose first attempts do not count, the first two in start order run again on the next date of their day type. No cell's first attempt takes the last date of its day type, so the window needs at least two weekdays, and a Saturday and a Sunday among its weekend dates other than the last. Each route starts its cells at its own offset inside the 4-hour slot (0, 40, 80 minutes and so on), with routes of one account group at least 80 minutes apart both ways round the slot. `schedule` refuses a route list whose last offset plus 15 minutes and a cell's length exceeds the slot. A cell that starts, or whose warm-up would start, more than 15 minutes after its slot plus that offset is missed |
 | Deadline and hard timeout | 30 s from intended dispatch splits completions into in time and late; 90 s from actual dispatch censors a request with no terminal event |
 | Request shape | Shape S: a synthetic support ticket under a 1,200-token input bound and a 512- or 1,024-token output ceiling; Shape R: a one-line instruction under a 128-token input bound and a 16-token output ceiling, with a 256-token fallback where the route declares one |
 | Retries | none; `Retry-After` is never honoured, and a release configuration must record it under `target.response_headers` |
 | Retention | the frame store keeps the model's answers, unpublished, for 12 months, and only where the route's recorded terms permit it (`target.retention`); otherwise it counts their bytes and keeps none |
+| Connections opened ahead | up to four held at a time where the route sets `load.connections_ahead` to 4, through a cell's warm-up, steps and drains, each with no request written on it; a request that needs a new connection takes one; each is replaced when a request takes it, when the server closes it and after 30 s; the probe and the ceiling check dial their own; otherwise none |
 
 A route may also set `target.ip_family` to 4 or 6; it then dials IPv4
 (Internet Protocol version 4) or IPv6 (Internet Protocol version 6)

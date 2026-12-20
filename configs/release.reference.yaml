@@ -16,6 +16,7 @@ load:
   ignore_eos: false         # pinned
   unique_prefixes: true     # pinned (HA3 point 7)
   connections: 32           # pinned (HA3 point 5)
+  # connections_ahead: 4  # pinned (HA5)
 
 client:
   http_timeout_s: 90        # the hard timeout, pinned (HA3 point 7)
