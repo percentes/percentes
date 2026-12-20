@@ -332,7 +332,7 @@ func RunRelease(ctx context.Context, in ReleaseInput) (*ReleaseRecord, error) {
 	spacing := time.Duration(float64(time.Second) / in.LowestStepRPS)
 	m := newMasker(key)
 	rec := newReleaseRecord(in, time.Now())
-	transport := newTransport(1, in.RootCAs)
+	transport := newTransport(1, in.RootCAs, t.IPFamily)
 	defer transport.CloseIdleConnections()
 	p := &prober{rt: transport, target: t, mask: m, timeout: time.Duration(cfg.Client.HTTPTimeoutS) * time.Second, key: in.Key}
 	length := LengthValue(t.Adapter)

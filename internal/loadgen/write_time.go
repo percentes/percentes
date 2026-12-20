@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptrace"
+	"strconv"
 	"sync"
 	"sync/atomic"
 )
@@ -139,17 +140,18 @@ func (c *observedConn) Write(p []byte) (int, error) {
 
 // instrumentWrites dials every plain and TLS connection of tr as an
 // observedConn. TLS handshake records are written below the observation.
-func instrumentWrites(tr *http.Transport) {
+// A family of 4 or 6 narrows "tcp" to "tcp4" or "tcp6".
+func instrumentWrites(tr *http.Transport, family int) {
 	dialer := new(net.Dialer)
 	tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		c, err := dialer.DialContext(ctx, network, addr)
+		c, err := dialer.DialContext(ctx, familyNetwork(network, family), addr)
 		if err != nil {
 			return nil, err
 		}
 		return &observedConn{Conn: c}, nil
 	}
 	tr.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		raw, err := dialer.DialContext(ctx, network, addr)
+		raw, err := dialer.DialContext(ctx, familyNetwork(network, family), addr)
 		if err != nil {
 			return nil, err
 		}
@@ -180,4 +182,12 @@ func instrumentWrites(tr *http.Transport) {
 		}
 		return &observedConn{Conn: conn}, nil
 	}
+}
+
+// familyNetwork is network narrowed to family's address family.
+func familyNetwork(network string, family int) string {
+	if network != "tcp" || family == 0 {
+		return network
+	}
+	return "tcp" + strconv.Itoa(family)
 }

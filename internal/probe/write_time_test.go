@@ -32,7 +32,7 @@ func TestExchangeWriteTime(t *testing.T) {
 		w.WriteHeader(http.StatusTooManyRequests)
 	}))
 	defer srv.Close()
-	tr := loadgen.NewTransport(1, nil)
+	tr := loadgen.NewTransport(1, nil, 0)
 	defer tr.CloseIdleConnections()
 	p := prober{rt: expiredWrite{tr}, target: &config.Target{}, mask: newMasker("test"), timeout: time.Second}
 	ex := p.exchange(context.Background(), http.MethodPost, srv.URL, []byte("{}"), nil, 128, nil)

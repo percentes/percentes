@@ -530,7 +530,7 @@ func run(ctx context.Context, cfg *config.Config, hooks *Hooks, gates gateFunc) 
 	if hooks != nil {
 		roots = hooks.RootCAs
 	}
-	transport := NewTransport(provision, roots)
+	transport := NewTransport(provision, roots, cfg.Target.IPFamily)
 	defer transport.CloseIdleConnections()
 	model := RequestedModel(cfg)
 	var apiKey string
@@ -850,8 +850,9 @@ func interruption(cause error, stopNs int64, requests []Request) *Interruption {
 // TLSNextProto stops the transport from offering h2 in the TLS handshake.
 // A non-nil roots replaces the system roots in verifying the server's
 // certificate. Its connections record when the socket accepts each
-// request's last byte (WatchWrite).
-func NewTransport(provision int, roots *x509.CertPool) *http.Transport {
+// request's last byte (WatchWrite). A family of 4 or 6 dials only that
+// address family (target.ip_family); 0 dials either.
+func NewTransport(provision int, roots *x509.CertPool, family int) *http.Transport {
 	tr := &http.Transport{
 		ForceAttemptHTTP2:   false,
 		TLSNextProto:        map[string]func(string, *tls.Conn) http.RoundTripper{},
@@ -864,7 +865,7 @@ func NewTransport(provision int, roots *x509.CertPool) *http.Transport {
 	if roots != nil {
 		tr.TLSClientConfig = &tls.Config{RootCAs: roots}
 	}
-	instrumentWrites(tr)
+	instrumentWrites(tr, family)
 	return tr
 }
 

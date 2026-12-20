@@ -285,7 +285,7 @@ func Run(ctx context.Context, in Input) (*Record, error) {
 		BodySHA256:     hex.EncodeToString(sum[:]),
 		BodyBytes:      len(body),
 	}
-	transport := newTransport(1, in.RootCAs)
+	transport := newTransport(1, in.RootCAs, t.IPFamily)
 	defer transport.CloseIdleConnections()
 	p := &prober{rt: transport, target: t, mask: m, timeout: timeout, key: in.Key}
 

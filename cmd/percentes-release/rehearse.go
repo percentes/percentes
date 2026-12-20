@@ -743,7 +743,7 @@ func rehearse(ctx context.Context, in rehearsalInput) (int, error) {
 	if h.cert, h.roots, err = mock.SelfSignedCert(rehearsalHost); err != nil {
 		return exitError, err
 	}
-	h.client = &http.Client{Transport: loadgen.NewTransport(1, h.roots), Timeout: 10 * time.Second}
+	h.client = &http.Client{Transport: loadgen.NewTransport(1, h.roots, 0), Timeout: 10 * time.Second}
 	defer h.close()
 	// The rehearsal's release key is never written.
 	if h.key, err = releasekey.New(); err != nil {

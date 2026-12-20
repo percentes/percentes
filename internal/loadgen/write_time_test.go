@@ -34,7 +34,7 @@ func TestSocketWriteTime(t *testing.T) {
 			srv = httptest.NewServer(h)
 		}
 		g := captureGen(srv)
-		tr := NewTransport(2, roots)
+		tr := NewTransport(2, roots, 0)
 		g.client.Transport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			expired := &httptrace.ClientTrace{GotConn: func(info httptrace.GotConnInfo) { _ = info.Conn.SetWriteDeadline(time.Now().Add(-time.Second)) }}
 			return tr.RoundTrip(req.WithContext(httptrace.WithClientTrace(req.Context(), expired)))

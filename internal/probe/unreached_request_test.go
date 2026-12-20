@@ -48,8 +48,8 @@ func dialTenth(t *testing.T, dial func(d *net.Dialer, ctx context.Context, netwo
 	t.Helper()
 	old := newTransport
 	t.Cleanup(func() { newTransport = old })
-	newTransport = func(p int, roots *x509.CertPool) *http.Transport {
-		tr := loadgen.NewTransport(p, roots)
+	newTransport = func(p int, roots *x509.CertPool, family int) *http.Transport {
+		tr := loadgen.NewTransport(p, roots, family)
 		tr.DisableKeepAlives = true
 		var dials atomic.Int32
 		d := &net.Dialer{}
