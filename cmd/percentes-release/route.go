@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -164,6 +165,9 @@ type route struct {
 	roots      *x509.CertPool
 	onEpoch    func(epoch time.Time)
 	overLimits bool
+	// heapReset runs after a cell's probe and before its ladder's epoch,
+	// outside every measured span; runtime.GC unless a test replaces it.
+	heapReset func()
 }
 
 // runCmd reads the route's inputs, refuses to start on any defect, and
@@ -295,7 +299,7 @@ func newRoute(in routeInput) (*route, error) {
 	}
 	sum := sha256.Sum256(raw)
 	r := &route{cfg: cfg, configName: in.configName, sched: sched, scheduleSHA256: hex.EncodeToString(sum[:]), runs: runs, out: in.out, dir: filepath.Join(in.out, name), ackDir: in.ackDir,
-		ledgerPath: in.ledgerPath, key: in.key, framesRoot: in.framesRoot, opPath: in.opPath, build: in.build, now: time.Now, wait: waitUntil}
+		ledgerPath: in.ledgerPath, key: in.key, framesRoot: in.framesRoot, opPath: in.opPath, build: in.build, now: time.Now, wait: waitUntil, heapReset: runtime.GC}
 	r.cell, r.label, r.close = r.runCell, r.labelCell, r.windowClose
 	if err := r.sameSchedule(); err != nil {
 		return nil, err

@@ -317,6 +317,9 @@ func (r *route) runCell(ctx context.Context, run schedule.Run) (rec *cellRecord,
 		decidedMu sync.Mutex
 	)
 	running := *rec
+	if r.heapReset != nil {
+		r.heapReset()
+	}
 	res, runErr := loadgen.Run(cellCtx, cfg, &loadgen.Hooks{
 		LatestEpoch:     due.Add(schedule.StartTolerance),
 		WriteAllowances: allowances,
