@@ -279,7 +279,11 @@ though SPEC-HOSTED §5 has it print both. The frame store keeps them. A
 route page gives a 429 the documented meaning of a `target.error_docs`
 entry at status 429 whose `type` is the error code or error type
 `attempts.jsonl` records. On such a route a 429 whose code alone matches
-an entry therefore publishes as an unclassified 429.
+an entry therefore publishes as an unclassified 429. On every route a
+429 that matches a `target.billing_refusals` entry, a response the
+provider documents as a spend-limit or exhausted-balance refusal, counts
+on the route page's `billing_refusal` line for its step and takes no
+documented meaning or unclassified label.
 
 Each cell's manifest names the frame store, the operator file and its
 records by keyed hash, with no byte count, and the route's window-close
