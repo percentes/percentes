@@ -78,9 +78,10 @@ the metrics sampling go to the configuration's `target.base_url` and
 `target.metrics_urls`, the addresses of the 16 September 2026
 calibration; `--target` and `--metrics` replace them on the run day, and
 `campaign.json` records each replacement without its user name and
-password, query or fragment. With `--ssh-target ubuntu@GPU_HOST` it runs
-its Docker commands and the kill on the GPU host over `ssh`, and without
-it on the client itself. A remote run needs this of the GPU host:
+password, query or fragment. With `--ssh-target ubuntu@GPU_HOST`, where
+`GPU_HOST` is the GPU host's name or address, it runs its Docker
+commands and the kill on that host over `ssh`, and without it on the
+client itself. A remote run needs this of the GPU host:
 
 - its security rules admit port 22 (SSH) and the port of the replica's
   base URL (8000 in the supplied configuration) from the client's
