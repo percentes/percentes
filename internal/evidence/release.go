@@ -47,7 +47,7 @@ func WriteConfigCopy(dir string, cfg *config.Config) error {
 }
 
 // CheckRelease reads the manifest in r.Dir and returns it when the run
-// has every SPEC-HOSTED §9 artifact: the commit record (a revision, and
+// has these SPEC-HOSTED §9 artifacts: the commit record (a revision, and
 // the source diff when the build was modified), the verbatim config,
 // the attempts file, the report pair, the manifest, the scorer output
 // on every measured attempt of a pilot run, the cell record with a

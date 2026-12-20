@@ -6,16 +6,17 @@
 // each request in the admission ledger before it is sent. --replay DIR
 // renders a finished hosted run's report pair again from its manifest,
 // its per-attempt file and the config file alone, writes it to --out and
-// compares it with the pair DIR's manifest names. --check-release DIR
-// refuses a hosted run's release unless the commit record, the config as
-// published, the per-attempt file with a pilot run's scores, the report
-// pair, the clock, status and balance records, and the frame store and
-// operator copies under --frames all exist with the hashes DIR's manifest
-// records, and prints the label of a release cell that does not count.
-// --release-key names the release key, which --check-release needs on a
-// route with a confidential limit, whose frame store, operator file and
-// records the manifest names by HMAC-SHA256 under it.
-// Exit codes: 0 = run valid, the replayed pair matches byte for byte, or
+// compares each file's SHA-256 with the one DIR's manifest records.
+// --check-release DIR refuses a release cell's release unless the commit
+// record, the published form of the config, the per-attempt file, the
+// report pair, the clock, status and balance records, and the frame store
+// and operator copies under --frames all exist with the hashes DIR's
+// manifest records, and prints the label of a release cell that does not
+// count. --config is the file as loaded. --release-key names the release
+// key, which --check-release needs on a route with a confidential limit,
+// whose frame store, operator file and records the manifest names by
+// HMAC-SHA256 under it.
+// Exit codes: 0 = run valid, the replayed pair's hashes match, or
 // the release check passed; 2 = run completed but a run-failing gate
 // marked it invalid; 1 = execution error, a replayed pair that differs,
 // or a refused release.
@@ -58,7 +59,7 @@ func main() {
 	framesRoot := flag.String("frames", "", "raw-frame store directory, outside the source tree, holding the frames of the run --check-release reads")
 	replayDir := flag.String("replay", "", "output directory of a finished hosted run: render its report pair again from "+evidence.ManifestFile+", "+evidence.AttemptsFile+" and --config into --out, and compare it with the pair the manifest names")
 	keyPath := flag.String("release-key", "", "the release key file, which --check-release needs on a route with a confidential limit")
-	checkDir := flag.String("check-release", "", "output directory of a finished hosted run: refuse its release unless the commit record, --config as published, "+evidence.AttemptsFile+" with a pilot run's scores, the report pair, the clock, status and balance records, and the frame store and operator copies under --frames exist with the hashes "+evidence.ManifestFile+" records")
+	checkDir := flag.String("check-release", "", "output directory of a finished release cell: refuse its release unless the commit record, the published form of --config, "+evidence.AttemptsFile+", the report pair, the clock, status and balance records, and the frame store and operator copies under --frames exist with the hashes "+evidence.ManifestFile+" records; --config is the configuration as loaded")
 	flag.Parse()
 	if *checkDir != "" {
 		if *replayDir != "" {
@@ -232,8 +233,8 @@ func main() {
 
 // replay renders the report pair of the hosted run in dir from its
 // manifest, its attempts file and the config at cfgPath, writes it to
-// out, and returns an error unless both files match the manifest's
-// references byte for byte.
+// out, and returns an error unless each file's SHA-256 is the one the
+// manifest records.
 func replay(dir, cfgPath, out string) (string, string, error) {
 	absDir, err := filepath.Abs(dir)
 	if err != nil {
