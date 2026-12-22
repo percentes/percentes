@@ -194,7 +194,7 @@ The page describes the dated runs it reports. It carries no quality score and no
 
 ### Fixed in advance
 
-This document, with every amendment its log lists as adopted, is public in this repository before a release sends its first paid request, which is a ceiling-check request.
+This document, with every adopted amendment that governs a release, is public in this repository before that release sends its first paid request, which is a ceiling-check request.
 
 Before the collection window opens, the following are committed here. The protocol calls that commit the freeze.
 
