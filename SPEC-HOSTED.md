@@ -313,6 +313,12 @@ HA5 (2026-12-20, after release 1's collection window): connections opened ahead.
 
 Adopted after the collection window of release 1 (2026-11-30 to 2026-12-12, the first and last dates of the schedule in `configs/release1/`), in which both attempts at the `azure-R` route's weekday 12:00 UTC cell failed G2 at the top step on a request write the write limit refused (§3), and before the first paid request of any later release. Up to four TLS connections on a route whose configuration declares them, opened before a request needs one and held with no request written on them, each replaced when a request takes it, when the server closes it and after 30 s; where the client discards one while no request is taking it, its replacement opened no sooner than 100 ms after that connection's set-up ended; a failed set-up tried again after 100 ms, doubling to 5 s, and recorded in the cell's manifest; a held connection the client has seen the server close never given to a request; a request on a connection opened ahead recorded with that origin and the set-up's start and end, and a third group for such requests in the distributions by connection; a drain in which no request is sent; the acceptance run's mock routes declaring them where the release's routes do. No number of the write limit and no G2 criterion changed.
 
+Corrections (2026-12-22, before any paid request under HA5), aligning §3 and §9 with the instrument.
+
+- §3: no request is scheduled in a drain, and a request of the step before it may still be written or end in it; a request on a connection opened ahead waits for no part of the connection's set-up, and the time its connection was acquired is the time the transport handed it that connection.
+- §9: the manifest of a cell labelled interrupted carries no record of connections opened ahead.
+- §9, correcting HA4's acceptance run: a green run requires each route cell's ceiling choice, binding rate, binding limit and window to be those the command expects for its mock route.
+
 The first table is a reading guide to HA3's sixteen points, whose text is in Appendix A, and names the section each point's rule now lives in. Where a point names a sentence it replaces, that sentence is v0.1's, listed in the table of superseded values below.
 
 | Point | In plain words | Replaces or adds | Now in |
