@@ -203,7 +203,7 @@ Before the collection window opens, the following are committed here. The protoc
 - The recorded limits with their hashes, as the configuration as published carries them. A public limit is committed with its value. A confidential limit is committed by its dimension, its source and the keyed hash of its retained snapshot, with the string `"[retained]"` in place of its value.
 - The ceiling each host group runs at, with its check records. A check record carries a confidential limit's snapshot without its value.
 - Each route's binding rate, binding limit and five step rates.
-- The refresh command under `deploy/release/`: `pct-refresh.py` and the `refresh-<route>` wrappers that run it, one for each provider it reads, the routes of one provider sharing its wrapper.
+- The refresh command under `deploy/release/`: `pct-refresh.py` and the wrappers that run it, one for each provider it reads, the routes of one provider sharing its wrapper.
 - The acceptance run's `rehearsal.json` (§9).
 
 On a route with a confidential limit, `percentes-release public-config` writes the configuration as published from the file as loaded, with each confidential value replaced. The value stays in the file as loaded and in the limit's retained snapshot, which §9 lists as retained and unpublished. The operator keeps the release key (the secret the keyed hashes are made under) out of this repository. The operating rule in [README.md](README.md) forbids writing such a value in any text, and §9's known limits name the places where the checks do not find one.
