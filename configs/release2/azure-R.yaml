@@ -1,0 +1,109 @@
+# Percentes release 2, route azure-R: gpt-6.1-sol 2026-09-29, Global Standard deployment in East US 2, Shape R, with connections opened ahead.
+schema_version: 1
+profile: release
+
+run:
+  name: percentes-release2-azure-R
+
+load:
+  arrival_process: deterministic
+  ignore_eos: false
+  unique_prefixes: true
+  connections: 32
+  connections_ahead: 4
+
+client:
+  http_timeout_s: 90
+  retries: 0
+
+histogram:
+  unit: us
+  lowest_discernible_value: 1
+  highest_trackable_value: 600000000
+  significant_figures: 3
+
+client_validity:
+  send_skew_p99_ms: 5
+  send_skew_max_ms: 50
+  max_cpu_pct: 70
+  cpu_window_s: 5
+  go_gc_pause_p99_ms: 1
+
+release:
+  ladder:
+    step_fractions: [0.25, 0.5, 0.75, 0.9, 1]   # of the route's binding rate
+    warmup_s: 60
+    step_s: 240
+    drain_s: 90
+  shape:
+    name: R
+    input_bound_tokens: 128
+    ceiling_tokens: 16      # 16, or the fallback 256 if the route's check fails at 16
+    deadline_s: 30
+    fallback: true
+  caps:
+    route_usd: "120"
+    global_usd: "252.03"
+  account_group: azure
+
+target:
+  name: azure-R
+  hosted: true
+  adapter: chat_completions
+  endpoint_url: https://pctr1rkue.openai.azure.com/openai/v1/chat/completions
+  model_name: gpt-6.1-sol-2026-09-29
+  api_key_env: AZURE_OPENAI_API_KEY
+  auth_header: api-key
+  body: |
+    {"model": "gpt-6.1-sol-2026-09-29",
+     "messages": [
+      {"role": "system", "content": "You answer requests sent to a software service. The user message is a request reference, a space, and one instruction. Follow the instruction and reply in plain text."},
+      {"role": "user", "content": "{{case}}"}
+     ],
+     "stream": true, "stream_options": {"include_usage": true},
+     "max_completion_tokens": 16,
+     "reasoning_effort": "low"}
+  response_headers: [Retry-After, retry-after-ms, x-ratelimit-*]
+  limits:
+    # Tier 1, gpt-6.1-sol GlobalStandard (the quotas page); the deployment's capacity is 250.
+    - dimension: requests_per_minute
+      value: 250
+      marking: public
+      evaluation_windows_s: [1, 10, 60]   # learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota: request rate evaluated over 1 s or 10 s
+      source: azure-quotas-limits.txt
+      retrieved: 2026-12-22
+      sha256: "0cdde4a3b3b9fe43a804cf097300bba7190bcd92fa6c38a6e427f1c7aec7cfd4"
+    - dimension: tokens_per_minute
+      output_at_generation: true
+      value: 250000
+      marking: public
+      counting: input_and_output
+      source: azure-quotas-limits.txt
+      retrieved: 2026-12-22
+      sha256: "0cdde4a3b3b9fe43a804cf097300bba7190bcd92fa6c38a6e427f1c7aec7cfd4"
+    - dimension: spend_per_month_usd
+      value: 400          # the budget is GBP 400 with alerts only; US$400 is below it
+      marking: public
+      operator_set: true
+      source: azure-budget.png
+      retrieved: 2026-12-22
+      sha256: "3b60e7b97ed0eef0a0e4b1f6564b8bd2b9e90991c798219fcc71d7f9282fe627"
+  balance_unavailable:
+    kind: postpaid
+    reason: postpaid; cost data reaches Cost Management up to 72 hours late
+    ruled: 2026-12-22
+    ruling: the operator's ruling of 22 December 2026, made at the freeze
+  naming:
+    provider: Microsoft
+    lines:
+      - Percentes is not affiliated with or endorsed by Microsoft.
+      - Microsoft and Azure are trademarks of the Microsoft group of companies.
+  retention:
+    model_output: protocol_period
+    provision: >-
+      Microsoft Product Terms for Online Services, Microsoft Generative AI Services: Output Content is Customer Data; Microsoft does not own Customer's Output Content.
+    deletion: >-
+      The Microsoft Customer Agreement Confidentiality clause binds the party that receives the other's information; the Data Protection Addendum retention terms cover Microsoft's copies only.
+    source: https://www.microsoft.com/licensing/terms/product/ForOnlineServices/all
+    retrieved: 2026-10-12
+    sha256: "f421d77aee9bfe6c677d9107d10f34f99703227be12f4a2082ccf63f7aaea379"

@@ -1,0 +1,1723 @@
+{
+  "schema_version": 1,
+  "route": "azure-R",
+  "adapter": "chat_completions",
+  "endpoint_url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+  "requested_model": "gpt-6.1-sol-2026-09-29",
+  "expected_model": "gpt-6.1-sol-2026-09-29",
+  "start_utc": "2026-12-22T20:02:54.956241821Z",
+  "end_utc": "2026-12-22T20:03:05.874385251Z",
+  "body_sha256": "cdbd4965b652d9efefb1d7ddd5310579bd76c1b80c9b498ba2c4ebdfd458e5d2",
+  "byte_cap": 0,
+  "shape": "R",
+  "requests": [
+    {
+      "index": 0,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:02:54.956256601Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 26440066
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6609660
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 27388716
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 60620499,
+        "wrote_request_ns": 60670659,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 847045240,
+        "done_ns": 994029671
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 849360542,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 1,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:02:56.056801073Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4044180
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6617669
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16486429
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 27266046,
+        "wrote_request_ns": 27311315,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 698284713,
+        "done_ns": 786384746
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 699759305,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 2,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:02:57.157850626Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4335027
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6815378
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16567747
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 27832731,
+        "wrote_request_ns": 27865860,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 724957556,
+        "done_ns": 825337784
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 730108324,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 3,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:02:58.258801166Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 5824258
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6538860
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 17332957
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 29851134,
+        "wrote_request_ns": 29911923,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 903224938,
+        "done_ns": 1289076136
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 904915967,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 4,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:02:59.547978001Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 14831080
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6328273
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 17196079
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 38447161,
+        "wrote_request_ns": 38485381,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 675124902,
+        "done_ns": 824816512
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 678035016,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 5,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:03:00.648255548Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4070641
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6541899
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16324661
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 27068969,
+        "wrote_request_ns": 27122028,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 827529735,
+        "done_ns": 916755465
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 829728268,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 6,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:03:01.748979251Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4655254
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6394201
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 20592821
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 31791204,
+        "wrote_request_ns": 31831514,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 714262886,
+        "done_ns": 874880688
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 716574818,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 7,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:03:02.849280512Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4021670
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 19502630
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16471350
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 40137978,
+        "wrote_request_ns": 40185268,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 923200480,
+        "done_ns": 1045997464
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 929722590,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 8,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:03:03.949636785Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 4144219
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6548819
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16095964
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 26907261,
+        "wrote_request_ns": 26959340,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 581224194,
+        "done_ns": 680151029
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 584974618,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    },
+    {
+      "index": 9,
+      "exchange": {
+        "method": "POST",
+        "url": "https://pctr1rkue.openai.azure.com/openai/v1/chat/completions",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "dispatch_utc": "2026-12-22T20:03:05.050480057Z",
+        "dns": {
+          "host": "pctr1rkue.openai.azure.com",
+          "addrs": [
+            "20.62.58.5"
+          ],
+          "duration_ns": 24979205
+        },
+        "connects": [
+          {
+            "addr": "20.62.58.5:443",
+            "duration_ns": 6566501
+          }
+        ],
+        "tls": {
+          "version": "TLS 1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "alpn": "",
+          "server_name": "pctr1rkue.openai.azure.com",
+          "certificate": {
+            "subject": "CN=eastus2.api.cognitive.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=Washington,C=US",
+            "issuer": "CN=MSFT RS256 CA-1,O=Microsoft Corporation,C=US",
+            "not_after": "2027-03-15T23:59:59Z"
+          },
+          "duration_ns": 16096754
+        },
+        "peer_addr": "20.62.58.5:443",
+        "conn_acquired_ns": 47739479,
+        "wrote_request_ns": 47791029,
+        "proto": "HTTP/1.1",
+        "status": 200,
+        "headers": {
+          "X-Ratelimit-Abusepenalty-Active": [
+            "False"
+          ],
+          "X-Ratelimit-Key": [
+            "gpt-6.1-sol-2026-09-29"
+          ],
+          "X-Ratelimit-Limit-Requests": [
+            "250"
+          ],
+          "X-Ratelimit-Limit-Tokens": [
+            "250000"
+          ],
+          "X-Ratelimit-Remaining-Requests": [
+            "249"
+          ],
+          "X-Ratelimit-Remaining-Tokens": [
+            "249943"
+          ],
+          "X-Ratelimit-Renewalperiod-Requests": [
+            "60"
+          ],
+          "X-Ratelimit-Renewalperiod-Tokens": [
+            "60"
+          ],
+          "X-Ratelimit-Reset-Requests": [
+            "0"
+          ],
+          "X-Ratelimit-Reset-Tokens": [
+            "0"
+          ]
+        },
+        "header_names": [
+          "Apim-Request-Id",
+          "Azureai-Fe-Is-Streaming",
+          "Azureai-Fe-Offer-Type",
+          "Azureml-Model-Session",
+          "Content-Type",
+          "Date",
+          "Server",
+          "Skip-Error-Remapping",
+          "Strict-Transport-Security",
+          "Vary",
+          "X-Accel-Buffering",
+          "X-Content-Type-Options",
+          "X-Http2-Stream-Id",
+          "X-Ms-Is-Spilled-Over",
+          "X-Ms-Rai-Invoked",
+          "X-Ms-Region",
+          "X-Ms-Served-Model",
+          "X-Ratelimit-Abusepenalty-Active",
+          "X-Ratelimit-Key",
+          "X-Ratelimit-Limit-Requests",
+          "X-Ratelimit-Limit-Tokens",
+          "X-Ratelimit-Remaining-Requests",
+          "X-Ratelimit-Remaining-Tokens",
+          "X-Ratelimit-Renewalperiod-Requests",
+          "X-Ratelimit-Renewalperiod-Tokens",
+          "X-Ratelimit-Reset-Requests",
+          "X-Ratelimit-Reset-Tokens",
+          "X-Request-Id"
+        ],
+        "first_byte_ns": 674476197,
+        "done_ns": 823682857
+      },
+      "shape": {
+        "events": 5,
+        "done": true,
+        "top_level_keys": {
+          "choices": 5,
+          "created": 5,
+          "id": 5,
+          "model": 5,
+          "obfuscation": 4,
+          "object": 5,
+          "prompt_filter_results": 1,
+          "routing": 1,
+          "service_tier": 4,
+          "system_fingerprint": 4,
+          "usage": 4
+        },
+        "delta_keys": {
+          "content": {
+            "events": 2,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 5
+          },
+          "role": {
+            "events": 1,
+            "types": [
+              "string"
+            ],
+            "string_bytes": 9
+          }
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "models": [
+          "gpt-6.1-sol-2026-09-29"
+        ],
+        "usage": [
+          {
+            "path": "usage",
+            "events": 1,
+            "first_event": 4,
+            "last_event": 4,
+            "empty_choices": 1
+          }
+        ],
+        "last_usage": "{\"completion_tokens\":4,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"prompt_tokens\":57,\"prompt_tokens_details\":{\"audio_tokens\":0,\"cache_write_tokens\":0,\"cached_tokens\":0},\"total_tokens\":61}",
+        "content_events": 1,
+        "first_content_ns": 678595968,
+        "reasoning_events": 0
+      },
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 4,
+      "output_tokens": 4,
+      "pass": true
+    }
+  ],
+  "ceiling_check": {
+    "ceiling": 16,
+    "length_value": "length",
+    "sent": 10,
+    "passed": 10,
+    "pass": true
+  },
+  "input_bound_check": {
+    "bound_tokens": 128,
+    "reported": 10,
+    "max_prompt_tokens": 57,
+    "exceeded": 0,
+    "pass": true
+  },
+  "output_bound_check": {
+    "ceiling_tokens": 16,
+    "reported": 10,
+    "max_output_tokens": 4,
+    "exceeded": 0,
+    "pass": true
+  },
+  "ledger_sha256": "e101c720fc24fbb92e9c9402db0aaa22d1fcfd4814d926d8c0e6b2812bdb8dcb",
+  "ledger_seq": 8,
+  "rtt_ns": [
+    6609660,
+    6617669,
+    6815378,
+    6538860,
+    6328273,
+    6541899,
+    6394201,
+    19502630,
+    6548819,
+    6566501
+  ],
+  "rate_limit_headers": {
+    "X-Ratelimit-Abusepenalty-Active": [
+      "False"
+    ],
+    "X-Ratelimit-Key": [
+      "gpt-6.1-sol-2026-09-29"
+    ],
+    "X-Ratelimit-Limit-Requests": [
+      "250"
+    ],
+    "X-Ratelimit-Limit-Tokens": [
+      "250000"
+    ],
+    "X-Ratelimit-Remaining-Requests": [
+      "249"
+    ],
+    "X-Ratelimit-Remaining-Tokens": [
+      "249943"
+    ],
+    "X-Ratelimit-Renewalperiod-Requests": [
+      "60"
+    ],
+    "X-Ratelimit-Renewalperiod-Tokens": [
+      "60"
+    ],
+    "X-Ratelimit-Reset-Requests": [
+      "0"
+    ],
+    "X-Ratelimit-Reset-Tokens": [
+      "0"
+    ]
+  },
+  "limits_from": "response_headers",
+  "snapshots": [
+    {
+      "dimension": "requests_per_minute",
+      "value": 250,
+      "marking": "public",
+      "evaluation_windows_s": [
+        1,
+        10,
+        60
+      ],
+      "source": "azure-quotas-limits.txt",
+      "retrieved": "2026-12-22",
+      "sha256": "0cdde4a3b3b9fe43a804cf097300bba7190bcd92fa6c38a6e427f1c7aec7cfd4",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "tokens_per_minute",
+      "value": 250000,
+      "marking": "public",
+      "counting": "input_and_output",
+      "output_at_generation": true,
+      "source": "azure-quotas-limits.txt",
+      "retrieved": "2026-12-22",
+      "sha256": "0cdde4a3b3b9fe43a804cf097300bba7190bcd92fa6c38a6e427f1c7aec7cfd4",
+      "retained_sha256_match": true
+    },
+    {
+      "dimension": "spend_per_month_usd",
+      "value": 400,
+      "marking": "public",
+      "operator_set": true,
+      "source": "azure-budget.png",
+      "retrieved": "2026-12-22",
+      "sha256": "3b60e7b97ed0eef0a0e4b1f6564b8bd2b9e90991c798219fcc71d7f9282fe627",
+      "retained_sha256_match": true
+    }
+  ],
+  "start": {
+    "blocked": false
+  }
+}

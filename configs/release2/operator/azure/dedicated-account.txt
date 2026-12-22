@@ -1,0 +1,1 @@
+The Microsoft account used by the azure-R route sends no other API traffic from 22 December 2026 to 2 January 2027, and its key is used by this test alone.

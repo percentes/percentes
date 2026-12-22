@@ -1,0 +1,1 @@
+Google publishes the Gemini API status at https://aistudio.google.com/status as a page built by JavaScript, with no machine-readable feed; the status command prints a fixed line saying so (read 22 December 2026).

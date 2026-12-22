@@ -1,0 +1,135 @@
+# Percentes release 2, route gemini: gemini-3.8-flash on the Gemini API, OpenAI-compatible path, over IPv4.
+schema_version: 1
+profile: release
+
+run:
+  name: percentes-release2-gemini
+
+load:
+  arrival_process: deterministic
+  ignore_eos: false
+  unique_prefixes: true
+  connections: 32
+
+client:
+  http_timeout_s: 90
+  retries: 0
+
+histogram:
+  unit: us
+  lowest_discernible_value: 1
+  highest_trackable_value: 600000000
+  significant_figures: 3
+
+client_validity:
+  send_skew_p99_ms: 5
+  send_skew_max_ms: 50
+  max_cpu_pct: 70
+  cpu_window_s: 5
+  go_gc_pause_p99_ms: 1
+
+release:
+  ladder:
+    step_fractions: [0.25, 0.5, 0.75, 0.9, 1]   # of the route's binding rate
+    warmup_s: 60
+    step_s: 240
+    drain_s: 90
+  shape:
+    name: S
+    input_bound_tokens: 1200
+    ceiling_tokens: 512     # 512, or 1024 if the route's check fails at 512
+    deadline_s: 30
+  # Google's price page gives US$0.75 input and US$3.75 output per million tokens through 31 December 2026, US$1.50 and US$7.50
+  # from 1 January 2027. The ledger records December's prices for the whole window, by the operator's ruling of 22 December 2026.
+  caps:
+    route_usd: "132.03"
+    global_usd: "252.03"
+  account_group: gemini
+
+target:
+  name: gemini
+  hosted: true
+  adapter: chat_completions
+  ip_family: 4
+  endpoint_url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+  model_name: gemini-3.8-flash
+  api_key_env: GEMINI_API_KEY
+  auth_header: authorization_bearer
+  body: |
+    {"model": "gemini-3.8-flash",
+     "messages": [
+      {"role": "system", "content": "You read support tickets sent to a software company. The user message is a request reference, a space, and one ticket. Summarise the ticket in two sentences: what the customer reports, and what they ask for. Reply in plain text."},
+      {"role": "user", "content": "{{case}}"}
+     ],
+     "stream": true, "stream_options": {"include_usage": true},
+     "max_tokens": 512,
+     "reasoning_effort": "low"}
+  response_headers: [Retry-After]
+  limits:
+    # Tier 1 spend rate limit (rate-limits page); requests a minute, tokens a minute and requests a day from AI Studio.
+    - dimension: spend_per_window_usd
+      output_at_generation: true
+      value: 10
+      marking: public
+      window_s: 600
+      source: google-rate-limits.txt
+      retrieved: 2026-12-22
+      sha256: "5bcf1344a37fa37c31285c37907ade8ba12bc461a0ebde1496efc236b7e83b1b"
+    - dimension: requests_per_minute
+      value: 1000
+      marking: public
+      source: google-limits.png
+      retrieved: 2026-12-22
+      sha256: "2720f9fc15ed650c5f426541f209a2305c9d7f25b7b54012d9742ec7966905d8"
+    - dimension: input_tokens_per_minute
+      value: 2000000
+      marking: public
+      source: google-limits.png
+      retrieved: 2026-12-22
+      sha256: "2720f9fc15ed650c5f426541f209a2305c9d7f25b7b54012d9742ec7966905d8"
+    - dimension: requests_per_day
+      value: 10000
+      marking: public
+      reset_zone: America/Los_Angeles   # requests a day reset at midnight Pacific time
+      source: google-limits.png
+      retrieved: 2026-12-22
+      sha256: "2720f9fc15ed650c5f426541f209a2305c9d7f25b7b54012d9742ec7966905d8"
+    # The rate-limits page gives Tier 1 a billing tier cap of US$250; the project's own monthly cap is lower.
+    - dimension: spend_per_month_usd
+      value: 191.78      # monthly spend cap GBP 150 at the European Central Bank rates of 2026-12-22: USD 1.0690, GBP 0.83609 per euro, rounded down to the cent
+      marking: public
+      operator_set: true
+      source: google-spend-cap.png
+      retrieved: 2026-12-22
+      sha256: "eb7380480cadd852a5b9833d74df6b4ec6bfe1f20278e9149c4b2015041fca57"
+    - dimension: auto_reload_threshold_usd
+      value: 10.22      # auto-reload below GBP 8 at the European Central Bank rates of 2026-12-22: USD 1.0690, GBP 0.83609 per euro, rounded down to the cent
+      marking: public
+      operator_set: true
+      source: google-prepay-payment.png
+      retrieved: 2026-12-22
+      sha256: "83f179aa41876781de4c724581f6b00fafce97446a2ef4da85e380249cebdfa3"
+  billing_refusals:
+    - status: 402
+      meaning: "payment_required, 402 Payment Required: the Prepay credit balance is depleted"
+      source: https://ai.google.dev/gemini-api/docs/api-errors
+      retrieved: 2026-11-29
+  balance_unavailable:
+    kind: prepaid
+    reason: balance shown only in the Google AI Studio console
+    ruled: 2026-12-22
+    ruling: the operator's ruling of 22 December 2026, made at the freeze
+  naming:
+    provider: Google
+    lines:
+      - Percentes is not affiliated with or endorsed by Google LLC.
+      - Gemini, Google and Google AI Studio are trademarks of Google LLC.
+  retention:
+    model_output: none
+    provision: >-
+      Google APIs Terms 5.e: unless expressly permitted by the content owner or by applicable law, the developer will not create permanent copies of content returned from the APIs.
+    deletion: >-
+      Whether the developer is the content owner 5.e names is unresolved, so no answer bytes are kept; 8.b deletion on termination then has nothing to reach.
+    source: https://developers.google.com/terms
+    retrieved: 2026-10-12
+    sha256: "67d59e55011dc4916c2a3987e9964f89ab1dbf83ec483fb0b9846449db7d9203"

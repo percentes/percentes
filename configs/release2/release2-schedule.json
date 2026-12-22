@@ -1,0 +1,281 @@
+{
+  "input": {
+    "master_seed": "f984fc5b38499afb",
+    "first": "2026-12-23",
+    "last": "2027-01-02",
+    "routes": [
+      "azure-R",
+      "gemini"
+    ],
+    "configs": [
+      {
+        "route": "azure-R",
+        "config_sha256": "089a2a11cb84c986c2cbfaa5f02c96b96ff41f5eb8db445991d8a4d2b9a61d15",
+        "config_hmac_sha256": "21a052d62e80526f1fbc7581efe1e4c27be5bd42fef96e8af8f98c0917c66cd4",
+        "host_group": [
+          "azure-R"
+        ],
+        "account_group": "azure",
+        "binding_rps": 3.636,
+        "binding_limit": "requests_per_minute",
+        "binding_window_s": 1
+      },
+      {
+        "route": "gemini",
+        "config_sha256": "089dba773ecb8a0d1e82b4bda54f46c1a6dd1e42eb8f7574c2a827c58e3bac40",
+        "config_hmac_sha256": "73a2035a3d354e253e4144cedb0884e11cfd11281588957f1de79cfa7f882ff8",
+        "host_group": [
+          "gemini"
+        ],
+        "account_group": "gemini",
+        "binding_rps": 2.405,
+        "binding_limit": "requests_per_day"
+      }
+    ],
+    "ledger_sha256": "e101c720fc24fbb92e9c9402db0aaa22d1fcfd4814d926d8c0e6b2812bdb8dcb",
+    "ledger_lines": 9,
+    "ledger_head_sha256": "d9dc3aa86900b5a7bc139d8ab260eeea3775bd29f771659599221ac854c6e5da"
+  },
+  "counter": 0,
+  "offset_counter": 0,
+  "offsets": [
+    {
+      "route": "azure-R",
+      "minutes": 0
+    },
+    {
+      "route": "gemini",
+      "minutes": 40
+    }
+  ],
+  "cells": [
+    {
+      "label": "weekday-20",
+      "day_type": "weekday",
+      "slot_hour_utc": 20,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-23",
+          "slot_start": "2026-12-23T20:00:00Z",
+          "seed": 6276647551220607993
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-24",
+          "slot_start": "2026-12-24T20:00:00Z",
+          "seed": 8542815830670885654
+        }
+      ]
+    },
+    {
+      "label": "weekday-08",
+      "day_type": "weekday",
+      "slot_hour_utc": 8,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-24",
+          "slot_start": "2026-12-24T08:00:00Z",
+          "seed": 2638503226675313087
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-25",
+          "slot_start": "2026-12-25T08:00:00Z",
+          "seed": 4139795180978142866
+        }
+      ]
+    },
+    {
+      "label": "weekday-16",
+      "day_type": "weekday",
+      "slot_hour_utc": 16,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-24",
+          "slot_start": "2026-12-24T16:00:00Z",
+          "seed": 8385176952081160953
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-25",
+          "slot_start": "2026-12-25T16:00:00Z",
+          "seed": 7588670877658545132
+        }
+      ]
+    },
+    {
+      "label": "weekend-04",
+      "day_type": "weekend",
+      "slot_hour_utc": 4,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-26",
+          "slot_start": "2026-12-26T04:00:00Z",
+          "seed": 2588483205452869371
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T04:00:00Z",
+          "seed": 7784026614979632215
+        }
+      ]
+    },
+    {
+      "label": "weekend-08",
+      "day_type": "weekend",
+      "slot_hour_utc": 8,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-26",
+          "slot_start": "2026-12-26T08:00:00Z",
+          "seed": 2364658600495314758
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T08:00:00Z",
+          "seed": 3033694479577934444
+        }
+      ]
+    },
+    {
+      "label": "weekend-12",
+      "day_type": "weekend",
+      "slot_hour_utc": 12,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-26",
+          "slot_start": "2026-12-26T12:00:00Z",
+          "seed": 3344576249744480839
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T12:00:00Z",
+          "seed": 5609690277267774439
+        }
+      ]
+    },
+    {
+      "label": "weekend-16",
+      "day_type": "weekend",
+      "slot_hour_utc": 16,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-26",
+          "slot_start": "2026-12-26T16:00:00Z",
+          "seed": 6210600365385318794
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T16:00:00Z",
+          "seed": 166712828965438552
+        }
+      ]
+    },
+    {
+      "label": "weekend-00",
+      "day_type": "weekend",
+      "slot_hour_utc": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T00:00:00Z",
+          "seed": 4308747135226489476
+        },
+        {
+          "attempt": 2,
+          "date": "2027-01-02",
+          "slot_start": "2027-01-02T00:00:00Z",
+          "seed": 786313789080708088
+        }
+      ]
+    },
+    {
+      "label": "weekend-20",
+      "day_type": "weekend",
+      "slot_hour_utc": 20,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-27",
+          "slot_start": "2026-12-27T20:00:00Z",
+          "seed": 3621754837161554970
+        },
+        {
+          "attempt": 2,
+          "date": "2027-01-02",
+          "slot_start": "2027-01-02T20:00:00Z",
+          "seed": 3502471678120899636
+        }
+      ]
+    },
+    {
+      "label": "weekday-12",
+      "day_type": "weekday",
+      "slot_hour_utc": 12,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-28",
+          "slot_start": "2026-12-28T12:00:00Z",
+          "seed": 538403978985332919
+        },
+        {
+          "attempt": 2,
+          "date": "2026-12-29",
+          "slot_start": "2026-12-29T12:00:00Z",
+          "seed": 4951539179528051916
+        }
+      ]
+    },
+    {
+      "label": "weekday-00",
+      "day_type": "weekday",
+      "slot_hour_utc": 0,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-31",
+          "slot_start": "2026-12-31T00:00:00Z",
+          "seed": 2315359290720635533
+        },
+        {
+          "attempt": 2,
+          "date": "2027-01-01",
+          "slot_start": "2027-01-01T00:00:00Z",
+          "seed": 448037684600501515
+        }
+      ]
+    },
+    {
+      "label": "weekday-04",
+      "day_type": "weekday",
+      "slot_hour_utc": 4,
+      "attempts": [
+        {
+          "attempt": 1,
+          "date": "2026-12-31",
+          "slot_start": "2026-12-31T04:00:00Z",
+          "seed": 4218276832159758992
+        },
+        {
+          "attempt": 2,
+          "date": "2027-01-01",
+          "slot_start": "2027-01-01T04:00:00Z",
+          "seed": 7642234289496822129
+        }
+      ]
+    }
+  ]
+}
