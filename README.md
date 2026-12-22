@@ -156,8 +156,8 @@ a weekend day.
 A cell is one run of five load steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of
 the route's binding rate, with no retries. It starts with a 60 s
 warm-up. Each step then runs for 240 s and is followed by a 90 s drain
-in which no request is sent, so a cell takes 28 minutes 30 seconds when
-all five steps run.
+in which no request is scheduled, so a cell takes 28 minutes 30 seconds
+when all five steps run.
 
 A completion within 30 s of the intended send is in time and a later one
 is late. A request with no terminal event 90 s after its actual send is

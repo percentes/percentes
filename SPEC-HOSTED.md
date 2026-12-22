@@ -60,11 +60,11 @@ The client sends requests on a schedule fixed in advance and never retries. That
 
 One cell is one run of a route's ladder, its five steps of rising load. With the warm-up and the drains, a cell that runs all five steps takes 28.5 minutes.
 
-| Phase | Length | What is sent |
+| Phase | Length | What is scheduled |
 |---|---|---|
 | Warm-up | 60 s | requests at the lowest step's rate, outside every step's measured window |
 | Five steps | 240 s each | offered load at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, each step's requests at equal intervals |
-| Drain after every step | 90 s | no request, so every request of a step has ended before the next step starts |
+| Drain after every step | 90 s | no request; every request of a step has ended before the next step starts |
 
 A step whose 429 responses (class status_429, §5) exceed half of its scheduled requests ends the ladder when its drain ends: the higher steps are not attempted, and the cell still counts. §5 lists everything that blocks a cell, ends a ladder or stops a route.
 
@@ -226,7 +226,7 @@ Everything in the list is fixed before any cell runs, so no rate, step, date or 
 | Cell | one run of a route's ladder in one UTC slot on one day type; for example, a 40-minute offset puts a route's weekday 08:00 UTC cell due at 08:40 UTC on its drawn weekday, and a ladder that starts then and runs all five steps ends at 09:08:30 UTC |
 | Step | one rung of the ladder: one offered load for 240 s at a fraction of the route's binding rate; for example, the 1.0 step of a route whose binding rate is 2.429 requests per second, 582 scheduled requests, then a 90 s drain |
 | Ladder | the five steps of one cell, climbed in ascending order: 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, with requests at equal intervals |
-| Drain | the 90 s after a step in which no request is sent |
+| Drain | the 90 s after a step, in which no request is scheduled |
 | Warm-up | the first 60 s of a cell, at the lowest step's rate, outside every step's measured window |
 | Connection opened ahead | a Transport Layer Security (TLS) connection the client opens before a request needs one, on a route whose configuration declares them; it carries no request until one takes it (§3) |
 | Frame | a route's twelve cells, each of the six slots once on a weekday and once on a weekend day; its request count publishes per route with the binding rate |
@@ -370,7 +370,7 @@ The third table is a reading guide to HA5's parts, whose text is in Appendix A. 
 | Closed connections | a held connection on which the client has read the server's close is discarded and no request takes it; a close the client's read had not returned when a request took the connection is that request's outcome, and the request is not sent again | adds | §3 |
 | Recording | a request on a connection opened ahead records that origin and the start and end of the connection's set-up | adds to HA4's recording sentence | §3, §9 |
 | Reports | the distributions by connection carry a third group, `ahead`, where a completion was on a connection opened ahead; such a request waits for no lookup, connect or handshake | §8's split by connection reuse | §3, §8 |
-| Drain | no request is sent in a drain | "nothing is sent" in the drain's definitions | §3 |
+| Drain | no request is scheduled in a drain | "nothing is sent" in the drain's definitions | §3 |
 | Acceptance run | a mock route declares connections opened ahead where the release's route it stands for does, and its mock provider then closes a connection on which no request arrives within 20 s of its TLS handshake | adds to the acceptance-run item | §9 |
 
 ### Superseded v0.1 values
@@ -505,7 +505,7 @@ A cell climbs five steps of offered load with one fixed request shape, and each 
 
 - **Ladder.** A release offers five steps at 0.25, 0.5, 0.75, 0.9 and 1.0 of the route's binding rate, ascending, open loop, with paced arrivals: within a step, requests are sent at equal intervals of one over the step's rate. Each cell runs a 60 s warm-up at the first step's rate, then 240 s per step with a 90 s drain after each, 28.5 minutes in all.
 
-  The drain is as long as the hard timeout and no request is sent in it, so every request of the step has ended before the next step starts. For each recorded public rate, token or spend-window limit, and for each evaluation window the provider documents for it, the rate at that limit is the number of requests the limit admits in that window, divided by the window's length plus 0.1 s.
+  The drain is as long as the hard timeout and no request is scheduled in it. A request of the step may still be written or end in it, and every request of the step has ended before the next step starts. For each recorded public rate, token or spend-window limit, and for each evaluation window the provider documents for it, the rate at that limit is the number of requests the limit admits in that window, divided by the window's length plus 0.1 s.
 
   A limit counted at generation, one the route's configuration records as a limit the provider may count a request against at any time until the request ends (an output-token limit, a token limit that counts output, or a spend window), divides by the window's length plus 0.1 s plus the 90 s hard timeout: the protocol takes a provider to stop counting a request once the client gives up on it at the hard timeout.
 
