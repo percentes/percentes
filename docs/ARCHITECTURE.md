@@ -1135,7 +1135,7 @@ The rehearsal is green when no step records a problem (`rehearse` sets `green` w
 |---|---|---|
 | before step 1 | each route's ceiling check is not blocked and does not exclude the route; the host-group and account-group checks pass (`checkHostGroups`, `checkAccountGroups`); `run`'s start checks pass for each route (`newRoute`); the ceiling rule admits every ladder step at the frozen binding rate. A failure here exits 1 with no `rehearsal.json` | `setUp`, `checkRoute`, `newRoute` |
 | 1 to 4, every cell | a cell record with outcome `counted`; no ladder end (`client_validity`, `tripwire` or `backoff`); every ladder step its configuration sets attempted, with G2 passing at each; a tripwire record with none fired. The completeness check passing (`evidence.CheckRelease`); `manifest.json` hashed; a replay of the report pair from `inputs/<route>.yaml` identical byte for byte | `rehearsed`, `replayCell` |
-| 1 | each route's cell started at its offset with no execution error; its ceiling choice is the table's ceiling; its binding rate, binding limit and that limit's evaluation window are the release route's where `rehearsalRoutes` sets them (every route but `gemini`) | `full` |
+| 1 | each route's cell started at its offset with no execution error; its ceiling choice is the table's ceiling; its binding rate, binding limit and that limit's evaluation window are those `rehearsalRoutes` sets (every route but `gemini`) | `full` |
 | 1 | each mock answered status 200, and nothing else, to every ceiling-check and cell request its routes sent | `rehearse`, `maps1` |
 | 1 | the host's aggregate dispatch series read from the cells' `dispatch.json` files | `aggregate` |
 | 2 to 4 | no execution error; the cell's `attempts.jsonl` read | `stepCell` |
