@@ -106,7 +106,8 @@ error (`server_closed`), those replaced at 30 s (`aged`), those a
 request took (`taken`) and those the client closed because its read of
 them did not end within the 5 ms a request waited for it (`unanswered`),
 whether a fault in the client stopped them (`stopped`), and the time and
-error text of the first 32 failed set-ups (`failures`).
+error text of the first 32 failed set-ups (`failures`). The manifest of
+a cell labelled `interrupted` carries no such block.
 
 A release cell whose manifest records `ladder_started` false has an
 empty `attempts.jsonl`, as does a missed or interrupted cell that `run`
