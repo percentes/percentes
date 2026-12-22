@@ -408,15 +408,28 @@ def read_azure_eligibility(lines, tier):
     return rows, {}
 
 
+# Markup on Google's model page: HTML tags and comments, {% %} section marks and --- lines.
+GEMINI_MARKUP = re.compile(r"<[^>]*>|\{%.*?%\}|^---$")
+
+
+def under(lines, label):
+    """The first text in the three lines after the one line whose text is label, or None."""
+    text = [GEMINI_MARKUP.sub("", line).strip("* ") for line in lines]
+    if text.count(label) != 1:
+        return None
+    at = text.index(label) + 1
+    return next((line for line in text[at:at + 3] if line), None)
+
+
 def read_gemini_eligibility(lines, tier):
     rows = {}
-    if lines.count("* `gemini-3.8-flash`") == 1:
+    if under(lines, "Model code") == "`gemini-3.8-flash`":
         rows["model code"] = "Model code | gemini-3.8-flash"
     if lines.count("* Stable: `gemini-3.8-flash`") == 1:
         rows["stable version"] = "Stable | gemini-3.8-flash"
-    for i, line in enumerate(lines[:-2]):
-        if line.endswith("Latest update") and lines[i + 1] == "{% /section %}" and lines[i + 2].startswith("* "):
-            rows["latest update"] = "Latest update | " + lines[i + 2][2:]
+    updated = under(lines, "Latest update")
+    if updated and re.search(r"\b20\d\d\b", updated):
+        rows["latest update"] = "Latest update | " + updated
     return rows, {}
 
 
